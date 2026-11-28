@@ -29,6 +29,7 @@ async function run() {
   });
 
   const consoleErrors = [];
+  const failedRequests = [];
   const pageErrors = [];
   const report = { executablePath, baseUrl: BASE_URL, checks: [], webVitals: {}, overflowChecks: [] };
 
@@ -39,10 +40,25 @@ async function run() {
     const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
     const page = await context.newPage();
 
+    page.on('requestfailed', (req) => {
+      const url = req.url();
+      const isOptionalHardwareBridge = url.startsWith('http://localhost:500') || url.startsWith('http://127.0.0.1:500');
+      if (!isOptionalHardwareBridge) {
+        failedRequests.push(`${url} (${req.failure()?.errorText || 'failed'})`);
+      }
+    });
+    page.on('response', (res) => {
+      const url = res.url();
+      const isOptionalHardwareBridge = url.startsWith('http://localhost:500') || url.startsWith('http://127.0.0.1:500');
+      if (!isOptionalHardwareBridge && res.status() >= 400 && !url.endsWith('/favicon.svg')) {
+        failedRequests.push(`${res.status()} ${url}`);
+      }
+    });
     page.on('console', (msg) => {
       if (msg.type() === 'error') {
         const text = msg.text();
-        if (!text.includes('localhost:500') && !text.includes('127.0.0.1:500') && !text.includes('ERR_CONNECTION_REFUSED')) {
+        // Generic Chromium 'net::ERR_FAILED' console message for localhost:5000 hardware bridge under HTTPS is verified via requestfailed filter above
+        if (text !== 'Failed to load resource: net::ERR_FAILED' && !text.includes('localhost:500') && !text.includes('127.0.0.1:500') && !text.includes('ERR_CONNECTION_REFUSED')) {
           consoleErrors.push(text);
         }
       }
@@ -258,6 +274,7 @@ async function run() {
   }
 
   assert(pageErrors.length === 0, `Uncaught page errors: ${pageErrors.join(' | ')}`);
+  assert(failedRequests.length === 0, `Failed network requests: ${failedRequests.join(' | ')}`);
   assert(consoleErrors.length === 0, `Console errors: ${consoleErrors.join(' | ')}`);
 
   console.log(JSON.stringify({ status: 'PASS', ...report }, null, 2));
