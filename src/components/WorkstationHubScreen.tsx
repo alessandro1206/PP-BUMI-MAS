@@ -17,10 +17,28 @@ import { RoleType } from '../types';
 import { AuditLogModal } from './AuditLogModal';
 
 export const WorkstationHubScreen: React.FC = () => {
-  const { setRole, setActiveScreen, currentUser, logout, weighbridgeInList } = useApp();
+  const {
+    setRole,
+    setActiveScreen,
+    currentUser,
+    logout,
+    weighbridgeInList,
+    syncServerUrl,
+    setSyncServerUrl,
+    syncStatus,
+    dbRevision,
+    lastSyncedAt,
+    pushSyncNow,
+    pullSyncNow,
+    exportFullBackupJSON,
+    importFullBackupJSON
+  } = useApp();
   const [showAuditModal, setShowAuditModal] = useState<boolean>(false);
+  const [syncUrlDraft, setSyncUrlDraft] = useState<string>(syncServerUrl || '');
 
-  const pendingTransferCount = weighbridgeInList.filter(w => w.transfer_status === 'PENDING_PRICE').length;
+  const pendingTransferCount = weighbridgeInList.filter(
+    w => w.status !== 'MASUK' && w.ticket_type !== 'OUTBOUND_DO' && w.transfer_status === 'PENDING_PRICE'
+  ).length;
 
   const handleEnterWorkstation = (targetRole: RoleType, targetScreen: string) => {
     setRole(targetRole);
@@ -598,6 +616,92 @@ export const WorkstationHubScreen: React.FC = () => {
           </button>
         </div>
 
+      </section>
+
+      {/* =========================================================================
+          MULTI-DEVICE SYNC (LAN / CLOUD) & FULL DATABASE BACKUP BAR
+          ========================================================================= */}
+      <section className="relative z-10 bg-[#1e1e2a] border border-white/15 rounded-3xl p-5 shadow-md space-y-4">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div>
+            <div className="flex items-center space-x-2">
+              <span className={`w-2 h-2 rounded-full ${
+                syncStatus === 'ONLINE' ? 'bg-emerald-400' : syncStatus === 'ERROR' ? 'bg-rose-400' : 'bg-slate-400'
+              }`} />
+              <h4 className="font-extrabold text-white text-sm">
+                Cloudflare D1 Primary Database (Auto-Sync Real-Time) &amp; Backup Penuh
+              </h4>
+            </div>
+            <p className="text-xs text-slate-300 mt-0.5">
+              Status D1: <strong className={syncStatus === 'ONLINE' ? 'text-emerald-300' : 'text-amber-300'}>{syncStatus === 'ONLINE' ? `TERHUBUNG (Revisi #${dbRevision})` : syncStatus === 'SYNCING' ? 'MENYINKRONKAN...' : 'CACHE LOKAL (Offline Queue)'}</strong>.
+              {' '}Kosongkan kolom endpoint untuk memakai Cloudflare Worker/D1 bawaan (<code className="text-emerald-300">/api</code>), atau isi URL Worker khusus untuk aplikasi Desktop Electron.
+              {lastSyncedAt ? ` Terakhir sinkron: ${lastSyncedAt}.` : ''}
+            </p>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={exportFullBackupJSON}
+              className="px-3.5 py-2 bg-slate-800 hover:bg-slate-700 text-emerald-300 text-xs font-bold rounded-xl border border-emerald-500/40 transition"
+            >
+              Unduh Backup (.JSON)
+            </button>
+
+            <label className="px-3.5 py-2 bg-slate-800 hover:bg-slate-700 text-amber-300 text-xs font-bold rounded-xl border border-amber-500/40 transition cursor-pointer">
+              <span>Pulihkan Backup (.JSON)</span>
+              <input
+                type="file"
+                accept=".json,application/json"
+                className="hidden"
+                onChange={(e) => {
+                  const file = e.target.files?.[0];
+                  if (!file) return;
+                  const reader = new FileReader();
+                  reader.onload = () => {
+                    const text = String(reader.result || '');
+                    const ok = importFullBackupJSON(text);
+                    alert(ok ? 'Database berhasil dipulihkan dari file backup!' : 'Format file backup tidak valid.');
+                  };
+                  reader.readAsText(file);
+                  e.target.value = '';
+                }}
+              />
+            </label>
+          </div>
+        </div>
+
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 pt-2 border-t border-white/10 text-xs">
+          <input
+            type="text"
+            value={syncUrlDraft}
+            onChange={(e) => setSyncUrlDraft(e.target.value)}
+            placeholder="Default otomatis: Cloudflare D1 (/api) - atau tempel https://pp-bumi-mas-erp.<akun>.workers.dev"
+            className="flex-1 px-3.5 py-2 bg-[#12121a] border border-slate-700 rounded-xl font-mono text-white outline-none focus:border-emerald-400"
+          />
+          <button
+            type="button"
+            onClick={async () => {
+              setSyncServerUrl(syncUrlDraft.trim());
+              const ok = await pushSyncNow(syncUrlDraft.trim());
+              alert(ok ? 'Berhasil menyimpan data ke Cloudflare D1 Primary Database!' : 'Gagal menghubungi Cloudflare D1 API. Perubahan tetap aman di antrean lokal.');
+            }}
+            className="px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold rounded-xl transition"
+          >
+            Simpan Paksa (Push D1)
+          </button>
+          <button
+            type="button"
+            onClick={async () => {
+              setSyncServerUrl(syncUrlDraft.trim());
+              const ok = await pullSyncNow(syncUrlDraft.trim());
+              alert(ok ? 'Berhasil menarik data terbaru dari Cloudflare D1!' : 'Gagal menarik data dari Cloudflare D1.');
+            }}
+            className="px-4 py-2 bg-indigo-600 hover:bg-indigo-500 text-white font-extrabold rounded-xl transition"
+          >
+            Muat Ulang (Pull D1)
+          </button>
+        </div>
       </section>
 
       {/* Audit Log Modal */}

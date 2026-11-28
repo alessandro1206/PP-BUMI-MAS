@@ -13,6 +13,7 @@ export const SuperAdminAccountingScreen: React.FC = () => {
     sakItems, 
     suppliers, 
     customers,
+    byproductSales,
     journalEntries,
     coaList,
     cashBalance,
@@ -32,15 +33,19 @@ export const SuperAdminAccountingScreen: React.FC = () => {
   // HITUNGAN REAL DARI OPERASIONAL PABRIK PP BUMI MAS
   // =========================================================================
 
-  // 1. Total Pembelian Beras Asalan (HPP Pembelian)
-  const totalPembelianBerasKg = weighbridgeInList.reduce((acc, w) => acc + (w.net_weight || 0), 0);
-  const totalPembelianBerasRp = weighbridgeInList.reduce((acc, w) => acc + (w.total_payment || 0), 0);
-  const totalUtangSuplierRp = weighbridgeInList
+  // 1. Total Pembelian Beras Asalan (HPP Pembelian - hanya tiket pembelian yang sudah selesai timbang ke-2)
+  const completedPurchases = weighbridgeInList.filter(
+    w => w.status !== 'MASUK' && w.ticket_type !== 'OUTBOUND_DO'
+  );
+  const totalPembelianBerasKg = completedPurchases.reduce((acc, w) => acc + ((w.payable_net_weight ?? w.net_weight) || 0), 0);
+  const totalPembelianBerasRp = completedPurchases.reduce((acc, w) => acc + (w.total_payment || 0), 0);
+  const totalUtangSuplierRp = completedPurchases
     .filter(w => w.transfer_status !== 'CONFIRMED' && w.transfer_status !== 'PAID_H_DAY')
-    .reduce((acc, w) => acc + (w.total_payment || (w.net_weight * 12500)), 0);
+    .reduce((acc, w) => acc + (w.total_payment || ((w.payable_net_weight ?? w.net_weight) * 12500)), 0);
 
-  // 2. Total Penjualan Beras & Limba (Pendapatan Penjualan)
-  const totalPenjualanBerasRp = deliveryOrders.reduce((acc, d) => acc + (d.total_invoice_amount || 0), 0);
+  // 2. Total Penjualan Beras & Hasil Sampingan (Pendapatan Penjualan)
+  const totalByproductSalesRp = (byproductSales || []).reduce((acc, b) => acc + (b.total_amount || 0), 0);
+  const totalPenjualanBerasRp = deliveryOrders.reduce((acc, d) => acc + (d.total_invoice_amount || 0), 0) + totalByproductSalesRp;
   const totalPiutangPelangganRp = deliveryOrders
     .filter(d => d.payment_status !== 'LUNAS' && d.payment_status !== 'PAID')
     .reduce((acc, d) => acc + (d.remaining_balance !== undefined ? d.remaining_balance : (d.total_invoice_amount || 0)), 0);
@@ -79,32 +84,38 @@ export const SuperAdminAccountingScreen: React.FC = () => {
   // Generate dynamic combined general journal (Seluruh modul operasional terhubung ke Jurnal Umum)
   const allGeneratedJournals: JournalEntry[] = [
     ...journalEntries,
-    // 1. Jurnal Pembelian dari Jembatan Timbang (Beras Asalan / Gabah)
-    ...weighbridgeInList.map((w) => ({
-      id: `jrn-wb-${w.id}`,
-      date: w.datetime_in.substring(0, 10),
-      ref_no: w.ticket_number,
-      description: `Pembelian Beras Asalan Truk ${w.nopol} (${w.supplier_name})`,
-      source_module: 'TIMBANGAN_PEMBELIAN' as const,
-      items: [
-        { account_code: '1104', account_name: 'Persediaan Beras Asalan / Gabah', debit: w.total_payment || (w.net_weight * 12500), credit: 0 },
-        { account_code: '2101', account_name: 'Utang Usaha Suplier Beras', debit: 0, credit: w.total_payment || (w.net_weight * 12500) }
-      ]
-    })),
-    // 2. Jurnal Pelunasan Utang Suplier (Owner Bank BCA Transfer)
-    ...weighbridgeInList
-      .filter(w => w.transfer_status === 'PAID_H_DAY' || w.transfer_status === 'CONFIRMED')
-      .map(w => ({
-        id: `jrn-pay-wb-${w.id}`,
-        date: w.transfer_plan_date || w.datetime_in.substring(0, 10),
-        ref_no: `TRF-${w.ticket_number}`,
-        description: `Pelunasan Utang Pembelian Truk ${w.nopol} (${w.supplier_name}) via Bank BCA`,
-        source_module: 'PEMBAYARAN_HUTANG' as const,
+    // 1. Jurnal Pembelian dari Jembatan Timbang (Beras Asalan / Gabah - hanya tiket pembelian selesai)
+    ...completedPurchases.map((w) => {
+      const valRp = w.total_payment || ((w.payable_net_weight ?? w.net_weight) * 12500);
+      return {
+        id: `jrn-wb-${w.id}`,
+        date: w.datetime_in.substring(0, 10),
+        ref_no: w.ticket_number,
+        description: `Pembelian Beras Asalan Truk ${w.nopol} (${w.supplier_name})`,
+        source_module: 'TIMBANGAN_PEMBELIAN' as const,
         items: [
-          { account_code: '2101', account_name: 'Utang Usaha Suplier Beras', debit: w.total_payment || (w.net_weight * 12500), credit: 0 },
-          { account_code: '1102', account_name: 'Bank BCA Utama', debit: 0, credit: w.total_payment || (w.net_weight * 12500) }
+          { account_code: '1104', account_name: 'Persediaan Beras Asalan / Gabah', debit: valRp, credit: 0 },
+          { account_code: '2101', account_name: 'Utang Usaha Suplier Beras', debit: 0, credit: valRp }
         ]
-      })),
+      };
+    }),
+    // 2. Jurnal Pelunasan Utang Suplier (Owner Bank BCA Transfer)
+    ...completedPurchases
+      .filter(w => w.transfer_status === 'PAID_H_DAY' || w.transfer_status === 'CONFIRMED')
+      .map(w => {
+        const valRp = w.total_payment || ((w.payable_net_weight ?? w.net_weight) * 12500);
+        return {
+          id: `jrn-pay-wb-${w.id}`,
+          date: w.transfer_plan_date || w.datetime_in.substring(0, 10),
+          ref_no: `TRF-${w.ticket_number}`,
+          description: `Pelunasan Utang Pembelian Truk ${w.nopol} (${w.supplier_name}) via Bank BCA`,
+          source_module: 'PEMBAYARAN_HUTANG' as const,
+          items: [
+            { account_code: '2101', account_name: 'Utang Usaha Suplier Beras', debit: valRp, credit: 0 },
+            { account_code: '1102', account_name: 'Bank BCA Utama', debit: 0, credit: valRp }
+          ]
+        };
+      }),
     // 3. Jurnal Penjualan dari Surat Jalan (Delivery Order)
     ...deliveryOrders.map((d) => ({
       id: `jrn-do-${d.id}`,
@@ -141,24 +152,46 @@ export const SuperAdminAccountingScreen: React.FC = () => {
         { account_code: e.payment_source === 'BANK_BCA' ? '1102' : '1101', account_name: e.payment_source === 'BANK_BCA' ? 'Bank BCA Utama' : 'Kas Brankas Kantor', debit: 0, credit: e.amount }
       ]
     })),
-    // 6. Jurnal Transaksi Kas Kecil (Petty Cash)
-    ...pettyCash.map(pc => ({
-      id: `jrn-pc-${pc.id}`,
-      date: pc.transaction_time.substring(0, 10),
-      ref_no: `BKK-${pc.id.substring(3, 8)}`,
-      description: `Kas Kecil: ${pc.description} (${pc.recipient_payer})`,
-      source_module: 'KAS_KECIL' as const,
-      items: pc.type === 'KAS_KELUAR' ? [
-        { account_code: '6104', account_name: 'Beban Operasional Kas Kecil', debit: pc.amount, credit: 0 },
-        { account_code: '1101', account_name: 'Kas Brankas Kantor', debit: 0, credit: pc.amount }
-      ] : pc.quick_tag === 'TARIK_BCA' ? [
-        { account_code: '1101', account_name: 'Kas Brankas Kantor', debit: pc.amount, credit: 0 },
-        { account_code: '1102', account_name: 'Bank BCA Utama', debit: 0, credit: pc.amount }
-      ] : [
-        { account_code: '1101', account_name: 'Kas Brankas Kantor', debit: pc.amount, credit: 0 },
-        { account_code: '4101', account_name: 'Pendapatan Lain-lain Kas Masuk', debit: 0, credit: pc.amount }
+    // 5b. Jurnal Penjualan Hasil Sampingan (Katul, Menir, Broken A, Rijek)
+    ...(byproductSales || []).map(bs => ({
+      id: `jrn-byp-${bs.id}`,
+      date: bs.sale_date.substring(0, 10),
+      ref_no: `LIM-${bs.id.substring(4, 9)}`,
+      description: `Penjualan ${bs.item_type} ${bs.qty_kg.toLocaleString('id-ID')} KG ke ${bs.buyer_name}`,
+      source_module: 'PENJUALAN_DO' as const,
+      items: [
+        { account_code: bs.payment_method === 'TRANSFER_BCA' ? '1102' : '1101', account_name: bs.payment_method === 'TRANSFER_BCA' ? 'Bank BCA Utama' : 'Kas Brankas Kantor', debit: bs.total_amount, credit: 0 },
+        { account_code: '4102', account_name: 'Pendapatan Penjualan Menir & Reject', debit: 0, credit: bs.total_amount }
       ]
-    }))
+    })),
+    // 6. Jurnal Transaksi Kas Kecil Mandiri (exclude duplikat dari Buku Biaya, Pelunasan Piutang, & Penjualan Limbah)
+    ...pettyCash
+      .filter(pc =>
+        pc.linked_source !== 'EXPENSE' &&
+        pc.linked_source !== 'PIUTANG' &&
+        pc.linked_source !== 'BYPRODUCT_SALE' &&
+        pc.quick_tag !== 'PELUNASAN_PIUTANG' &&
+        pc.quick_tag !== 'PENJUALAN_LIMBAH' &&
+        pc.source_destination !== 'Pelunasan Piutang Toko' &&
+        !(pc.source_destination === 'Brankas Kantor' && /^\[[A-Z_]+\]/.test(pc.description || ''))
+      )
+      .map(pc => ({
+        id: `jrn-pc-${pc.id}`,
+        date: pc.transaction_time.substring(0, 10),
+        ref_no: `BKK-${pc.id.substring(3, 8)}`,
+        description: `Kas Kecil: ${pc.description} (${pc.recipient_payer})`,
+        source_module: 'KAS_KECIL' as const,
+        items: pc.type === 'KAS_KELUAR' ? [
+          { account_code: '6104', account_name: 'Beban Operasional Kas Kecil', debit: pc.amount, credit: 0 },
+          { account_code: '1101', account_name: 'Kas Brankas Kantor', debit: 0, credit: pc.amount }
+        ] : pc.quick_tag === 'TARIK_BCA' ? [
+          { account_code: '1101', account_name: 'Kas Brankas Kantor', debit: pc.amount, credit: 0 },
+          { account_code: '1102', account_name: 'Bank BCA Utama', debit: 0, credit: pc.amount }
+        ] : [
+          { account_code: '1101', account_name: 'Kas Brankas Kantor', debit: pc.amount, credit: 0 },
+          { account_code: '4101', account_name: 'Pendapatan Lain-lain Kas Masuk', debit: 0, credit: pc.amount }
+        ]
+      }))
   ];
 
   const handleExportAccountingExcel = () => {

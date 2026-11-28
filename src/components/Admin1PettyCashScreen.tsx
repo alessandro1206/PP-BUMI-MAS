@@ -1,10 +1,14 @@
 import React, { useState } from 'react';
 import { useApp } from '../context/AppContext';
-import { Wallet, ArrowDownRight, ArrowUpRight, Plus, ArrowLeft, Filter, Tag, Building } from 'lucide-react';
+import { Wallet, ArrowDownRight, ArrowUpRight, Plus, ArrowLeft, Filter, Tag, Building, CheckCircle2 } from 'lucide-react';
 import { PettyCashType, QuickTag } from '../types';
 
 export const Admin1PettyCashScreen: React.FC = () => {
-  const { pettyCash, addPettyCash, cashBalance, bankBalance, setRole, setActiveScreen, pettyCashCategories, addPettyCashCategory } = useApp();
+  const { pettyCash, addPettyCash, cashBalance, bankBalance, cashOpnames, closeDailyCashOpname, setRole, setActiveScreen, pettyCashCategories, addPettyCashCategory } = useApp();
+
+  const [physicalCashInput, setPhysicalCashInput] = useState<string>('');
+  const [autoAdjustCash, setAutoAdjustCash] = useState<boolean>(true);
+  const [opnameNotes, setOpnameNotes] = useState<string>('');
 
   const [type, setType] = useState<PettyCashType>('KAS_KELUAR');
   const [amount, setAmount] = useState<string>('');
@@ -228,6 +232,107 @@ export const Admin1PettyCashScreen: React.FC = () => {
                 <span>Simpan Transaksi Kas</span>
               </button>
             </form>
+          </div>
+
+          {/* Tutup Kasir Sore (Opname Fisik Brankas) */}
+          <div className="bg-white rounded-2xl p-6 shadow-md border-2 border-emerald-200 space-y-4">
+            <div className="border-b border-slate-100 pb-2.5">
+              <h3 className="text-base font-extrabold text-[#0f3e2e] flex items-center space-x-2">
+                <CheckCircle2 className="w-5 h-5 text-emerald-600" />
+                <span>Tutup Kasir Sore (Opname Fisik)</span>
+              </h3>
+              <p className="text-[11px] text-slate-500 mt-0.5">
+                Cocokkan uang tunai fisik di brankas sore hari dengan saldo sistem.
+              </p>
+            </div>
+
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                const counted = parseFloat(physicalCashInput);
+                if (isNaN(counted) || counted < 0) {
+                  alert('Masukkan jumlah uang fisik di brankas yang valid!');
+                  return;
+                }
+                const rec = closeDailyCashOpname(counted, autoAdjustCash, opnameNotes);
+                setPhysicalCashInput('');
+                setOpnameNotes('');
+                alert(
+                  `Tutup Kasir Berhasil!\nSaldo Sistem: ${formatRp(rec.system_balance)}\nUang Fisik: ${formatRp(rec.physical_cash_counted)}\nSelisih: ${formatRp(rec.variance)}`
+                );
+              }}
+              className="space-y-3 text-xs"
+            >
+              <div className="flex justify-between bg-slate-50 p-2.5 rounded-xl border border-slate-200">
+                <span className="text-slate-600 font-bold">Saldo Sistem Saat Ini:</span>
+                <strong className="font-mono text-[#0f3e2e]">{formatRp(cashBalance)}</strong>
+              </div>
+
+              <div>
+                <label className="block font-bold text-slate-700 mb-1">Uang Tunai Fisik Dihitung (Rp):</label>
+                <input
+                  type="number"
+                  required
+                  placeholder="Contoh: 12500000"
+                  value={physicalCashInput}
+                  onChange={(e) => setPhysicalCashInput(e.target.value)}
+                  className="w-full px-3 py-2 font-mono font-extrabold text-sm bg-slate-50 border border-slate-300 rounded-xl text-slate-900 outline-none focus:border-emerald-500"
+                />
+              </div>
+
+              {physicalCashInput !== '' && !isNaN(parseFloat(physicalCashInput)) && (
+                <div className={`p-2.5 rounded-xl border font-bold flex justify-between ${
+                  parseFloat(physicalCashInput) - cashBalance === 0
+                    ? 'bg-emerald-50 border-emerald-200 text-emerald-800'
+                    : 'bg-amber-50 border-amber-300 text-amber-900'
+                }`}>
+                  <span>Selisih Fisik vs Sistem:</span>
+                  <span className="font-mono">
+                    {parseFloat(physicalCashInput) - cashBalance >= 0 ? '+' : ''}
+                    {formatRp(parseFloat(physicalCashInput) - cashBalance)}
+                  </span>
+                </div>
+              )}
+
+              <input
+                type="text"
+                placeholder="Catatan opname sore (opsional)..."
+                value={opnameNotes}
+                onChange={(e) => setOpnameNotes(e.target.value)}
+                className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-slate-800"
+              />
+
+              <label className="flex items-center space-x-2 text-[11px] font-bold text-slate-700 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={autoAdjustCash}
+                  onChange={(e) => setAutoAdjustCash(e.target.checked)}
+                  className="rounded"
+                />
+                <span>Sesuaikan otomatis jika ada selisih kas</span>
+              </label>
+
+              <button
+                type="submit"
+                className="w-full py-2.5 bg-[#0f3e2e] hover:bg-emerald-900 text-white font-extrabold rounded-xl shadow transition"
+              >
+                Simpan Tutup Kasir Harian
+              </button>
+            </form>
+
+            {cashOpnames.length > 0 && (
+              <div className="pt-2 border-t border-slate-100 space-y-1 text-[11px]">
+                <div className="font-bold text-slate-500">Riwayat Tutup Kasir Terakhir:</div>
+                {cashOpnames.slice(0, 3).map(co => (
+                  <div key={co.id} className="flex justify-between text-slate-700 py-1 border-b border-slate-50">
+                    <span>{co.closed_at} ({co.closed_by})</span>
+                    <span className={`font-mono font-bold ${co.variance === 0 ? 'text-emerald-700' : 'text-amber-700'}`}>
+                      Fisik {formatRp(co.physical_cash_counted)} ({co.variance === 0 ? 'COCOK' : `Selisih ${formatRp(co.variance)}`})
+                    </span>
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
         </div>
 

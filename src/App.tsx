@@ -35,7 +35,7 @@ import { Activity, Radio, Cpu, ShieldCheck } from 'lucide-react';
 import { ErrorBoundary } from './components/ErrorBoundary';
 
 const MainContent: React.FC = () => {
-  const { activeScreen, setActiveScreen, role, currentUser } = useApp();
+  const { activeScreen, setActiveScreen, role, currentUser, syncStatus, dbRevision } = useApp();
 
   const renderScreen = () => {
     switch (activeScreen) {
@@ -133,9 +133,12 @@ const MainContent: React.FC = () => {
 
               <div className="hidden md:flex items-center space-x-1.5 text-[#c3c3cc] font-mono text-[11px]">
                 <Cpu className="w-3.5 h-3.5 text-[#70707d]" />
-                <span>Weighbridge PRO v1.2</span>
+                <span>Cloudflare D1 DB:</span>
+                <span className={syncStatus === 'ONLINE' ? 'text-emerald-400 font-bold' : syncStatus === 'SYNCING' ? 'text-amber-300' : 'text-rose-400'}>
+                  {syncStatus === 'ONLINE' ? `ONLINE (Rev #${dbRevision})` : syncStatus === 'SYNCING' ? 'SYNCING...' : 'LOCAL CACHE'}
+                </span>
                 <span>•</span>
-                <span className="text-[#5266eb]">Native RS-232 Ready</span>
+                <span className="text-[#5266eb]">RS-232 Ready</span>
               </div>
             </div>
 

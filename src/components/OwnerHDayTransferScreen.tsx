@@ -3,13 +3,48 @@ import { useApp } from '../context/AppContext';
 import { Shield, ArrowLeft, CheckCircle2, Upload, FileText, DollarSign, Building, AlertCircle, Eye, X } from 'lucide-react';
 
 export const OwnerHDayTransferScreen: React.FC = () => {
-  const { weighbridgeInList, confirmOwnerTransfer, bankBalance, setRole, setActiveScreen, suppliers } = useApp();
+  const { weighbridgeInList, confirmOwnerTransfer, bankBalance, syncServerUrl, setRole, setActiveScreen, suppliers } = useApp();
 
   const scheduledTrucks = weighbridgeInList.filter(w => w.transfer_status === 'SCHEDULED_H1');
   const paidTrucks = weighbridgeInList.filter(w => w.transfer_status === 'PAID_H_DAY');
 
   const [selectedProof, setSelectedProof] = useState<{ [id: string]: string }>({});
+  const [uploadingId, setUploadingId] = useState<string | null>(null);
   const [viewingProof, setViewingProof] = useState<string | null>(null);
+
+  const handleUploadReceiptFile = (ticketId: string, file: File) => {
+    setUploadingId(ticketId);
+    const reader = new FileReader();
+    reader.onload = async () => {
+      const dataUrl = String(reader.result || '');
+      const base = (syncServerUrl || '').trim().replace(/\/+$/, '');
+      const endpoint = base ? `${base}/api/receipts` : '/api/receipts';
+      try {
+        const res = await fetch(endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            ticket_id: ticketId,
+            mime_type: file.type || 'image/jpeg',
+            data_base64: dataUrl
+          })
+        });
+        if (res.ok) {
+          const json = await res.json();
+          if (json?.url) {
+            handleFileChange(ticketId, base ? `${base}${json.url}` : json.url);
+            setUploadingId(null);
+            return;
+          }
+        }
+      } catch (e) {
+        // Fallback to inline data URL when offline
+      }
+      handleFileChange(ticketId, dataUrl);
+      setUploadingId(null);
+    };
+    reader.readAsDataURL(file);
+  };
 
   const formatRp = (val: number) => {
     return new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(val);
@@ -119,21 +154,28 @@ export const OwnerHDayTransferScreen: React.FC = () => {
                       Lampirkan Bukti Transfer Bank (URL / Foto Struk M-Banking):
                     </label>
                     
-                    <div className="flex items-center space-x-3">
+                    <div className="flex flex-wrap items-center gap-2">
                       <input
                         type="text"
-                        placeholder="Tempel URL Foto Struk Transfer (atau gunakan default)"
+                        placeholder="URL Bukti Struk atau Upload Foto Struk M-Banking ke Cloudflare D1..."
                         value={customProof || ''}
                         onChange={(e) => handleFileChange(truck.id, e.target.value)}
-                        className="flex-1 px-4 py-3 bg-slate-50 border border-slate-300 rounded-xl text-xs font-mono text-slate-800 outline-none focus:border-[#10b981]"
+                        className="flex-1 min-w-[200px] px-4 py-3 bg-slate-50 border border-slate-300 rounded-xl text-xs font-mono text-slate-800 outline-none focus:border-[#10b981]"
                       />
-                      <button
-                        onClick={() => handleFileChange(truck.id, 'https://images.unsplash.com/photo-1554224155-8d04cb21cd6c?w=400')}
-                        className="px-3 py-3 bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-bold rounded-xl transition flex items-center space-x-1"
-                      >
+                      <label className="px-3.5 py-3 bg-emerald-100 hover:bg-emerald-200 text-[#0f3e2e] text-xs font-extrabold rounded-xl transition flex items-center space-x-1.5 cursor-pointer border border-emerald-300">
                         <Upload className="w-4 h-4" />
-                        <span>Contoh Struk</span>
-                      </button>
+                        <span>{uploadingId === truck.id ? 'Menyimpan ke D1...' : 'Upload Foto Struk'}</span>
+                        <input
+                          type="file"
+                          accept="image/*"
+                          className="hidden"
+                          onChange={(e) => {
+                            const f = e.target.files?.[0];
+                            if (f) handleUploadReceiptFile(truck.id, f);
+                            e.target.value = '';
+                          }}
+                        />
+                      </label>
                     </div>
 
                     <button

@@ -3,8 +3,13 @@ import { useApp } from '../context/AppContext';
 import { Layers, ArrowLeft, TrendingUp, TrendingDown, Package } from 'lucide-react';
 
 export const Admin2BerasStockScreen: React.FC = () => {
-  const { stapelPiles, products, byproductOpnames, setActiveScreen } = useApp();
-  const [activeTab, setActiveTab] = useState<'BAHAN' | 'JADI' | 'LIMBAH'>('BAHAN');
+  const { stapelPiles, products, byproductOpnames, byproductSales, addByproductSale, stockLedger, setActiveScreen } = useApp();
+  const [activeTab, setActiveTab] = useState<'BAHAN' | 'JADI' | 'LIMBAH' | 'KARTU_STOK'>('BAHAN');
+  const [bypBuyer, setBypBuyer] = useState<string>('');
+  const [bypItemType, setBypItemType] = useState<'KATUL' | 'MENIR' | 'BROKEN_A' | 'RIJEK'>('KATUL');
+  const [bypQtyKg, setBypQtyKg] = useState<string>('');
+  const [bypPriceKg, setBypPriceKg] = useState<string>('4200');
+  const [bypPayMethod, setBypPayMethod] = useState<'TUNAI' | 'TRANSFER_BCA'>('TUNAI');
 
   // Bahan Beras = stok di tumpukan (stapelPiles)
   const totalBahan = stapelPiles.reduce((acc, s) => acc + s.stock_kg, 0);
@@ -15,8 +20,9 @@ export const Admin2BerasStockScreen: React.FC = () => {
   // Beras Limbah = latest opname per type
   const latestOpname = byproductOpnames.length > 0 ? byproductOpnames[0] : null;
   const limbahTypes = [
-    { name: 'Beras Broken A', kg: latestOpname?.broken_a_kg || latestOpname?.katul_kg || 0, color: 'bg-amber-100 border-amber-300 text-amber-900' },
+    { name: 'Beras Broken A', kg: latestOpname?.broken_a_kg || 0, color: 'bg-amber-100 border-amber-300 text-amber-900' },
     { name: 'Menir Beras', kg: latestOpname?.menir_kg || 0, color: 'bg-orange-100 border-orange-300 text-orange-900' },
+    { name: 'Katul / Dedak', kg: latestOpname?.katul_kg || 0, color: 'bg-yellow-100 border-yellow-300 text-yellow-900' },
     { name: 'Beras Rijek', kg: latestOpname?.rijek_kg || 0, color: 'bg-red-100 border-red-300 text-red-900' },
   ];
   const totalLimbah = limbahTypes.reduce((acc, l) => acc + l.kg, 0);
@@ -55,11 +61,11 @@ export const Admin2BerasStockScreen: React.FC = () => {
       </div>
 
       {/* Tab Bar */}
-      <div className="grid grid-cols-3 gap-1.5 p-1.5 bg-slate-200/80 rounded-xl font-bold text-xs text-center">
-        {(['BAHAN', 'JADI', 'LIMBAH'] as const).map(tab => (
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 p-1.5 bg-slate-200/80 rounded-xl font-bold text-xs text-center">
+        {(['BAHAN', 'JADI', 'LIMBAH', 'KARTU_STOK'] as const).map(tab => (
           <button key={tab} onClick={() => setActiveTab(tab)}
             className={`py-2.5 rounded-lg transition font-bold ${activeTab === tab ? 'bg-slate-900 text-emerald-400 shadow' : 'bg-white text-slate-700 hover:text-slate-900'}`}>
-            {tab === 'BAHAN' ? 'Bahan Beras' : tab === 'JADI' ? 'Beras Jadi' : 'Limbah Giling'}
+            {tab === 'BAHAN' ? 'Bahan Beras' : tab === 'JADI' ? 'Beras Jadi' : tab === 'LIMBAH' ? 'Limbah & Jual' : `Kartu Stok (${stockLedger.length})`}
           </button>
         ))}
       </div>
@@ -151,7 +157,7 @@ export const Admin2BerasStockScreen: React.FC = () => {
           </div>
 
           {latestOpname ? (
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
               {limbahTypes.map(lt => (
                 <div key={lt.name} className={`p-5 rounded-2xl border-2 ${lt.color} space-y-2`}>
                   <div className="text-xs font-extrabold">{lt.name}</div>
@@ -161,10 +167,111 @@ export const Admin2BerasStockScreen: React.FC = () => {
               ))}
             </div>
           ) : (
-            <div className="text-center py-12 text-slate-400 text-sm">
+            <div className="text-center py-8 text-slate-400 text-sm bg-white rounded-2xl border border-slate-200">
               Belum ada data opname limbah. Admin 2 belum input opname sore.
             </div>
           )}
+
+          {/* Form Penjualan Cepat Limbah Giling (Katul / Menir / Broken A / Rijek) */}
+          <div className="bg-white rounded-2xl p-5 border-2 border-emerald-200 space-y-4">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 border-b border-slate-100 pb-2">
+              <h3 className="text-sm font-extrabold text-[#0f3e2e]">Penjualan Cepat Hasil Sampingan (Katul / Menir / Rijek)</h3>
+              <span className="text-[11px] text-slate-500">Otomatis masuk Kas Brankas / Bank BCA &amp; Jurnal Akuntansi</span>
+            </div>
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                const qty = parseFloat(bypQtyKg);
+                const price = parseFloat(bypPriceKg);
+                if (!bypBuyer.trim() || !qty || qty <= 0 || !price || price <= 0) {
+                  alert('Lengkapi nama pembeli, berat (KG), dan harga per KG!');
+                  return;
+                }
+                const saved = addByproductSale({
+                  buyer_name: bypBuyer.trim(),
+                  item_type: bypItemType,
+                  qty_kg: qty,
+                  price_per_kg: price,
+                  payment_method: bypPayMethod
+                });
+                setBypBuyer('');
+                setBypQtyKg('');
+                alert(`Penjualan ${saved.item_type} sebesar Rp ${saved.total_amount.toLocaleString('id-ID')} berhasil dicatat ke ${bypPayMethod === 'TUNAI' ? 'Kas Brankas' : 'Bank BCA'}.`);
+              }}
+              className="grid grid-cols-1 sm:grid-cols-5 gap-3 text-xs items-end"
+            >
+              <div>
+                <label className="block font-bold text-slate-700 mb-1">Jenis Limbah:</label>
+                <select
+                  value={bypItemType}
+                  onChange={(e) => setBypItemType(e.target.value as any)}
+                  className="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl font-bold text-slate-900"
+                >
+                  <option value="KATUL">Katul / Dedak</option>
+                  <option value="MENIR">Menir Beras</option>
+                  <option value="BROKEN_A">Broken A</option>
+                  <option value="RIJEK">Beras Rijek</option>
+                </select>
+              </div>
+              <div>
+                <label className="block font-bold text-slate-700 mb-1">Pembeli / Peternak:</label>
+                <input
+                  type="text"
+                  placeholder="Nama pembeli..."
+                  value={bypBuyer}
+                  onChange={(e) => setBypBuyer(e.target.value)}
+                  className="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl font-bold text-slate-900"
+                />
+              </div>
+              <div>
+                <label className="block font-bold text-slate-700 mb-1">Berat (KG):</label>
+                <input
+                  type="number"
+                  placeholder="Contoh: 500"
+                  value={bypQtyKg}
+                  onChange={(e) => setBypQtyKg(e.target.value)}
+                  className="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl font-bold text-slate-900"
+                />
+              </div>
+              <div>
+                <label className="block font-bold text-slate-700 mb-1">Harga/KG &amp; Bayar:</label>
+                <div className="flex gap-1.5">
+                  <input
+                    type="number"
+                    value={bypPriceKg}
+                    onChange={(e) => setBypPriceKg(e.target.value)}
+                    className="w-24 px-2 py-2 bg-slate-50 border border-slate-300 rounded-xl font-bold text-slate-900"
+                  />
+                  <select
+                    value={bypPayMethod}
+                    onChange={(e) => setBypPayMethod(e.target.value as any)}
+                    className="flex-1 px-2 py-2 bg-slate-50 border border-slate-300 rounded-xl font-bold text-slate-900"
+                  >
+                    <option value="TUNAI">Tunai</option>
+                    <option value="TRANSFER_BCA">BCA</option>
+                  </select>
+                </div>
+              </div>
+              <button
+                type="submit"
+                className="py-2.5 px-4 bg-[#0f3e2e] hover:bg-emerald-900 text-white font-extrabold rounded-xl shadow transition"
+              >
+                Catat Jual
+              </button>
+            </form>
+
+            {byproductSales.length > 0 && (
+              <div className="pt-2 border-t border-slate-100 space-y-1">
+                <div className="text-[11px] font-bold text-slate-500">Penjualan Limbah Terakhir:</div>
+                {byproductSales.slice(0, 5).map(bs => (
+                  <div key={bs.id} className="flex justify-between text-xs py-1 border-b border-slate-50 text-slate-700">
+                    <span><strong>{bs.item_type}</strong> ({bs.qty_kg.toLocaleString('id-ID')} KG) - {bs.buyer_name}</span>
+                    <span className="font-mono font-bold text-emerald-700">Rp {bs.total_amount.toLocaleString('id-ID')} ({bs.payment_method})</span>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
 
           {byproductOpnames.length > 0 && (
             <div className="bg-white rounded-2xl p-4 border border-slate-200 space-y-2">
@@ -177,6 +284,68 @@ export const Admin2BerasStockScreen: React.FC = () => {
                   </div>
                 ))}
               </div>
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* KARTU STOK TAB - Perpetual Inventory Ledger */}
+      {activeTab === 'KARTU_STOK' && (
+        <div className="bg-white rounded-2xl p-5 border-2 border-slate-200 space-y-4">
+          <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+            <div>
+              <h2 className="text-sm font-extrabold text-slate-900">Kartu Stok Mutasi Gudang Otomatis</h2>
+              <p className="text-[11px] text-slate-500">Merekam seluruh keluar-masuk Stapel Bahan, Beras Jadi, Sak Kemasan, dan Limbah.</p>
+            </div>
+            <span className="text-xs font-mono font-bold text-slate-600">{stockLedger.length} mutasi</span>
+          </div>
+
+          {stockLedger.length === 0 ? (
+            <div className="text-center py-10 text-xs text-slate-400">
+              Belum ada mutasi stok tercatat. Transaksi Timbangan ke-2, Opname Sore, Pengeluaran Sak, dan Konfirmasi DO Terkirim akan otomatis muncul di sini.
+            </div>
+          ) : (
+            <div className="overflow-x-auto max-h-[460px] overflow-y-auto">
+              <table className="w-full text-left text-xs border-collapse">
+                <thead>
+                  <tr className="bg-slate-100 text-slate-700 font-extrabold">
+                    <th className="p-2.5">Waktu</th>
+                    <th className="p-2.5">Kategori</th>
+                    <th className="p-2.5">Nama Item</th>
+                    <th className="p-2.5 text-center">Arah</th>
+                    <th className="p-2.5 text-right">Mutasi</th>
+                    <th className="p-2.5 text-right">Saldo Akhir</th>
+                    <th className="p-2.5">Ref / Keterangan</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100 text-slate-800">
+                  {stockLedger.slice(0, 100).map(entry => (
+                    <tr key={entry.id} className="hover:bg-slate-50">
+                      <td className="p-2.5 font-mono text-[11px] text-slate-500">{entry.timestamp}</td>
+                      <td className="p-2.5 font-bold text-[10px]">{entry.category}</td>
+                      <td className="p-2.5 font-bold">{entry.item_name}</td>
+                      <td className="p-2.5 text-center">
+                        <span className={`px-2 py-0.5 rounded font-extrabold text-[10px] ${
+                          entry.direction === 'IN' ? 'bg-emerald-100 text-emerald-800' :
+                          entry.direction === 'OUT' ? 'bg-rose-100 text-rose-800' :
+                          'bg-amber-100 text-amber-800'
+                        }`}>
+                          {entry.direction}
+                        </span>
+                      </td>
+                      <td className="p-2.5 text-right font-mono font-bold">
+                        {entry.direction === 'IN' ? '+' : entry.direction === 'OUT' ? '-' : ''}{entry.qty.toLocaleString('id-ID')} {entry.unit}
+                      </td>
+                      <td className="p-2.5 text-right font-mono font-extrabold text-[#0f3e2e]">
+                        {entry.balance_after.toLocaleString('id-ID')} {entry.unit}
+                      </td>
+                      <td className="p-2.5 text-[11px] text-slate-600">
+                        <strong className="font-mono">{entry.ref_no}</strong> {entry.notes ? `- ${entry.notes}` : ''}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
             </div>
           )}
         </div>

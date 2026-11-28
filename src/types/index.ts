@@ -163,6 +163,9 @@ export interface StapelAllocationItem {
 export interface WeighbridgeIn {
   id: string;
   ticket_number: string;
+  ticket_type?: 'PURCHASE_IN' | 'OUTBOUND_DO';
+  linked_do_id?: string;
+  linked_do_number?: string;
   datetime_in: string;
   datetime_out?: string | null;
   nopol: string;
@@ -174,7 +177,11 @@ export interface WeighbridgeIn {
   gross_weight: number; // Berat Masuk (Bruto)
   tare_weight: number;  // Berat Keluar (Tara)
   bag_deduction: number;
-  net_weight: number;   // Netto = Bruto - Tara
+  moisture_pct?: number;
+  impurity_pct?: number;
+  rafaksi_kg?: number;
+  net_weight: number;   // Netto Fisik = |Bruto - Tara|
+  payable_net_weight?: number; // Netto Bersih Bayar = Netto - Potongan Sak - Rafaksi QC
   allocations: StapelAllocationItem[]; // Multi-Stapel / Direct Cor
   price_per_kg: number | null;
   total_payment: number | null;
@@ -244,6 +251,7 @@ export interface FinishedGoodsCorPlan {
   total_deficit_kg: number;
   total_min_cor_kg: number;
   total_actual_cor_kg: number;
+  total_surplus_fg_kg?: number;
   notes?: string;
   created_at: string;
 }
@@ -254,9 +262,10 @@ export interface ByproductOpname {
   broken_a_kg?: number; // Beras Broken A (KG) - menggantikan Katul
   menir_kg: number;     // Menir (KG)
   rijek_kg: number;     // Reject (KG)
-  katul_kg?: number;    // Backwards compatibility
+  katul_kg?: number;    // Katul / Dedak (KG)
   beras_jadi_kg: number;
   finished_goods_items?: FinishedGoodOpnameItem[]; // Rincian jenis beras jadi
+  applied_to_stock?: boolean;
   checker_name: string;
 }
 
@@ -325,6 +334,10 @@ export interface SalesDeliveryOrder {
   payment_logs?: InvoicePaymentLog[]; // History cicilan pembayaran
   payment_status: InvoicePaymentStatus;
   status?: 'RENCANA_JADWAL' | 'DI_MUAT_TRUK' | 'TERKIRIM' | 'SHIPPED';
+  actual_ship_date?: string;
+  stock_deducted?: boolean;
+  sak_deducted?: boolean;
+  verified_scale_netto_kg?: number;
   parent_po_id?: string; // ID PO Induk jika 1 PO di-split ke beberapa truk
   truck_capacity_ton?: number; // e.g. 12, 13, 25
   created_at: string;
@@ -345,6 +358,46 @@ export interface PettyCashTransaction {
   quick_tag: QuickTag;
   category?: string;
   logged_by?: string;
+  linked_source?: 'EXPENSE' | 'PIUTANG' | 'SALDO_AWAL' | 'BYPRODUCT_SALE' | 'CASH_OPNAME' | 'MANUAL';
+}
+
+export interface StockLedgerEntry {
+  id: string;
+  timestamp: string;
+  category: 'STAPEL_BAHAN' | 'BERAS_JADI' | 'SAK_KEMASAN' | 'LIMBAH';
+  item_id: string;
+  item_name: string;
+  direction: 'IN' | 'OUT' | 'ADJUST';
+  qty: number;
+  unit: 'KG' | 'PCS';
+  balance_after: number;
+  ref_no: string;
+  notes?: string;
+  logged_by: string;
+}
+
+export interface ByproductSale {
+  id: string;
+  sale_date: string;
+  buyer_name: string;
+  item_type: 'KATUL' | 'MENIR' | 'BROKEN_A' | 'RIJEK';
+  qty_kg: number;
+  price_per_kg: number;
+  total_amount: number;
+  payment_method: 'TUNAI' | 'TRANSFER_BCA';
+  notes?: string;
+  logged_by: string;
+}
+
+export interface DailyCashOpname {
+  id: string;
+  opname_date: string;
+  closed_at: string;
+  system_balance: number;
+  physical_cash_counted: number;
+  variance: number;
+  notes?: string;
+  closed_by: string;
 }
 
 export interface StapelPile {

@@ -218,6 +218,7 @@ export const FinishedGoodsBufferScreen: React.FC = () => {
       total_deficit_kg: summary.totalDeficit,
       total_min_cor_kg: summary.totalMinCor,
       total_actual_cor_kg: summary.totalActualCor,
+      total_surplus_fg_kg: summary.totalSurplusFG,
       notes: `Rencana Cor & Pemenuhan DO tgl ${selectedDate}. Diterbitkan dari Gudang Barang Jadi.`
     });
 

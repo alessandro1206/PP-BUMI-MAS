@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { createContext, useContext, useState, useEffect, useRef } from 'react';
 import {
   RoleType,
   UserAccount,
@@ -22,7 +22,10 @@ import {
   JournalEntry,
   InitialSetupData,
   FinishedGoodsCorPlan,
-  FinishedGoodsCorPlanItem
+  FinishedGoodsCorPlanItem,
+  StockLedgerEntry,
+  ByproductSale,
+  DailyCashOpname
 } from '../types';
 
 
@@ -101,13 +104,25 @@ interface AppContextType {
   addExpense: (expense: Omit<ExpenseTransaction, 'id' | 'expense_date'>) => ExpenseTransaction;
   
   addWeighbridgeIn: (data: Omit<WeighbridgeIn, 'id' | 'ticket_number' | 'transfer_status' | 'transfer_proof_file' | 'price_per_kg' | 'total_payment' | 'transfer_plan_date'>) => WeighbridgeIn;
-  updateTareAndFinishWeighbridge: (id: string, tareWeight: number, sacks?: string | number, goods?: string) => void;
+  updateTareAndFinishWeighbridge: (
+    id: string,
+    tareWeight: number,
+    sacks?: string | number,
+    goods?: string,
+    qcOptions?: {
+      bagDeductionKg?: number;
+      moisturePct?: number;
+      impurityPct?: number;
+      rafaksiKg?: number;
+      linkedDoId?: string;
+    }
+  ) => void;
   deleteWeighbridgeIn: (id: string) => void;
   setOwnerPriceAndSchedule: (id: string, pricePerKg: number, planDate: string) => void;
   confirmOwnerTransfer: (id: string, proofFile: string) => void;
   createCorBatch: (batch: Omit<MillingCorBatch, 'id'>) => void;
   requestPackaging: (log: Omit<PackagingStockLog, 'id'>) => void;
-  saveByproductOpname: (opname: Omit<ByproductOpname, 'id'>) => void;
+  saveByproductOpname: (opname: Omit<ByproductOpname, 'id'>, stockMode?: 'ADD_OUTPUT' | 'SET_OPNAME' | 'LOG_ONLY') => void;
   saveTruckTier: (tier: Omit<TruckLoadTier, 'id'>) => void;
   createDeliveryOrder: (doData: Omit<SalesDeliveryOrder, 'id' | 'do_number' | 'invoice_number' | 'selling_price_per_kg' | 'total_invoice_amount' | 'payment_status' | 'created_at'>) => SalesDeliveryOrder;
   setInvoicePrice: (id: string, pricePerKg: number) => void;
@@ -115,6 +130,23 @@ interface AppContextType {
   addInvoicePayment: (doId: string, amount: number, paymentMethod: 'TUNAI' | 'TRANSFER_BCA', paymentDate: string, notes?: string) => void;
   addPettyCash: (tx: Omit<PettyCashTransaction, 'id' | 'transaction_time'>) => void;
   exportToCSV: (filename: string, rows: any[]) => void;
+
+  // Perpetual Stock Ledger, Byproduct Sales, Daily Cash Opname, Backup & Multi-Device Sync
+  stockLedger: StockLedgerEntry[];
+  byproductSales: ByproductSale[];
+  addByproductSale: (sale: Omit<ByproductSale, 'id' | 'sale_date' | 'total_amount' | 'logged_by'>) => ByproductSale;
+  cashOpnames: DailyCashOpname[];
+  closeDailyCashOpname: (physicalCash: number, autoAdjust: boolean, notes?: string) => DailyCashOpname;
+  issueSakForTodayDOs: (doIds: string[], sak25Qty: number, sak50Qty: number, innerTotalQty: number) => void;
+  syncServerUrl: string;
+  setSyncServerUrl: (url: string) => void;
+  syncStatus: 'IDLE' | 'SYNCING' | 'ONLINE' | 'ERROR';
+  dbRevision: number;
+  lastSyncedAt: string | null;
+  pushSyncNow: (overrideUrl?: string) => Promise<boolean>;
+  pullSyncNow: (overrideUrl?: string) => Promise<boolean>;
+  exportFullBackupJSON: () => void;
+  importFullBackupJSON: (jsonText: string) => boolean;
 }
 
 
@@ -269,6 +301,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     'SOLAR',
     'MAKAN_LEMBUR',
     'TARIK_BCA',
+    'PENJUALAN_LIMBAH',
     'OPERASIONAL_KANTOR',
     'LAINNYA'
   ]);
@@ -279,6 +312,19 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [sakItems, setSakItems] = useState<SakItem[]>(() => loadStorage('bumimas_erp_sak_items', initialSakItems));
   const [sakTransactions, setSakTransactions] = useState<SakTransaction[]>(() => loadStorage('bumimas_erp_sak_transactions', []));
   const [finishedGoodsPlans, setFinishedGoodsPlans] = useState<FinishedGoodsCorPlan[]>(() => loadStorage('bumimas_erp_finished_goods_plans', []));
+  const [stockLedger, setStockLedger] = useState<StockLedgerEntry[]>(() => loadStorage('bumimas_erp_stock_ledger', []));
+  const [byproductSales, setByproductSales] = useState<ByproductSale[]>(() => loadStorage('bumimas_erp_byproduct_sales', []));
+  const [cashOpnames, setCashOpnames] = useState<DailyCashOpname[]>(() => loadStorage('bumimas_erp_cash_opnames', []));
+  const [syncServerUrl, setSyncServerUrl] = useState<string>(() => loadStorage('bumimas_erp_sync_url', ''));
+  const [syncStatus, setSyncStatus] = useState<'IDLE' | 'SYNCING' | 'ONLINE' | 'ERROR'>('IDLE');
+  const [dbRevision, setDbRevision] = useState<number>(0);
+  const [lastSyncedAt, setLastSyncedAt] = useState<string | null>(() => loadStorage('bumimas_erp_last_synced', null));
+
+  const clientIdRef = useRef<string>(`cf-${Math.random().toString(36).slice(2, 10)}`);
+  const isHydratedRef = useRef<boolean>(false);
+  const skipNextAutoPushRef = useRef<boolean>(false);
+  const lastRevisionRef = useRef<number>(0);
+  const pendingOfflinePushRef = useRef<boolean>(false);
 
   const [bankBalance, setBankBalance] = useState<number>(() => loadStorage('bumimas_erp_bank_balance', 1450000000));
 
@@ -380,6 +426,32 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   useEffect(() => {
     saveStorage('bumimas_erp_finished_goods_plans', finishedGoodsPlans);
   }, [finishedGoodsPlans]);
+
+  useEffect(() => {
+    saveStorage('bumimas_erp_stock_ledger', stockLedger);
+  }, [stockLedger]);
+
+  useEffect(() => {
+    saveStorage('bumimas_erp_byproduct_sales', byproductSales);
+  }, [byproductSales]);
+
+  useEffect(() => {
+    saveStorage('bumimas_erp_cash_opnames', cashOpnames);
+  }, [cashOpnames]);
+
+  useEffect(() => {
+    saveStorage('bumimas_erp_sync_url', syncServerUrl);
+  }, [syncServerUrl]);
+
+  const appendStockLedger = (entry: Omit<StockLedgerEntry, 'id' | 'timestamp' | 'logged_by'>) => {
+    const record: StockLedgerEntry = {
+      ...entry,
+      id: `stk-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
+      timestamp: new Date().toISOString().replace('T', ' ').substring(0, 16),
+      logged_by: currentUser?.username || 'system'
+    };
+    setStockLedger(prev => [record, ...prev.slice(0, 499)]);
+  };
 
 
   const cashBalance = pettyCash.reduce((acc, tx) => {
@@ -684,7 +756,19 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const adjustFinishedGoodsStock = (productId: string, newStockKg: number, reason: string) => {
     setProducts(prev => prev.map(p => {
       if (p.id === productId) {
+        const diff = Math.abs(newStockKg - (p.finished_goods_stock_kg || 0));
         addAuditLog(`Stock Opname Beras Jadi`, `${p.name}: Stok beras jadi disesuaikan dari ${p.finished_goods_stock_kg || 0} KG ke ${newStockKg} KG (Alasan: ${reason})`);
+        appendStockLedger({
+          category: 'BERAS_JADI',
+          item_id: p.id,
+          item_name: p.name,
+          direction: 'ADJUST',
+          qty: diff,
+          unit: 'KG',
+          balance_after: newStockKg,
+          ref_no: 'OPNAME-FG',
+          notes: reason
+        });
         return { ...p, finished_goods_stock_kg: newStockKg };
       }
       return p;
@@ -811,7 +895,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         source_destination: 'Brankas Kantor',
         recipient_payer: expense.recipient_name,
         description: `[${expense.category}] ${expense.description}`,
-        quick_tag: expense.category === 'UPAH_BURUH' ? 'UPAH_BURUH' : expense.category === 'BBM_SOLAR' ? 'SOLAR' : 'LAINNYA'
+        quick_tag: expense.category === 'UPAH_BURUH' ? 'UPAH_BURUH' : expense.category === 'BBM_SOLAR' ? 'SOLAR' : 'LAINNYA',
+        linked_source: 'EXPENSE'
       });
     } else {
       setBankBalance(b => b - expense.amount);
@@ -823,67 +908,112 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   const addWeighbridgeIn = (data: Omit<WeighbridgeIn, 'id' | 'ticket_number' | 'transfer_status' | 'transfer_proof_file' | 'price_per_kg' | 'total_payment' | 'transfer_plan_date'>): WeighbridgeIn => {
     const ticketSeq = String(weighbridgeInList.length + 1).padStart(4, '0');
+    const isOutbound = data.ticket_type === 'OUTBOUND_DO';
     const newEntry: WeighbridgeIn = {
       ...data,
+      ticket_type: data.ticket_type || 'PURCHASE_IN',
       id: `wb-${Date.now()}`,
-      ticket_number: `STT-2026-${ticketSeq}`,
+      ticket_number: `${isOutbound ? 'OUT' : 'STT'}-2026-${ticketSeq}`,
       price_per_kg: null,
       total_payment: null,
       transfer_plan_date: null,
-      transfer_status: 'PENDING_PRICE',
+      transfer_status: isOutbound ? 'CONFIRMED' : 'PENDING_PRICE',
       transfer_proof_file: null,
       status: 'MASUK'
     };
 
-    // If gross/net is immediately calculated & allocations provided
-    if (data.allocations && data.allocations.length > 0) {
-      data.allocations.forEach(alloc => {
-        if (!alloc.is_direct_cor && alloc.stapel_id) {
-          setStapelPiles(piles => piles.map(p => p.id === alloc.stapel_id ? { ...p, stock_kg: p.stock_kg + alloc.allocated_kg } : p));
-        }
-      });
-    }
-
+    // Stok stapel TIDAK ditambahkan saat Timbang 1 (Bruto), melainkan sekali saja saat Timbang 2 (Netto) selesai.
     setWeighbridgeInList(prev => [newEntry, ...prev]);
-    addAuditLog(`Input Timbangan Digital (STT)`, `No STT: ${newEntry.ticket_number}, Nopol: ${data.nopol}, Netto: ${data.net_weight.toLocaleString('id-ID')} KG`);
+    addAuditLog(
+      `Timbang Masuk Ke-1 (${isOutbound ? 'Muat DO' : 'Beli Bahan'})`,
+      `No Tiket: ${newEntry.ticket_number}, Nopol: ${data.nopol}, Timbang 1: ${data.gross_weight.toLocaleString('id-ID')} KG`
+    );
     return newEntry;
   };
 
-  const updateTareAndFinishWeighbridge = (id: string, tareWeight: number, sacks?: string | number, goods?: string) => {
-    setWeighbridgeInList(prev => prev.map(item => {
-      if (item.id === id) {
-        // Standar Operasional Jembatan Timbang Indonesia:
-        // Bruto = bobot truk terisi (lebih besar), Tara = bobot truk kosong (lebih kecil), Netto = selisih mutlak
-        const w1 = item.gross_weight;
-        const w2 = tareWeight;
-        const trueGross = Math.max(w1, w2);
-        const trueTare = Math.min(w1, w2);
-        const netWeight = Math.abs(w1 - w2);
-        const datetimeOut = new Date().toISOString().replace('T', ' ').substring(0, 16);
+  const updateTareAndFinishWeighbridge = (
+    id: string,
+    tareWeight: number,
+    sacks?: string | number,
+    goods?: string,
+    qcOptions?: {
+      bagDeductionKg?: number;
+      moisturePct?: number;
+      impurityPct?: number;
+      rafaksiKg?: number;
+      linkedDoId?: string;
+    }
+  ) => {
+    const existing = weighbridgeInList.find(w => w.id === id);
+    if (!existing || existing.status === 'SELESAI') return;
 
-        if (item.allocations && item.allocations.length > 0) {
-          item.allocations.forEach(alloc => {
-            if (!alloc.is_direct_cor && alloc.stapel_id) {
-              setStapelPiles(piles => piles.map(p => p.id === alloc.stapel_id ? { ...p, stock_kg: p.stock_kg + netWeight } : p));
-            }
-          });
-        }
+    const w1 = existing.gross_weight;
+    const w2 = tareWeight;
+    const trueGross = Math.max(w1, w2);
+    const trueTare = Math.min(w1, w2);
+    const netWeight = Math.abs(w1 - w2);
+    const bagDeduction = qcOptions?.bagDeductionKg ?? existing.bag_deduction ?? 0;
+    const rafaksiKg = qcOptions?.rafaksiKg ?? existing.rafaksi_kg ?? 0;
+    const payableNetWeight = Math.max(0, netWeight - bagDeduction - rafaksiKg);
+    const datetimeOut = new Date().toISOString().replace('T', ' ').substring(0, 16);
+    const isOutbound = existing.ticket_type === 'OUTBOUND_DO';
+    const targetDoId = qcOptions?.linkedDoId || existing.linked_do_id;
 
-        addAuditLog(`Timbang Keluar Selesai`, `No STT: ${item.ticket_number}, Nopol: ${item.nopol}, Bruto: ${trueGross.toLocaleString('id-ID')} KG, Tara: ${trueTare.toLocaleString('id-ID')} KG, Netto: ${netWeight.toLocaleString('id-ID')} KG`);
-
-        return {
-          ...item,
-          datetime_out: datetimeOut,
-          gross_weight: trueGross,
-          tare_weight: trueTare,
-          net_weight: netWeight,
-          sacks: sacks !== undefined ? sacks : item.sacks,
-          goods: goods !== undefined ? goods : item.goods,
-          status: 'SELESAI'
-        };
+    if (isOutbound) {
+      if (targetDoId) {
+        setDeliveryOrders(prev => prev.map(d => d.id === targetDoId ? { ...d, verified_scale_netto_kg: netWeight } : d));
       }
-      return item;
+    } else if (existing.allocations && existing.allocations.length > 0 && netWeight > 0) {
+      const validAllocs = existing.allocations.filter(a => !a.is_direct_cor && a.stapel_id);
+      if (validAllocs.length > 0) {
+        const explicitSum = validAllocs.reduce((acc, a) => acc + (a.allocated_kg || 0), 0);
+        setStapelPiles(piles => piles.map(p => {
+          const matching = validAllocs.filter(a => a.stapel_id === p.id);
+          if (matching.length === 0) return p;
+          const addedKg = explicitSum > 0
+            ? Math.round(matching.reduce((s, a) => s + ((a.allocated_kg || 0) / explicitSum) * netWeight, 0))
+            : Math.round((netWeight * matching.length) / validAllocs.length);
+          const nextStock = p.stock_kg + addedKg;
+          appendStockLedger({
+            category: 'STAPEL_BAHAN',
+            item_id: p.id,
+            item_name: p.name,
+            direction: 'IN',
+            qty: addedKg,
+            unit: 'KG',
+            balance_after: nextStock,
+            ref_no: existing.ticket_number,
+            notes: `Truk ${existing.nopol} (${existing.supplier_name})`
+          });
+          return { ...p, stock_kg: nextStock, current_stock_kg: nextStock };
+        }));
+      }
+    }
+
+    setWeighbridgeInList(prev => prev.map(item => {
+      if (item.id !== id) return item;
+      return {
+        ...item,
+        linked_do_id: targetDoId || item.linked_do_id,
+        datetime_out: datetimeOut,
+        gross_weight: trueGross,
+        tare_weight: trueTare,
+        bag_deduction: bagDeduction,
+        moisture_pct: qcOptions?.moisturePct ?? item.moisture_pct,
+        impurity_pct: qcOptions?.impurityPct ?? item.impurity_pct,
+        rafaksi_kg: rafaksiKg,
+        net_weight: netWeight,
+        payable_net_weight: payableNetWeight,
+        sacks: sacks !== undefined ? sacks : item.sacks,
+        goods: goods !== undefined ? goods : item.goods,
+        status: 'SELESAI'
+      };
     }));
+
+    addAuditLog(
+      `Timbang Keluar Selesai (${isOutbound ? 'Verifikasi DO' : 'Beli Bahan'})`,
+      `No: ${existing.ticket_number}, Nopol: ${existing.nopol}, Bruto: ${trueGross.toLocaleString('id-ID')} KG, Tara: ${trueTare.toLocaleString('id-ID')} KG, Netto Fisik: ${netWeight.toLocaleString('id-ID')} KG${!isOutbound ? `, Netto Bayar: ${payableNetWeight.toLocaleString('id-ID')} KG` : ''}`
+    );
   };
 
   const deleteWeighbridgeIn = (id: string) => {
@@ -895,8 +1025,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     setWeighbridgeInList(prev =>
       prev.map(item => {
         if (item.id === id) {
-          const totalPayment = item.net_weight * pricePerKg;
-          addAuditLog(`Owner Penetapan Harga Gabah`, `No STT: ${item.ticket_number}, Harga: Rp ${pricePerKg.toLocaleString('id-ID')}/KG, Total: Rp ${totalPayment.toLocaleString('id-ID')}, Transfer: ${planDate}`);
+          const billableKg = item.payable_net_weight ?? item.net_weight;
+          const totalPayment = Math.round(billableKg * pricePerKg);
+          addAuditLog(`Owner Penetapan Harga Gabah`, `No STT: ${item.ticket_number}, Netto Bayar: ${billableKg.toLocaleString('id-ID')} KG, Harga: Rp ${pricePerKg.toLocaleString('id-ID')}/KG, Total: Rp ${totalPayment.toLocaleString('id-ID')}, Transfer: ${planDate}`);
           return {
             ...item,
             price_per_kg: pricePerKg,
@@ -952,13 +1083,41 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     addAuditLog(`Admin 2 Minta Sak Karung`, `Merek: ${log.bag_type}, Qty: ${log.qty_requested} Sak, Mandor: ${log.taken_by_mandor}`);
   };
 
-  const saveByproductOpname = (opname: Omit<ByproductOpname, 'id'>) => {
+  const saveByproductOpname = (opname: Omit<ByproductOpname, 'id'>, stockMode: 'ADD_OUTPUT' | 'SET_OPNAME' | 'LOG_ONLY' = 'ADD_OUTPUT') => {
     const newOpname: ByproductOpname = {
       ...opname,
+      applied_to_stock: stockMode !== 'LOG_ONLY',
       id: `byp-${Date.now()}`
     };
     setByproductOpnames(prev => [newOpname, ...prev]);
-    addAuditLog(`Admin 2 Opname Hasil Sore`, `Beras Jadi: ${opname.beras_jadi_kg} KG, Broken A: ${opname.broken_a_kg || opname.katul_kg || 0} KG, Menir: ${opname.menir_kg} KG, Reject: ${opname.rijek_kg} KG`);
+
+    if (stockMode !== 'LOG_ONLY' && opname.finished_goods_items && opname.finished_goods_items.length > 0) {
+      setProducts(prev => prev.map(prod => {
+        const matched = opname.finished_goods_items!.find(fg =>
+          fg.product_id === prod.id ||
+          fg.product_name.toLowerCase() === prod.name.toLowerCase() ||
+          prod.name.toLowerCase().includes(fg.product_name.toLowerCase().substring(0, 10)) ||
+          fg.product_name.toLowerCase().includes(prod.name.toLowerCase().substring(0, 10))
+        );
+        if (!matched || !matched.total_kg) return prod;
+        const current = prod.finished_goods_stock_kg || 0;
+        const nextStock = stockMode === 'ADD_OUTPUT' ? current + matched.total_kg : matched.total_kg;
+        appendStockLedger({
+          category: 'BERAS_JADI',
+          item_id: prod.id,
+          item_name: prod.name,
+          direction: stockMode === 'ADD_OUTPUT' ? 'IN' : 'ADJUST',
+          qty: matched.total_kg,
+          unit: 'KG',
+          balance_after: nextStock,
+          ref_no: newOpname.id,
+          notes: stockMode === 'ADD_OUTPUT' ? `Hasil Giling Sore (${opname.opname_date})` : `Opname Fisik Sore (${opname.opname_date})`
+        });
+        return { ...prod, finished_goods_stock_kg: nextStock };
+      }));
+    }
+
+    addAuditLog(`Admin 2 Opname Hasil Sore (${stockMode})`, `Beras Jadi: ${opname.beras_jadi_kg} KG, Broken A: ${opname.broken_a_kg || 0} KG, Menir: ${opname.menir_kg} KG, Katul: ${opname.katul_kg || 0} KG, Reject: ${opname.rijek_kg} KG`);
   };
 
   const saveTruckTier = (tier: Omit<TruckLoadTier, 'id'>) => {
@@ -1010,19 +1169,56 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   };
 
   const confirmDOShipped = (doId: string, actualShipDate: string) => {
+    const targetDO = deliveryOrders.find(d => d.id === doId);
+    if (!targetDO) return;
+
+    if (!targetDO.stock_deducted && targetDO.items && targetDO.items.length > 0) {
+      setProducts(prev => prev.map(prod => {
+        const matchingItems = targetDO.items.filter(it => {
+          const itLow = it.product_name.toLowerCase();
+          const pLow = prod.name.toLowerCase();
+          return (
+            itLow.includes(prod.code.toLowerCase()) ||
+            (itLow.includes('putri') && pLow.includes('putri')) ||
+            (itLow.includes('pandan') && pLow.includes('pandan')) ||
+            (itLow.includes('arum') && pLow.includes('arum')) ||
+            (itLow.includes('betet') && pLow.includes('betet')) ||
+            itLow.substring(0, 12) === pLow.substring(0, 12)
+          );
+        });
+        if (matchingItems.length === 0) return prod;
+        const shippedKg = matchingItems.reduce((acc, it) => acc + (it.actual_loaded_kg ?? it.total_kg ?? 0), 0);
+        if (shippedKg <= 0) return prod;
+        const nextStock = Math.max(0, (prod.finished_goods_stock_kg || 0) - shippedKg);
+        appendStockLedger({
+          category: 'BERAS_JADI',
+          item_id: prod.id,
+          item_name: prod.name,
+          direction: 'OUT',
+          qty: shippedKg,
+          unit: 'KG',
+          balance_after: nextStock,
+          ref_no: targetDO.do_number,
+          notes: `Kirim DO ke ${targetDO.customer_name} (${actualShipDate})`
+        });
+        return { ...prod, finished_goods_stock_kg: nextStock };
+      }));
+    }
+
     setDeliveryOrders(prev =>
       prev.map(item => {
         if (item.id === doId) {
-          addAuditLog(`Konfirmasi DO Terkirim`, `DO: ${item.do_number} → TERKIRIM tgl ${actualShipDate}`);
           return {
             ...item,
             status: 'TERKIRIM' as any,
-            actual_ship_date: actualShipDate
+            actual_ship_date: actualShipDate,
+            stock_deducted: true
           };
         }
         return item;
       })
     );
+    addAuditLog(`Konfirmasi DO Terkirim & Potong Stok`, `DO: ${targetDO.do_number} (${targetDO.total_kg.toLocaleString('id-ID')} KG) terkirim tgl ${actualShipDate}`);
   };
 
   const addInvoicePayment = (doId: string, amount: number, paymentMethod: 'TUNAI' | 'TRANSFER_BCA', paymentDate: string, notes?: string) => {
@@ -1046,10 +1242,11 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
             addPettyCash({
               type: 'KAS_MASUK',
               amount: amount,
-              source_destination: 'Pelunasan Piutang Toko',
+              source_destination: 'Pelunasan Piutang Customer',
               recipient_payer: item.customer_name,
               description: `[PELUNASAN/CICILAN ${item.invoice_number}] ${notes || ''}`,
-              quick_tag: 'PELUNASAN_PIUTANG'
+              quick_tag: 'PELUNASAN_PIUTANG',
+              linked_source: 'PIUTANG'
             });
           } else {
             setBankBalance(b => b + amount);
@@ -1138,6 +1335,394 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     addAuditLog(`Export Data Excel/CSV`, `Download file ${filename}.csv (${rows.length} baris)`);
   };
 
+  // ---- Penjualan Limbah (Katul / Menir / Broken A / Rijek) ----
+  const addByproductSale = (saleData: Omit<ByproductSale, 'id' | 'sale_date' | 'total_amount' | 'logged_by'>): ByproductSale => {
+    const totalAmount = Math.round(saleData.qty_kg * saleData.price_per_kg);
+    const newSale: ByproductSale = {
+      ...saleData,
+      id: `bypsale-${Date.now()}`,
+      sale_date: new Date().toISOString().replace('T', ' ').substring(0, 16),
+      total_amount: totalAmount,
+      logged_by: currentUser?.username || 'admin1'
+    };
+    setByproductSales(prev => [newSale, ...prev]);
+
+    // Potong saldo limbah pada opname terakhir bila ada
+    if (byproductOpnames.length > 0) {
+      setByproductOpnames(prev => prev.map((op, idx) => {
+        if (idx !== 0) return op;
+        if (saleData.item_type === 'BROKEN_A') return { ...op, broken_a_kg: Math.max(0, (op.broken_a_kg || 0) - saleData.qty_kg) };
+        if (saleData.item_type === 'MENIR') return { ...op, menir_kg: Math.max(0, (op.menir_kg || 0) - saleData.qty_kg) };
+        if (saleData.item_type === 'RIJEK') return { ...op, rijek_kg: Math.max(0, (op.rijek_kg || 0) - saleData.qty_kg) };
+        if (saleData.item_type === 'KATUL') return { ...op, katul_kg: Math.max(0, (op.katul_kg || 0) - saleData.qty_kg) };
+        return op;
+      }));
+    }
+
+    if (saleData.payment_method === 'TUNAI') {
+      addPettyCash({
+        type: 'KAS_MASUK',
+        amount: totalAmount,
+        source_destination: 'Penjualan Limbah Pabrik',
+        recipient_payer: saleData.buyer_name,
+        description: `Jual ${saleData.item_type} ${saleData.qty_kg.toLocaleString('id-ID')} KG @ Rp ${saleData.price_per_kg.toLocaleString('id-ID')}`,
+        quick_tag: 'PENJUALAN_LIMBAH',
+        linked_source: 'BYPRODUCT_SALE'
+      });
+    } else {
+      setBankBalance(b => b + totalAmount);
+    }
+
+    appendStockLedger({
+      category: 'LIMBAH',
+      item_id: saleData.item_type,
+      item_name: `Limbah ${saleData.item_type}`,
+      direction: 'OUT',
+      qty: saleData.qty_kg,
+      unit: 'KG',
+      balance_after: 0,
+      ref_no: newSale.id,
+      notes: `Jual ke ${saleData.buyer_name} (Rp ${totalAmount.toLocaleString('id-ID')})`
+    });
+
+    addAuditLog(`Penjualan Limbah ${saleData.item_type}`, `${saleData.qty_kg.toLocaleString('id-ID')} KG ke ${saleData.buyer_name} = Rp ${totalAmount.toLocaleString('id-ID')} (${saleData.payment_method})`);
+    return newSale;
+  };
+
+  // ---- Tutup Kasir Sore (Daily Cash Opname) ----
+  const closeDailyCashOpname = (physicalCash: number, autoAdjust: boolean, notes?: string): DailyCashOpname => {
+    const variance = physicalCash - cashBalance;
+    const record: DailyCashOpname = {
+      id: `cop-${Date.now()}`,
+      opname_date: new Date().toISOString().split('T')[0],
+      closed_at: new Date().toISOString().replace('T', ' ').substring(0, 16),
+      system_balance: cashBalance,
+      physical_cash_counted: physicalCash,
+      variance,
+      notes,
+      closed_by: currentUser?.username || 'admin1'
+    };
+    setCashOpnames(prev => [record, ...prev]);
+
+    if (autoAdjust && variance !== 0) {
+      addPettyCash({
+        type: variance > 0 ? 'KAS_MASUK' : 'KAS_KELUAR',
+        amount: Math.abs(variance),
+        source_destination: 'Penyesuaian Tutup Kasir Sore',
+        recipient_payer: currentUser?.name || 'Kasir Kantor',
+        description: `Selisih Opname Fisik Brankas (${notes || 'Penyesuaian Saldo Fisik'})`,
+        quick_tag: 'OPERASIONAL_KANTOR',
+        linked_source: 'CASH_OPNAME'
+      });
+    }
+
+    addAuditLog(
+      `Tutup Kasir Harian`,
+      `Sistem: Rp ${cashBalance.toLocaleString('id-ID')}, Fisik: Rp ${physicalCash.toLocaleString('id-ID')}, Selisih: Rp ${variance.toLocaleString('id-ID')}`
+    );
+    return record;
+  };
+
+  // ---- Pengeluaran Sak Otomatis dari DO Hari Ini ----
+  const issueSakForTodayDOs = (doIds: string[], sak25Qty: number, sak50Qty: number, innerTotalQty: number) => {
+    const pendingDOs = deliveryOrders.filter(d => doIds.includes(d.id) && !d.sak_deducted);
+    if (pendingDOs.length === 0) return;
+
+    const doNumbers = pendingDOs.map(d => d.do_number).join(', ');
+    setSakItems(prev => {
+      let itemsCopy = [...prev];
+      const deductOrInit = (matchFn: (s: SakItem) => boolean, fallbackName: string, sakType: 'OUTER' | 'INNER', qty: number) => {
+        if (qty <= 0) return;
+        const idx = itemsCopy.findIndex(matchFn);
+        if (idx >= 0) {
+          const target = itemsCopy[idx];
+          const next = Math.max(0, target.stock_current - qty);
+          itemsCopy[idx] = { ...target, stock_current: next };
+          appendStockLedger({
+            category: 'SAK_KEMASAN',
+            item_id: target.id,
+            item_name: target.name,
+            direction: 'OUT',
+            qty,
+            unit: 'PCS',
+            balance_after: next,
+            ref_no: doNumbers,
+            notes: `Pengeluaran Sak Produksi DO`
+          });
+        } else {
+          const newId = `sak-auto-${Date.now()}-${sakType}`;
+          itemsCopy.push({ id: newId, name: fallbackName, sak_type: sakType, unit: 'PCS', stock_current: 0 });
+        }
+      };
+
+      deductOrInit(s => s.sak_type === 'OUTER' && s.name.includes('25'), 'Karung Blongsong 25kg Outer', 'OUTER', sak25Qty);
+      deductOrInit(s => s.sak_type === 'OUTER' && (s.name.includes('50') || !s.name.includes('25')), 'Karung Blongsong 50kg Outer', 'OUTER', sak50Qty);
+      deductOrInit(s => s.sak_type === 'INNER', 'Kantong Kemasan Inner', 'INNER', innerTotalQty);
+      return itemsCopy;
+    });
+
+    setDeliveryOrders(prev => prev.map(d => doIds.includes(d.id) ? { ...d, sak_deducted: true } : d));
+    addAuditLog(`Pengeluaran Sak DO`, `DO [${doNumbers}]: Blongsong 25kg=${sak25Qty}, Blongsong 50kg=${sak50Qty}, Inner=${innerTotalQty} lembar`);
+  };
+
+  // ---- Backup JSON & Multi-Device LAN / Cloud Sync ----
+  const buildSnapshotPayload = () => ({
+    version: 2,
+    exported_at: new Date().toISOString(),
+    suppliers,
+    customers,
+    products,
+    expenses,
+    weighbridgeInList,
+    corBatches,
+    packagingLogs,
+    byproductOpnames,
+    byproductSales,
+    truckTiers,
+    deliveryOrders,
+    pettyCash,
+    cashOpnames,
+    stapelPiles,
+    finishedGoodsPlans,
+    sakItems,
+    sakTransactions,
+    stockLedger,
+    bankBalance,
+    coaList,
+    journalEntries,
+    auditLogs,
+    userAccounts
+  });
+
+  const applySnapshotPayload = (data: any): boolean => {
+    if (!data || typeof data !== 'object') return false;
+    if (Array.isArray(data.suppliers)) setSuppliers(data.suppliers);
+    if (Array.isArray(data.customers)) setCustomers(data.customers);
+    if (Array.isArray(data.products)) setProducts(data.products);
+    if (Array.isArray(data.expenses)) setExpenses(data.expenses);
+    if (Array.isArray(data.weighbridgeInList)) setWeighbridgeInList(data.weighbridgeInList);
+    if (Array.isArray(data.corBatches)) setCorBatches(data.corBatches);
+    if (Array.isArray(data.packagingLogs)) setPackagingLogs(data.packagingLogs);
+    if (Array.isArray(data.byproductOpnames)) setByproductOpnames(data.byproductOpnames);
+    if (Array.isArray(data.byproductSales)) setByproductSales(data.byproductSales);
+    if (Array.isArray(data.truckTiers)) setTruckTiers(data.truckTiers);
+    if (Array.isArray(data.deliveryOrders)) setDeliveryOrders(data.deliveryOrders);
+    if (Array.isArray(data.pettyCash)) setPettyCash(data.pettyCash);
+    if (Array.isArray(data.cashOpnames)) setCashOpnames(data.cashOpnames);
+    if (Array.isArray(data.stapelPiles)) setStapelPiles(data.stapelPiles);
+    if (Array.isArray(data.finishedGoodsPlans)) setFinishedGoodsPlans(data.finishedGoodsPlans);
+    if (Array.isArray(data.sakItems)) setSakItems(data.sakItems);
+    if (Array.isArray(data.sakTransactions)) setSakTransactions(data.sakTransactions);
+    if (Array.isArray(data.stockLedger)) setStockLedger(data.stockLedger);
+    if (typeof data.bankBalance === 'number') setBankBalance(data.bankBalance);
+    if (Array.isArray(data.coaList)) setCoaList(data.coaList);
+    if (Array.isArray(data.journalEntries)) setJournalEntries(data.journalEntries);
+    if (Array.isArray(data.auditLogs)) setAuditLogs(data.auditLogs);
+    if (Array.isArray(data.userAccounts) && data.userAccounts.length > 0) setUserAccounts(data.userAccounts);
+    return true;
+  };
+
+  const exportFullBackupJSON = () => {
+    const payload = buildSnapshotPayload();
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8;' });
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(blob);
+    link.setAttribute('download', `PP_Bumi_Mas_Backup_${new Date().toISOString().split('T')[0]}.json`);
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    addAuditLog('Backup Database Penuh (.JSON)', 'Seluruh data operasional berhasil diunduh ke file cadangan.');
+  };
+
+  const importFullBackupJSON = (jsonText: string): boolean => {
+    try {
+      const parsed = JSON.parse(jsonText);
+      const ok = applySnapshotPayload(parsed);
+      if (ok) {
+        addAuditLog('Restore Database Penuh (.JSON)', `Data dipulihkan dari backup (${parsed.exported_at || 'manual'}).`);
+      }
+      return ok;
+    } catch (e) {
+      console.error('Failed to restore JSON backup:', e);
+      return false;
+    }
+  };
+
+  const resolveApiBase = (overrideUrl?: string): string => {
+    const custom = (overrideUrl ?? syncServerUrl).trim().replace(/\/+$/, '');
+    if (custom) return custom;
+    const envUrl = ((import.meta as any).env?.VITE_CLOUDFLARE_API_URL || '').trim().replace(/\/+$/, '');
+    if (envUrl) return envUrl;
+    if (typeof window !== 'undefined' && (window.location.protocol === 'http:' || window.location.protocol === 'https:')) {
+      return window.location.origin;
+    }
+    return 'http://127.0.0.1:8787';
+  };
+
+  const pushSyncNow = async (overrideUrl?: string): Promise<boolean> => {
+    const baseUrl = resolveApiBase(overrideUrl);
+    if (!baseUrl) return false;
+    setSyncStatus('SYNCING');
+    try {
+      const payload = {
+        ...buildSnapshotPayload(),
+        client_id: clientIdRef.current,
+        updated_by: currentUser?.username || 'erp'
+      };
+      const res = await fetch(`${baseUrl}/api/state`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-Client-Id': clientIdRef.current
+        },
+        body: JSON.stringify(payload)
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const json = await res.json().catch(() => ({}));
+      if (typeof json?.revision === 'number') {
+        lastRevisionRef.current = json.revision;
+        setDbRevision(json.revision);
+      }
+      pendingOfflinePushRef.current = false;
+      const nowStr = new Date().toLocaleTimeString('id-ID');
+      setLastSyncedAt(nowStr);
+      saveStorage('bumimas_erp_last_synced', nowStr);
+      setSyncStatus('ONLINE');
+      return true;
+    } catch (e) {
+      pendingOfflinePushRef.current = true;
+      setSyncStatus('ERROR');
+      return false;
+    }
+  };
+
+  const pullSyncNow = async (overrideUrl?: string): Promise<boolean> => {
+    const baseUrl = resolveApiBase(overrideUrl);
+    if (!baseUrl) return false;
+    setSyncStatus('SYNCING');
+    try {
+      const res = await fetch(`${baseUrl}/api/state`, { method: 'GET' });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const json = await res.json();
+      if (json && json.state) {
+        skipNextAutoPushRef.current = true;
+        applySnapshotPayload(json.state);
+      } else if (json && json.version) {
+        skipNextAutoPushRef.current = true;
+        applySnapshotPayload(json);
+      }
+      if (typeof json?.revision === 'number') {
+        lastRevisionRef.current = json.revision;
+        setDbRevision(json.revision);
+      }
+      const nowStr = new Date().toLocaleTimeString('id-ID');
+      setLastSyncedAt(nowStr);
+      saveStorage('bumimas_erp_last_synced', nowStr);
+      setSyncStatus('ONLINE');
+      return true;
+    } catch (e) {
+      setSyncStatus('ERROR');
+      return false;
+    }
+  };
+
+  // Automatic Primary Database Boot Hydration + 5-Second Live Multi-Device Revision Polling (Cloudflare D1)
+  useEffect(() => {
+    let cancelled = false;
+    const bootPrimaryDatabase = async () => {
+      const baseUrl = resolveApiBase();
+      try {
+        const res = await fetch(`${baseUrl}/api/state`, { method: 'GET' });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const json = await res.json();
+        if (cancelled) return;
+        if (json && json.state) {
+          skipNextAutoPushRef.current = true;
+          applySnapshotPayload(json.state);
+          const rev = typeof json.revision === 'number' ? json.revision : 1;
+          lastRevisionRef.current = rev;
+          setDbRevision(rev);
+          const nowStr = new Date().toLocaleTimeString('id-ID');
+          setLastSyncedAt(nowStr);
+          saveStorage('bumimas_erp_last_synced', nowStr);
+          setSyncStatus('ONLINE');
+          isHydratedRef.current = true;
+        } else {
+          // Brand-new empty Cloudflare D1 database: seed immediately with current state
+          isHydratedRef.current = true;
+          await pushSyncNow();
+        }
+      } catch (e) {
+        if (!cancelled) {
+          isHydratedRef.current = true;
+          setSyncStatus('ERROR');
+        }
+      }
+    };
+
+    bootPrimaryDatabase();
+
+    const pollTimer = setInterval(async () => {
+      if (!isHydratedRef.current) return;
+      const baseUrl = resolveApiBase();
+      try {
+        const res = await fetch(`${baseUrl}/api/version`, { method: 'GET' });
+        if (!res.ok) return;
+        const meta = await res.json();
+        if (typeof meta?.revision === 'number' && meta.revision > lastRevisionRef.current && meta.client_id !== clientIdRef.current) {
+          await pullSyncNow();
+        } else if (pendingOfflinePushRef.current) {
+          await pushSyncNow();
+        } else {
+          setSyncStatus('ONLINE');
+        }
+      } catch (e) {
+        setSyncStatus('ERROR');
+      }
+    }, 5000);
+
+    return () => {
+      cancelled = true;
+      clearInterval(pollTimer);
+    };
+  }, [syncServerUrl]);
+
+  // Automatic Debounced Write-Through to Cloudflare D1 on any ERP Data Change
+  useEffect(() => {
+    if (!isHydratedRef.current) return;
+    if (skipNextAutoPushRef.current) {
+      skipNextAutoPushRef.current = false;
+      return;
+    }
+    const timer = setTimeout(() => {
+      pushSyncNow();
+    }, 800);
+    return () => clearTimeout(timer);
+  }, [
+    suppliers,
+    customers,
+    products,
+    expenses,
+    weighbridgeInList,
+    corBatches,
+    packagingLogs,
+    byproductOpnames,
+    byproductSales,
+    truckTiers,
+    deliveryOrders,
+    pettyCash,
+    cashOpnames,
+    stapelPiles,
+    finishedGoodsPlans,
+    sakItems,
+    sakTransactions,
+    stockLedger,
+    bankBalance,
+    coaList,
+    journalEntries,
+    userAccounts
+  ]);
+
   return (
     <AppContext.Provider
       value={{
@@ -1212,7 +1797,22 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         confirmDOShipped,
         addInvoicePayment,
         addPettyCash,
-        exportToCSV
+        exportToCSV,
+        stockLedger,
+        byproductSales,
+        addByproductSale,
+        cashOpnames,
+        closeDailyCashOpname,
+        issueSakForTodayDOs,
+        syncServerUrl,
+        setSyncServerUrl,
+        syncStatus,
+        dbRevision,
+        lastSyncedAt,
+        pushSyncNow,
+        pullSyncNow,
+        exportFullBackupJSON,
+        importFullBackupJSON
       }}
     >
       {children}

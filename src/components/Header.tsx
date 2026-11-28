@@ -13,7 +13,9 @@ export const Header: React.FC = () => {
   const [showInitialSetupModal, setShowInitialSetupModal] = useState<boolean>(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState<boolean>(false);
 
-  const pendingCount = weighbridgeInList.filter(w => w.transfer_status === 'PENDING_PRICE').length;
+  const pendingCount = weighbridgeInList.filter(
+    w => w.status !== 'MASUK' && w.ticket_type !== 'OUTBOUND_DO' && w.transfer_status === 'PENDING_PRICE'
+  ).length;
 
   const formatRp = (val: number) => {
     return new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(val);

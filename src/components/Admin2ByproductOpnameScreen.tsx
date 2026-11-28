@@ -16,12 +16,14 @@ export const Admin2ByproductOpnameScreen: React.FC = () => {
   const [selectedProdId, setSelectedProdId] = useState<string>(products[0]?.id || '');
   const [newQtyZak, setNewQtyZak] = useState<number>(100);
 
-  // 2. By-Product State (Broken A, Menir, Rijek - Katul Removed)
+  // 2. By-Product State (Broken A, Menir, Rijek, Katul/Dedak)
   const [brokenAKg, setBrokenAKg] = useState<number>(1250);
   const [menirKg, setMenirKg] = useState<number>(680);
   const [rijekKg, setRijekKg] = useState<number>(310);
+  const [katulKg, setKatulKg] = useState<number>(950);
+  const [stockSyncMode, setStockSyncMode] = useState<'ADD_OUTPUT' | 'SET_OPNAME'>('ADD_OUTPUT');
 
-  const [checkerName, setCheckerName] = useState<string>('Mat Tally');
+  const [checkerName, setCheckerName] = useState<string>('Mandor Gudang');
 
   const totalBerasJadiKg = fgItems.reduce((acc, item) => acc + (item.total_kg || 0), 0);
   const totalBerasJadiZak = fgItems.reduce((acc, item) => acc + (item.qty_zak || 0), 0);
@@ -58,12 +60,13 @@ export const Admin2ByproductOpnameScreen: React.FC = () => {
       broken_a_kg: brokenAKg,
       menir_kg: menirKg,
       rijek_kg: rijekKg,
+      katul_kg: katulKg,
       beras_jadi_kg: totalBerasJadiKg,
       finished_goods_items: fgItems,
       checker_name: checkerName
-    });
+    }, stockSyncMode);
 
-    alert(`Opname Sore Hasil Giling Berhasil Disimpan!\nTotal Beras Jadi: ${totalBerasJadiZak} ZAK (${totalBerasJadiKg.toLocaleString('id-ID')} KG)\nBroken A: ${brokenAKg} KG | Menir: ${menirKg} KG | Rijek: ${rijekKg} KG`);
+    alert(`Opname Sore Hasil Giling Berhasil Disimpan & Stok Gudang Diperbarui!\nTotal Beras Jadi: ${totalBerasJadiZak} ZAK (${totalBerasJadiKg.toLocaleString('id-ID')} KG)\nBroken A: ${brokenAKg} KG | Menir: ${menirKg} KG | Katul: ${katulKg} KG | Rijek: ${rijekKg} KG`);
   };
 
   return (
@@ -205,7 +208,21 @@ export const Admin2ByproductOpnameScreen: React.FC = () => {
             />
           </div>
 
-          {/* 3. Beras Rijek / Reject */}
+          {/* 3. Katul / Dedak */}
+          <div className="bg-yellow-50 p-3 rounded-xl border border-yellow-200 flex justify-between items-center">
+            <div>
+              <span className="text-xs font-extrabold text-yellow-900 block">Katul / Dedak (KG):</span>
+              <span className="text-[10px] text-yellow-700">Dedak halus hasil poles</span>
+            </div>
+            <input
+              type="number"
+              value={katulKg}
+              onChange={(e) => setKatulKg(parseFloat(e.target.value) || 0)}
+              className="w-32 px-2 py-1.5 bg-white border border-yellow-300 rounded-lg text-lg font-extrabold text-[#0f3e2e] text-right outline-none"
+            />
+          </div>
+
+          {/* 4. Beras Rijek / Reject */}
           <div className="bg-red-50 p-3 rounded-xl border border-red-200 flex justify-between items-center">
             <div>
               <span className="text-xs font-extrabold text-red-900 block">Beras Reject / Rijek (KG):</span>
@@ -218,6 +235,19 @@ export const Admin2ByproductOpnameScreen: React.FC = () => {
               className="w-32 px-2 py-1.5 bg-white border border-red-300 rounded-lg text-lg font-extrabold text-red-600 text-right outline-none"
             />
           </div>
+        </div>
+
+        {/* Mode Sinkronisasi Stok Gudang */}
+        <div className="bg-slate-50 p-3 rounded-xl border border-slate-200 space-y-1.5 text-xs">
+          <label className="block font-extrabold text-slate-800">Sinkronisasi ke Buku Stok Beras Jadi:</label>
+          <select
+            value={stockSyncMode}
+            onChange={(e) => setStockSyncMode(e.target.value as 'ADD_OUTPUT' | 'SET_OPNAME')}
+            className="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg font-bold text-[#0f3e2e]"
+          >
+            <option value="ADD_OUTPUT">Tambahkan Hasil Giling Sore Ini ke Stok Gudang (+)</option>
+            <option value="SET_OPNAME">Jadikan Angka Fisik Akhir Gudang (Stock Opname =)</option>
+          </select>
         </div>
 
         {/* Petugas Checker */}

@@ -4,7 +4,8 @@ import { FileText, Printer, Plus, ArrowLeft, DollarSign, CheckCircle2, Building,
 import { SalesDeliveryOrderItem, SalesDeliveryOrder, Customer } from '../types';
 
 export const Admin1DeliveryOrderScreen: React.FC = () => {
-  const { deliveryOrders, createDeliveryOrder, setInvoicePrice, confirmDOShipped, customers, role, setRole, setActiveScreen, addAuditLog } = useApp();
+  const { deliveryOrders, createDeliveryOrder, setInvoicePrice, confirmDOShipped, customers, products, role, setRole, setActiveScreen, addAuditLog } = useApp();
+  const [ownerCreditOverride, setOwnerCreditOverride] = useState<boolean>(false);
 
   // Form State
   const [selectedCustId, setSelectedCustId] = useState<string>('cust-1');
@@ -110,10 +111,25 @@ export const Admin1DeliveryOrderScreen: React.FC = () => {
     return items.reduce((acc, it) => acc + (it.total_kg || 0), 0);
   };
 
+  const selectedCustomerObj = customers.find(c => c.id === selectedCustId || c.name.toLowerCase() === customerName.trim().toLowerCase());
+  const customerOpenReceivablesRp = deliveryOrders
+    .filter(d => d.customer_name.toLowerCase() === customerName.trim().toLowerCase() && d.payment_status !== 'PAID' && d.payment_status !== 'LUNAS')
+    .reduce((acc, d) => acc + (d.remaining_balance ?? d.total_invoice_amount ?? (d.total_kg * 14500)), 0);
+  const estCurrentDoRp = calculateGrandTotalKg() * (products[0]?.base_price_per_kg || 14500);
+  const customerCreditLimitRp = selectedCustomerObj?.credit_limit || 0;
+  const isOverCreditLimit = customerCreditLimitRp > 0 && (customerOpenReceivablesRp + estCurrentDoRp) > customerCreditLimitRp;
+
   const handleSubmitDO = (e: React.FormEvent) => {
     e.preventDefault();
     if (!customerName.trim() || items.length === 0) {
       alert('Mohon isi nama customer dan minimal 1 item barang!');
+      return;
+    }
+
+    if (isOverCreditLimit && !ownerCreditOverride) {
+      alert(
+        `LIMIT KREDIT TERLAMPAUI!\n\nCustomer: ${customerName}\nLimit Kredit: Rp ${customerCreditLimitRp.toLocaleString('id-ID')}\nPiutang Berjalan + Estimasi DO Ini: Rp ${(customerOpenReceivablesRp + estCurrentDoRp).toLocaleString('id-ID')}\n\nCentang kotak "Otorisasi Owner (Lewati Limit Kredit)" jika pengiriman ini sudah disetujui Owner.`
+      );
       return;
     }
 
@@ -414,6 +430,29 @@ export const Admin1DeliveryOrderScreen: React.FC = () => {
                     </option>
                   ))}
                 </select>
+
+                {selectedCustomerObj && (
+                  <div className={`mt-2 p-3 rounded-xl border text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-2 ${
+                    isOverCreditLimit ? 'bg-rose-50 border-rose-300 text-rose-900' : 'bg-emerald-50/70 border-emerald-200 text-slate-700'
+                  }`}>
+                    <div>
+                      <span className="font-bold">Posisi Piutang Aktif:</span>{' '}
+                      <strong className="font-mono">{formatRp(customerOpenReceivablesRp)}</strong>{' '}
+                      <span className="text-slate-500">/ Limit {formatRp(customerCreditLimitRp)} ({selectedCustomerObj.payment_term})</span>
+                    </div>
+                    {isOverCreditLimit && (
+                      <label className="inline-flex items-center space-x-1.5 font-extrabold text-rose-800 cursor-pointer">
+                        <input
+                          type="checkbox"
+                          checked={ownerCreditOverride}
+                          onChange={(e) => setOwnerCreditOverride(e.target.checked)}
+                          className="rounded border-rose-400"
+                        />
+                        <span>Otorisasi Owner (Lewati Limit Kredit)</span>
+                      </label>
+                    )}
+                  </div>
+                )}
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">

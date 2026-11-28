@@ -5,8 +5,9 @@ import { Shield, DollarSign, Calendar, CheckCircle2, Truck, AlertCircle, ArrowLe
 export const OwnerPriceScheduleScreen: React.FC = () => {
   const { weighbridgeInList, setOwnerPriceAndSchedule, setRole, setActiveScreen } = useApp();
 
-  const pendingTrucks = weighbridgeInList.filter(w => w.transfer_status === 'PENDING_PRICE');
-  const scheduledTrucks = weighbridgeInList.filter(w => w.transfer_status === 'SCHEDULED_H1');
+  const purchaseTickets = weighbridgeInList.filter(w => w.status !== 'MASUK' && w.ticket_type !== 'OUTBOUND_DO');
+  const pendingTrucks = purchaseTickets.filter(w => w.transfer_status === 'PENDING_PRICE');
+  const scheduledTrucks = purchaseTickets.filter(w => w.transfer_status === 'SCHEDULED_H1');
 
   const [editingPrices, setEditingPrices] = useState<{ [id: string]: { price: string; date: string } }>({});
 
@@ -101,7 +102,8 @@ export const OwnerPriceScheduleScreen: React.FC = () => {
               const currentPrice = editingPrices[truck.id]?.price || '';
               const currentDate = editingPrices[truck.id]?.date || tomorrowDateStr();
               const priceNum = parseFloat(currentPrice || '0');
-              const totalEst = priceNum ? truck.net_weight * priceNum : 0;
+              const payableKg = truck.payable_net_weight ?? truck.net_weight;
+              const totalEst = priceNum ? payableKg * priceNum : 0;
 
               return (
                 <div key={truck.id} className="bg-white rounded-2xl p-6 shadow-md border-2 border-amber-300 hover:border-[#10b981] transition space-y-6">
@@ -120,10 +122,15 @@ export const OwnerPriceScheduleScreen: React.FC = () => {
                     </div>
 
                     <div className="text-right bg-emerald-50 px-4 py-2 rounded-xl border border-emerald-200">
-                      <div className="text-xs text-slate-500">Berat Netto Masuk:</div>
+                      <div className="text-xs text-slate-500">Netto Bersih Bayar:</div>
                       <div className="text-2xl font-extrabold text-[#0f3e2e]">
-                        {truck.net_weight.toLocaleString('id-ID')} <span className="text-sm">KG</span>
+                        {payableKg.toLocaleString('id-ID')} <span className="text-sm">KG</span>
                       </div>
+                      {(truck.rafaksi_kg || truck.bag_deduction) ? (
+                        <div className="text-[10px] text-amber-700 font-bold">
+                          Fisik: {truck.net_weight.toLocaleString('id-ID')} KG (Potongan: {((truck.bag_deduction || 0) + (truck.rafaksi_kg || 0)).toLocaleString('id-ID')} KG)
+                        </div>
+                      ) : null}
                     </div>
                   </div>
 

@@ -129,8 +129,8 @@ export const OwnerFakturJualScreen: React.FC = () => {
                   <span className="text-base font-extrabold text-[#0f3e2e]">{formatRp(doItem.total_invoice_amount)}</span>
                 </div>
                 <div className="flex justify-between text-xs pt-1 border-t border-emerald-200">
-                  <span className={`font-extrabold ${doItem.payment_status === 'LUNAS' ? 'text-emerald-700' : 'text-amber-700'}`}>
-                    {doItem.payment_status === 'LUNAS' ? 'LUNAS' : `SISA: ${formatRp(doItem.remaining_balance || doItem.total_invoice_amount)}`}
+                  <span className={`font-extrabold ${(doItem.payment_status === 'LUNAS' || doItem.payment_status === 'PAID') ? 'text-emerald-700' : 'text-amber-700'}`}>
+                    {(doItem.payment_status === 'LUNAS' || doItem.payment_status === 'PAID') ? 'LUNAS' : `SISA: ${formatRp(doItem.remaining_balance ?? doItem.total_invoice_amount)}`}
                   </span>
                 </div>
               </div>

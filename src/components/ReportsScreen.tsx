@@ -11,9 +11,10 @@ export const ReportsScreen: React.FC = () => {
     return new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(val);
   };
 
-  // Computations
-  const totalNettoBuy = weighbridgeInList.reduce((acc, w) => acc + w.net_weight, 0);
-  const totalBuyPayment = weighbridgeInList.reduce((acc, w) => acc + (w.total_payment || 0), 0);
+  // Computations (exclude unfinished 1st-weigh and outbound DO verification tickets)
+  const purchaseWeighList = weighbridgeInList.filter(w => w.status !== 'MASUK' && w.ticket_type !== 'OUTBOUND_DO');
+  const totalNettoBuy = purchaseWeighList.reduce((acc, w) => acc + (w.payable_net_weight ?? w.net_weight), 0);
+  const totalBuyPayment = purchaseWeighList.reduce((acc, w) => acc + (w.total_payment || 0), 0);
 
   const totalKgSold = deliveryOrders.reduce((acc, d) => acc + d.total_kg, 0);
   const totalSalesRevenue = deliveryOrders.reduce((acc, d) => acc + (d.total_invoice_amount || 0), 0);
@@ -23,14 +24,17 @@ export const ReportsScreen: React.FC = () => {
   const grossProfit = totalSalesRevenue - totalBuyPayment - totalExpenses;
 
   const handleExportPurchases = () => {
-    const rows = weighbridgeInList.map(w => ({
+    const rows = purchaseWeighList.map(w => ({
       No_STT: w.ticket_number,
       Tanggal: w.datetime_in,
       Nopol: w.nopol,
       Suplier: w.supplier_name,
       Bruto_KG: w.gross_weight,
+      Tara_KG: w.tare_weight,
+      Netto_Fisik_KG: w.net_weight,
       Potongan_Sak_KG: w.bag_deduction,
-      Netto_Beras_KG: w.net_weight,
+      Potongan_QC_KG: w.rafaksi_kg || 0,
+      Netto_Bayar_KG: w.payable_net_weight ?? w.net_weight,
       Harga_Per_KG: w.price_per_kg || 0,
       Total_Bayar_Rp: w.total_payment || 0,
       Status: w.transfer_status
@@ -188,13 +192,13 @@ export const ReportsScreen: React.FC = () => {
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 font-medium text-slate-800">
-                {weighbridgeInList.map(w => (
+                {purchaseWeighList.map(w => (
                   <tr key={w.id}>
                     <td className="p-3 font-mono font-bold">{w.ticket_number}</td>
                     <td className="p-3">{w.datetime_in}</td>
                     <td className="p-3 font-bold">{w.nopol}</td>
                     <td className="p-3">{w.supplier_name}</td>
-                    <td className="p-3 text-right font-bold">{w.net_weight.toLocaleString('id-ID')}</td>
+                    <td className="p-3 text-right font-bold">{(w.payable_net_weight ?? w.net_weight).toLocaleString('id-ID')}</td>
                     <td className="p-3 text-right">{w.price_per_kg ? `Rp ${w.price_per_kg.toLocaleString('id-ID')}` : '-'}</td>
                     <td className="p-3 text-right font-extrabold text-[#0f3e2e]">{w.total_payment ? formatRp(w.total_payment) : '-'}</td>
                     <td className="p-3 text-center font-bold">

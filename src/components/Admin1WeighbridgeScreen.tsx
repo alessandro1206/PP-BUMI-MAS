@@ -39,6 +39,7 @@ export const Admin1WeighbridgeScreen: React.FC = () => {
     deleteWeighbridgeIn,
     suppliers, 
     customers,
+    deliveryOrders,
     addCustomer,
     deleteCustomer,
     stapelPiles, 
@@ -100,10 +101,15 @@ export const Admin1WeighbridgeScreen: React.FC = () => {
   const [cctvError, setCctvError] = useState<string | null>(null);
 
   // Form State
+  const [ticketMode, setTicketMode] = useState<'PURCHASE_IN' | 'OUTBOUND_DO'>('PURCHASE_IN');
+  const [linkedDoId, setLinkedDoId] = useState<string>('');
   const [nopol, setNopol] = useState<string>('');
   const [customerName, setCustomerName] = useState<string>('');
-  const [goods, setGoods] = useState<string>('Beras Medium');
+  const [goods, setGoods] = useState<string>('Gabah / Beras Asalan');
   const [sacks, setSacks] = useState<string>('');
+  const [bagDeductionInput, setBagDeductionInput] = useState<string>('0');
+  const [moisturePctInput, setMoisturePctInput] = useState<string>('14.0');
+  const [impurityPctInput, setImpurityPctInput] = useState<string>('0');
   const [supplierId, setSupplierId] = useState<string>(suppliers[0]?.id || '');
   const [selectedTruckForTare, setSelectedTruckForTare] = useState<any | null>(null);
 
@@ -582,10 +588,15 @@ export const Admin1WeighbridgeScreen: React.FC = () => {
   // -------------------------------------------------------------
   const handleSelectTruckForTare = (truck: any) => {
     setSelectedTruckForTare(truck);
+    setTicketMode(truck.ticket_type || 'PURCHASE_IN');
+    setLinkedDoId(truck.linked_do_id || '');
     setNopol(truck.nopol);
     setCustomerName(truck.customer_name || truck.supplier_name || '');
-    setGoods(truck.goods || 'Beras Medium');
+    setGoods(truck.goods || 'Gabah / Beras Asalan');
     setSacks(truck.sacks ? String(truck.sacks) : '');
+    setBagDeductionInput(String(truck.bag_deduction || 0));
+    setMoisturePctInput(String(truck.moisture_pct ?? 14.0));
+    setImpurityPctInput(String(truck.impurity_pct ?? 0));
     addLog(`PILIH TRUK: ${truck.nopol} (${truck.customer_name || truck.supplier_name}) | Berat 1: ${truck.gross_weight.toLocaleString('id-ID')} KG`, 'success');
   };
 
@@ -696,23 +707,33 @@ export const Admin1WeighbridgeScreen: React.FC = () => {
     }
 
     const sup = suppliers.find(s => s.id === supplierId) || suppliers[0];
+    const linkedDO = ticketMode === 'OUTBOUND_DO' ? deliveryOrders.find(d => d.id === linkedDoId) : undefined;
+    const partyLabel = ticketMode === 'OUTBOUND_DO'
+      ? (linkedDO?.customer_name || custVal)
+      : (sup?.name || custVal);
 
-    const newTicket = addWeighbridgeIn({
+    addWeighbridgeIn({
+      ticket_type: ticketMode,
+      linked_do_id: linkedDO?.id,
+      linked_do_number: linkedDO?.do_number,
       datetime_in: new Date().toISOString().replace('T', ' ').substring(0, 16),
       nopol: cleanPlate,
       supplier_id: sup?.id || 'sup-1',
-      supplier_name: sup?.name || custVal,
-      customer_name: custVal,
-      goods: goods.trim() || 'Beras Medium',
+      supplier_name: partyLabel,
+      customer_name: partyLabel,
+      goods: goods.trim() || (ticketMode === 'OUTBOUND_DO' ? 'Muatan DO Beras Jadi' : 'Gabah / Beras Asalan'),
       sacks: sacks || 0,
       gross_weight: liveComWeight,
       tare_weight: 0,
-      bag_deduction: 0,
+      bag_deduction: parseFloat(bagDeductionInput) || 0,
+      moisture_pct: parseFloat(moisturePctInput) || 14.0,
+      impurity_pct: parseFloat(impurityPctInput) || 0,
+      rafaksi_kg: 0,
       net_weight: liveComWeight,
-      allocations: allocations
+      allocations: ticketMode === 'OUTBOUND_DO' ? [] : allocations
     });
 
-    addLog(`SUKSES 1st WEIGH (MASUK) ${cleanPlate}: ${liveComWeight.toLocaleString('id-ID')} KG`, 'success');
+    addLog(`SUKSES 1st WEIGH (${ticketMode === 'OUTBOUND_DO' ? 'MUAT DO' : 'BELI BAHAN'}) ${cleanPlate}: ${liveComWeight.toLocaleString('id-ID')} KG`, 'success');
     handleResetForm();
   };
 
@@ -727,21 +748,62 @@ export const Admin1WeighbridgeScreen: React.FC = () => {
     const w1 = selectedTruckForTare.gross_weight;
     const w2 = liveComWeight;
     const netto = Math.abs(w1 - w2);
+    const isOutbound = selectedTruckForTare.ticket_type === 'OUTBOUND_DO';
+    const bagDedKg = isOutbound ? 0 : (parseFloat(bagDeductionInput) || 0);
+    const moistPct = parseFloat(moisturePctInput) || 14.0;
+    const impPct = parseFloat(impurityPctInput) || 0;
+    // Potongan QC Rafaksi: kelebihan kadar air di atas 14% + persentase hampa/rafaksi
+    const excessMoistPct = Math.max(0, moistPct - 14.0);
+    const totalCutPct = isOutbound ? 0 : (excessMoistPct + Math.max(0, impPct));
+    const rafaksiKg = Math.round(netto * (totalCutPct / 100));
+    const payableNetto = Math.max(0, netto - bagDedKg - rafaksiKg);
+    const activeDoId = linkedDoId || selectedTruckForTare.linked_do_id;
+    const linkedDO = isOutbound ? deliveryOrders.find(d => d.id === activeDoId) : undefined;
 
-    updateTareAndFinishWeighbridge(selectedTruckForTare.id, w2, sacks || selectedTruckForTare.sacks, goods);
+    if (isOutbound && linkedDO) {
+      const diffKg = netto - linkedDO.total_kg;
+      if (Math.abs(diffKg) > 25) {
+        const proceed = window.confirm(
+          `PERINGATAN SELISIH MUATAN DO!\n\nTarget DO (${linkedDO.do_number}): ${linkedDO.total_kg.toLocaleString('id-ID')} KG\nNetto Timbangan: ${netto.toLocaleString('id-ID')} KG\nSelisih: ${diffKg > 0 ? '+' : ''}${diffKg.toLocaleString('id-ID')} KG\n\nTetap simpan hasil timbang keluar?`
+        );
+        if (!proceed) return;
+      }
+    }
+
+    updateTareAndFinishWeighbridge(
+      selectedTruckForTare.id,
+      w2,
+      sacks || selectedTruckForTare.sacks,
+      goods,
+      {
+        bagDeductionKg: bagDedKg,
+        moisturePct: moistPct,
+        impurityPct: impPct,
+        rafaksiKg,
+        linkedDoId: activeDoId
+      }
+    );
 
     const ticketData = {
       ...selectedTruckForTare,
       customer_name: customerName || selectedTruckForTare.customer_name,
       goods: goods || selectedTruckForTare.goods || 'Beras Medium',
       sacks: sacks || selectedTruckForTare.sacks || 0,
-      tare_weight: w2,
+      gross_weight: Math.max(w1, w2),
+      tare_weight: Math.min(w1, w2),
+      bag_deduction: bagDedKg,
+      moisture_pct: moistPct,
+      impurity_pct: impPct,
+      rafaksi_kg: rafaksiKg,
       net_weight: netto,
+      payable_net_weight: payableNetto,
+      linked_do_number: linkedDO?.do_number || selectedTruckForTare.linked_do_number,
+      do_target_kg: linkedDO?.total_kg,
       datetime_out: new Date().toISOString().replace('T', ' ').substring(0, 16),
       status: 'SELESAI'
     };
 
-    addLog(`SUKSES 2nd WEIGH: ${selectedTruckForTare.nopol} | Netto: ${netto.toLocaleString('id-ID')} KG`, 'success');
+    addLog(`SUKSES 2nd WEIGH: ${selectedTruckForTare.nopol} | Netto Fisik: ${netto.toLocaleString('id-ID')} KG${!isOutbound ? ` | Netto Bayar: ${payableNetto.toLocaleString('id-ID')} KG` : ''}`, 'success');
     setIsReprint(false);
     setPrintTicket(ticketData);
     handleResetForm();
@@ -751,8 +813,11 @@ export const Admin1WeighbridgeScreen: React.FC = () => {
     setSelectedTruckForTare(null);
     setNopol('');
     setCustomerName('');
-    setGoods('Beras Medium');
+    setGoods(ticketMode === 'OUTBOUND_DO' ? 'Muatan DO Beras Jadi' : 'Gabah / Beras Asalan');
     setSacks('');
+    setBagDeductionInput('0');
+    setMoisturePctInput('14.0');
+    setImpurityPctInput('0');
   };
 
   // -------------------------------------------------------------
@@ -1033,6 +1098,90 @@ export const Admin1WeighbridgeScreen: React.FC = () => {
           </div>
 
           <form onSubmit={selectedTruckForTare ? handleSaveSecondWeight : handleSaveFirstWeight} className="space-y-3.5 text-xs">
+            {/* Mode Transaksi Timbangan: Beli Bahan vs Verifikasi Muat DO */}
+            <div className="grid grid-cols-2 gap-1.5 p-1 bg-slate-100 rounded-xl border border-slate-200">
+              <button
+                type="button"
+                disabled={!!selectedTruckForTare}
+                onClick={() => {
+                  setTicketMode('PURCHASE_IN');
+                  setGoods('Gabah / Beras Asalan');
+                  const sup = suppliers.find(s => s.id === supplierId) || suppliers[0];
+                  if (sup) setCustomerName(sup.name);
+                }}
+                className={`py-2 px-2 rounded-lg font-extrabold text-[11px] transition ${
+                  ticketMode === 'PURCHASE_IN'
+                    ? 'bg-[#0f3e2e] text-white shadow-sm'
+                    : 'text-slate-600 hover:text-slate-900'
+                }`}
+              >
+                1. BELI BAHAN (Masuk)
+              </button>
+              <button
+                type="button"
+                disabled={!!selectedTruckForTare}
+                onClick={() => {
+                  setTicketMode('OUTBOUND_DO');
+                  setGoods('Muatan DO Beras Jadi');
+                }}
+                className={`py-2 px-2 rounded-lg font-extrabold text-[11px] transition ${
+                  ticketMode === 'OUTBOUND_DO'
+                    ? 'bg-sky-700 text-white shadow-sm'
+                    : 'text-slate-600 hover:text-slate-900'
+                }`}
+              >
+                2. MUAT DO / JUAL (Keluar)
+              </button>
+            </div>
+
+            {ticketMode === 'PURCHASE_IN' && suppliers.length > 0 && (
+              <div>
+                <label className="block text-slate-700 font-extrabold mb-1">Pilih Suplier Terdaftar (Rekening BCA):</label>
+                <select
+                  value={supplierId}
+                  onChange={(e) => {
+                    setSupplierId(e.target.value);
+                    const found = suppliers.find(s => s.id === e.target.value);
+                    if (found) setCustomerName(found.name);
+                  }}
+                  className="w-full px-3 py-2 font-bold bg-emerald-50/60 border border-emerald-300 rounded-xl text-[#0f3e2e] outline-none"
+                >
+                  {suppliers.map(s => (
+                    <option key={s.id} value={s.id}>{s.name} ({s.bank_name} {s.bank_account_number})</option>
+                  ))}
+                </select>
+              </div>
+            )}
+
+            {ticketMode === 'OUTBOUND_DO' && (
+              <div className="bg-sky-50 p-3 rounded-xl border border-sky-200 space-y-1.5">
+                <label className="block text-sky-900 font-extrabold">Hubungkan ke Surat Jalan (DO) Aktif:</label>
+                <select
+                  value={linkedDoId}
+                  onChange={(e) => {
+                    const id = e.target.value;
+                    setLinkedDoId(id);
+                    const d = deliveryOrders.find(x => x.id === id);
+                    if (d) {
+                      if (d.nopol && !selectedTruckForTare) setNopol(d.nopol);
+                      setCustomerName(d.customer_name);
+                      setGoods(`DO ${d.do_number}: ${d.brand_aka || 'Beras Jadi'}`);
+                    }
+                  }}
+                  className="w-full px-3 py-2 font-bold bg-white border border-sky-300 rounded-lg text-slate-900 outline-none"
+                >
+                  <option value="">-- Pilih Nomor DO untuk Cek Selisih Bobot --</option>
+                  {deliveryOrders
+                    .filter(d => (d.status as string) !== 'TERKIRIM')
+                    .map(d => (
+                      <option key={d.id} value={d.id}>
+                        {d.do_number} - {d.customer_name} ({d.total_kg.toLocaleString('id-ID')} KG)
+                      </option>
+                    ))}
+                </select>
+              </div>
+            )}
+
             {/* No Polisi Input */}
             <div>
               <label className="block text-slate-700 font-extrabold mb-1">
@@ -1113,17 +1262,69 @@ export const Admin1WeighbridgeScreen: React.FC = () => {
               </div>
             </div>
 
-            {/* Jumlah Sak */}
-            <div>
-              <label className="block text-slate-700 font-extrabold mb-1">Jumlah Sak (Opsional):</label>
-              <input
-                type="number"
-                placeholder="0"
-                value={sacks}
-                onChange={(e) => setSacks(e.target.value)}
-                className="w-32 px-3 py-2 font-bold bg-slate-50 border border-slate-300 rounded-xl focus:border-sky-500 outline-none text-slate-900"
-              />
+            {/* Jumlah Sak & QC Potongan Rafaksi (Khusus Pembelian Bahan) */}
+            <div className="grid grid-cols-2 gap-2.5">
+              <div>
+                <label className="block text-slate-700 font-extrabold mb-1">Jumlah Sak:</label>
+                <input
+                  type="number"
+                  placeholder="0"
+                  value={sacks}
+                  onChange={(e) => setSacks(e.target.value)}
+                  className="w-full px-3 py-2 font-bold bg-slate-50 border border-slate-300 rounded-xl focus:border-sky-500 outline-none text-slate-900"
+                />
+              </div>
+
+              {ticketMode === 'PURCHASE_IN' && (
+                <div>
+                  <div className="flex items-center justify-between mb-1">
+                    <label className="text-slate-700 font-extrabold">Tara Sak (KG):</label>
+                    <button
+                      type="button"
+                      onClick={() => setBagDeductionInput(String(Math.round((parseFloat(sacks) || 0) * 0.2 * 10) / 10))}
+                      className="text-[10px] text-emerald-700 font-bold hover:underline"
+                      title="Hitung otomatis Jumlah Sak x 0.2 KG"
+                    >
+                      Auto 0.2kg/sak
+                    </button>
+                  </div>
+                  <input
+                    type="number"
+                    step="0.1"
+                    value={bagDeductionInput}
+                    onChange={(e) => setBagDeductionInput(e.target.value)}
+                    className="w-full px-3 py-2 font-bold bg-slate-50 border border-slate-300 rounded-xl focus:border-sky-500 outline-none text-slate-900"
+                  />
+                </div>
+              )}
             </div>
+
+            {ticketMode === 'PURCHASE_IN' && (
+              <div className="p-3 bg-amber-50/70 rounded-xl border border-amber-200 grid grid-cols-2 gap-2.5">
+                <div>
+                  <label className="block text-[11px] text-amber-900 font-extrabold mb-1">QC Kadar Air (%):</label>
+                  <input
+                    type="number"
+                    step="0.1"
+                    value={moisturePctInput}
+                    onChange={(e) => setMoisturePctInput(e.target.value)}
+                    className="w-full px-2.5 py-1.5 font-mono font-bold bg-white border border-amber-300 rounded-lg text-slate-900 outline-none"
+                  />
+                  <span className="text-[9px] text-amber-700">Standar SNI &le; 14.0%</span>
+                </div>
+                <div>
+                  <label className="block text-[11px] text-amber-900 font-extrabold mb-1">Hampa / Rafaksi (%):</label>
+                  <input
+                    type="number"
+                    step="0.1"
+                    value={impurityPctInput}
+                    onChange={(e) => setImpurityPctInput(e.target.value)}
+                    className="w-full px-2.5 py-1.5 font-mono font-bold bg-white border border-amber-300 rounded-lg text-slate-900 outline-none"
+                  />
+                  <span className="text-[9px] text-amber-700">Potongan kotoran/broken</span>
+                </div>
+              </div>
+            )}
 
             {/* Optional Stapel Allocation (Kept for ERP Stapel inventory tracking) */}
             <div className="pt-1">
@@ -1951,9 +2152,28 @@ export const Admin1WeighbridgeScreen: React.FC = () => {
                   <span>: {printTicket.datetime_out || '-'}   {printTicket.tare_weight?.toLocaleString('id-ID', { minimumFractionDigits: 2 })} kg</span>
                 </div>
                 
-                <div className="border-t border-b border-dashed my-2 py-2 flex justify-between font-extrabold text-sm text-[#0f172a]">
-                  <span>Netto</span>
-                  <span>: {printTicket.net_weight?.toLocaleString('id-ID', { minimumFractionDigits: 2 })} kg</span>
+                <div className="border-t border-b border-dashed my-2 py-2 space-y-1">
+                  <div className="flex justify-between font-bold text-xs text-slate-700">
+                    <span>Netto Fisik</span>
+                    <span>: {printTicket.net_weight?.toLocaleString('id-ID', { minimumFractionDigits: 2 })} kg</span>
+                  </div>
+                  {(printTicket.bag_deduction > 0 || printTicket.rafaksi_kg > 0) && (
+                    <div className="flex justify-between text-[11px] text-slate-600">
+                      <span>Potongan Sak &amp; QC (KA {printTicket.moisture_pct ?? 14}%)</span>
+                      <span>: -{((printTicket.bag_deduction || 0) + (printTicket.rafaksi_kg || 0)).toLocaleString('id-ID')} kg</span>
+                    </div>
+                  )}
+                  {printTicket.ticket_type !== 'OUTBOUND_DO' ? (
+                    <div className="flex justify-between font-extrabold text-sm text-[#0f172a]">
+                      <span>Netto Bersih Bayar</span>
+                      <span>: {(printTicket.payable_net_weight ?? printTicket.net_weight)?.toLocaleString('id-ID', { minimumFractionDigits: 2 })} kg</span>
+                    </div>
+                  ) : printTicket.do_target_kg ? (
+                    <div className="flex justify-between font-extrabold text-xs text-sky-900">
+                      <span>Target DO ({printTicket.linked_do_number})</span>
+                      <span>: {printTicket.do_target_kg.toLocaleString('id-ID')} kg (Selisih {(printTicket.net_weight - printTicket.do_target_kg).toLocaleString('id-ID')} kg)</span>
+                    </div>
+                  ) : null}
                 </div>
 
                 <div className="flex justify-between">

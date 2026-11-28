@@ -12,9 +12,14 @@ export const OwnerH1HutangScreen: React.FC = () => {
   const [selectedInvoiceDetail, setSelectedInvoiceDetail] = useState<SalesDeliveryOrder | null>(null);
   const [selectedSTTDetail, setSelectedSTTDetail] = useState<WeighbridgeIn | null>(null);
 
-  // Supplier Payables
-  const scheduledHutangList = weighbridgeInList.filter(w => w.transfer_status === 'SCHEDULED_H1' || w.transfer_status === 'PENDING_PRICE');
-  const totalHutangSuplier = scheduledHutangList.reduce((acc, curr) => acc + (curr.total_payment || (curr.net_weight * 12800)), 0);
+  // Supplier Payables (only completed inbound purchase tickets)
+  const scheduledHutangList = weighbridgeInList.filter(
+    w => w.status !== 'MASUK' && w.ticket_type !== 'OUTBOUND_DO' && (w.transfer_status === 'SCHEDULED_H1' || w.transfer_status === 'PENDING_PRICE')
+  );
+  const totalHutangSuplier = scheduledHutangList.reduce(
+    (acc, curr) => acc + (curr.total_payment || ((curr.payable_net_weight ?? curr.net_weight) * 12800)),
+    0
+  );
 
   // Customer Receivables
   const invoicedOrders = deliveryOrders.filter(d => d.total_invoice_amount && d.total_invoice_amount > 0);

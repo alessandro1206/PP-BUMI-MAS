@@ -113,9 +113,9 @@ export const Admin2CorPlanScreen: React.FC = () => {
               </span>
             </div>
             <div className="text-xs text-slate-700 flex flex-wrap gap-x-4 gap-y-1 pt-0.5">
-              <span>Batas Min Cor: <strong className="text-amber-800 font-mono font-black">{latestPlan.total_min_asalan_kg.toLocaleString('id-ID')} KG</strong></span>
-              <span>Realisasi Rencana: <strong className="text-emerald-800 font-mono font-black">{latestPlan.total_actual_asalan_kg.toLocaleString('id-ID')} KG</strong></span>
-              <span>Surplus Buffer: <strong className="text-indigo-800 font-mono font-black">{latestPlan.total_surplus_fg_kg.toLocaleString('id-ID')} KG</strong></span>
+              <span>Batas Min Cor: <strong className="text-amber-800 font-mono font-black">{(latestPlan.total_min_cor_kg ?? 0).toLocaleString('id-ID')} KG</strong></span>
+              <span>Realisasi Rencana: <strong className="text-emerald-800 font-mono font-black">{(latestPlan.total_actual_cor_kg ?? 0).toLocaleString('id-ID')} KG</strong></span>
+              <span>Surplus Buffer: <strong className="text-indigo-800 font-mono font-black">{(latestPlan.total_surplus_fg_kg ?? 0).toLocaleString('id-ID')} KG</strong></span>
             </div>
           </div>
           <button

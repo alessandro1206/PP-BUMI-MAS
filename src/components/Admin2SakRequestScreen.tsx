@@ -13,7 +13,7 @@ function parsePackaging(config: string): { innerWeightKg: number; outerWeightKg:
 }
 
 export const Admin2SakRequestScreen: React.FC = () => {
-  const { deliveryOrders, products, setActiveScreen } = useApp();
+  const { deliveryOrders, products, sakItems, issueSakForTodayDOs, setActiveScreen } = useApp();
 
   const today = new Date().toISOString().split('T')[0];
 
@@ -94,15 +94,45 @@ export const Admin2SakRequestScreen: React.FC = () => {
       </div>
 
       {/* Auto-Kalkulasi dari DO Hari Ini */}
-      <div className='bg-blue-50 border-2 border-blue-200 rounded-2xl p-4 space-y-2'>
-        <div className='flex items-center space-x-2'>
-          <Calculator className='w-4 h-4 text-blue-600' />
-          <span className='text-xs font-extrabold text-blue-800'>Kebutuhan Sak Otomatis dari DO Hari Ini ({today})</span>
+      <div className='bg-blue-50 border-2 border-blue-200 rounded-2xl p-4 space-y-3'>
+        <div className='flex items-center justify-between'>
+          <div className='flex items-center space-x-2'>
+            <Calculator className='w-4 h-4 text-blue-600' />
+            <span className='text-xs font-extrabold text-blue-800'>Kebutuhan Sak Otomatis dari DO Hari Ini ({today})</span>
+          </div>
+          {sakItems.length > 0 && (
+            <span className='text-[10px] font-mono font-bold text-slate-600'>
+              Stok: {sakItems.reduce((a, s) => a + s.stock_current, 0).toLocaleString('id-ID')} pcs
+            </span>
+          )}
         </div>
         {todayDOs.length === 0 ? (
           <p className='text-xs text-blue-600 italic'>Belum ada DO untuk hari ini. Tanggal pengiriman DO mungkin berbeda.</p>
         ) : (
-          <p className='text-[10px] text-blue-600'>{todayDOs.length} DO aktif hari ini, dihitung otomatis.</p>
+          <div className='flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-1'>
+            <p className='text-[11px] text-blue-700 font-medium'>
+              {todayDOs.length} DO aktif ({todayDOs.filter(d => d.sak_deducted).length} sudah potong stok sak).
+            </p>
+            {todayDOs.some(d => !d.sak_deducted) ? (
+              <button
+                type='button'
+                onClick={() => {
+                  const pendingIds = todayDOs.filter(d => !d.sak_deducted).map(d => d.id);
+                  const totalInner = innerItems.reduce((a, i) => a + i.count, 0);
+                  issueSakForTodayDOs(pendingIds, totalSak25, totalSak50, totalInner);
+                  alert(`Stok karung berhasil dipotong untuk ${pendingIds.length} DO hari ini.`);
+                }}
+                className='px-3.5 py-2 bg-[#0f3e2e] hover:bg-emerald-900 text-white text-xs font-extrabold rounded-xl flex items-center justify-center space-x-1.5 shadow-sm transition'
+              >
+                <PackageCheck className='w-4 h-4 text-emerald-300' />
+                <span>Keluarkan &amp; Potong Stok Sak</span>
+              </button>
+            ) : (
+              <span className='px-2.5 py-1 bg-emerald-100 text-emerald-800 rounded-lg text-[10px] font-extrabold'>
+                Stok Sak Hari Ini Sudah Dipotong
+              </span>
+            )}
+          </div>
         )}
       </div>
 
