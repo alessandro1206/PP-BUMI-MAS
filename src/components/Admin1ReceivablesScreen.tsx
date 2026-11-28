@@ -322,7 +322,7 @@ export const Admin1ReceivablesScreen: React.FC = () => {
             <div className="flex space-x-2 pt-2">
               <button
                 type="submit"
-                className="flex-1 py-3.5 bg-gradient-to-r from-[#0f3e2e] to-[#10b981] text-white font-extrabold text-xs rounded-xl shadow"
+                className="flex-1 py-3.5 bg-erp-brand text-erp-on-brand hover:bg-erp-brand-hover font-extrabold text-xs rounded-control"
               >
                 Simpan Transaksi Pelunasan
               </button>

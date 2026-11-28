@@ -1,41 +1,41 @@
-/* PP BUMI MAS Stageshow Look Tokens (Light: Pagi Sawah Srono, Dark: Malam Kilang Ijen) */
+/* PP BUMI MAS Stageshow Look Tokens (Light: Siang Lumbung Osing, Dark: Malam Lumbung Kilang) */
 
 .look-bumimas .ss-stage {
-  --ss-canvas: #faf8f3;
-  --ss-surface: #ffffff;
-  --ss-chrome: #faf8f3;
-  --ss-well: #ece7db;
+  --ss-canvas: #f7f2e7;
+  --ss-surface: #fbf8f1;
+  --ss-chrome: #f4ede0;
+  --ss-well: #efe8d8;
   --ss-raised: #ffffff;
 
-  --ss-ink-1: rgba(21, 25, 22, 0.04);
-  --ss-ink-2: rgba(21, 25, 22, 0.07);
-  --ss-ink-3: rgba(21, 25, 22, 0.11);
-  --ss-fill: #e7e1d4;
-  --ss-ink-4: rgba(21, 25, 22, 0.15);
-  --ss-ink-5: rgba(21, 25, 22, 0.22);
+  --ss-ink-1: rgba(35, 26, 20, 0.04);
+  --ss-ink-2: rgba(35, 26, 20, 0.08);
+  --ss-ink-3: rgba(35, 26, 20, 0.12);
+  --ss-fill: #e7decb;
+  --ss-ink-4: rgba(35, 26, 20, 0.17);
+  --ss-ink-5: rgba(35, 26, 20, 0.25);
 
-  --ss-line: rgba(21, 25, 22, 0.11);
-  --ss-line-faint: rgba(21, 25, 22, 0.06);
+  --ss-line: rgba(35, 26, 20, 0.14);
+  --ss-line-faint: rgba(35, 26, 20, 0.08);
 
-  --ss-text-strong: #151916;
-  --ss-text: #434b44;
-  --ss-text-faint: #5a635b;
+  --ss-text-strong: #231a14;
+  --ss-text: #4a3d33;
+  --ss-text-faint: #66574a;
 
-  --ss-icon: #434b44;
-  --ss-icon-faint: #848e85;
+  --ss-icon: #4a3d33;
+  --ss-icon-faint: #8c7b6b;
 
-  --ss-accent: #173f2e;
-  --ss-accent-2: #245c43;
-  --ss-accent-soft: #e4efe8;
-  --ss-accent-text: #173f2e;
+  --ss-accent: #1d3540;
+  --ss-accent-2: #2c4c5b;
+  --ss-accent-soft: #e3ecef;
+  --ss-accent-text: #1d3540;
 
   --ss-success: #15803d;
   --ss-success-soft: #dcfce7;
   --ss-success-text: #166534;
 
-  --ss-warning: #8a5a0a;
-  --ss-warning-soft: #fdf6e7;
-  --ss-warning-text: #8a5a0a;
+  --ss-warning: #7a4e0b;
+  --ss-warning-soft: #fbf1df;
+  --ss-warning-text: #7a4e0b;
 
   --ss-danger: #9a3412;
   --ss-danger-soft: #fcece4;
@@ -44,10 +44,10 @@
   --ss-font: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
   --ss-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Consolas, monospace;
 
-  --ss-radius-sm: 6px;
-  --ss-radius-md: 8px;
-  --ss-radius-lg: 10px;
-  --ss-radius-window: 12px;
+  --ss-radius-sm: 4px;
+  --ss-radius-md: 4px;
+  --ss-radius-lg: 6px;
+  --ss-radius-window: 6px;
   --ss-radius-pill: 999px;
 
   --ss-control: 34px;
@@ -55,41 +55,41 @@
 }
 
 .look-bumimas .ss-stage[data-theme="dark"] {
-  --ss-canvas: #111613;
-  --ss-surface: #151b18;
-  --ss-chrome: #131916;
-  --ss-well: #0d110f;
-  --ss-raised: #1d2520;
+  --ss-canvas: #181412;
+  --ss-surface: #1c1815;
+  --ss-chrome: #181412;
+  --ss-well: #14110f;
+  --ss-raised: #2c2621;
 
-  --ss-ink-1: rgba(242, 239, 231, 0.06);
-  --ss-ink-2: rgba(242, 239, 231, 0.09);
-  --ss-ink-3: rgba(242, 239, 231, 0.13);
-  --ss-fill: #27312b;
-  --ss-ink-4: rgba(242, 239, 231, 0.17);
-  --ss-ink-5: rgba(242, 239, 231, 0.24);
+  --ss-ink-1: rgba(243, 236, 224, 0.06);
+  --ss-ink-2: rgba(243, 236, 224, 0.09);
+  --ss-ink-3: rgba(243, 236, 224, 0.13);
+  --ss-fill: #322c26;
+  --ss-ink-4: rgba(243, 236, 224, 0.18);
+  --ss-ink-5: rgba(243, 236, 224, 0.25);
 
-  --ss-line: rgba(242, 239, 231, 0.11);
-  --ss-line-faint: rgba(242, 239, 231, 0.07);
+  --ss-line: rgba(243, 236, 224, 0.12);
+  --ss-line-faint: rgba(243, 236, 224, 0.07);
 
-  --ss-text-strong: #f2efe7;
-  --ss-text: #c6cec8;
-  --ss-text-faint: #96a198;
+  --ss-text-strong: #f3ece0;
+  --ss-text: #cec4b5;
+  --ss-text-faint: #9e9384;
 
-  --ss-icon: #c6cec8;
-  --ss-icon-faint: #6c776e;
+  --ss-icon: #cec4b5;
+  --ss-icon-faint: #756b5e;
 
-  --ss-accent: #52b788;
-  --ss-accent-2: #74c69d;
-  --ss-accent-soft: rgba(82, 183, 136, 0.16);
-  --ss-accent-text: #74c69d;
+  --ss-accent: #e2a84b;
+  --ss-accent-2: #ebc074;
+  --ss-accent-soft: rgba(226, 168, 75, 0.16);
+  --ss-accent-text: #ebc074;
 
   --ss-success: #4ade80;
   --ss-success-soft: rgba(74, 222, 128, 0.15);
   --ss-success-text: #86efac;
 
-  --ss-warning: #eab308;
-  --ss-warning-soft: rgba(234, 179, 8, 0.16);
-  --ss-warning-text: #fde047;
+  --ss-warning: #e2a84b;
+  --ss-warning-soft: rgba(226, 168, 75, 0.16);
+  --ss-warning-text: #f2ce8a;
 
   --ss-danger: #fb923c;
   --ss-danger-soft: rgba(251, 146, 60, 0.16);

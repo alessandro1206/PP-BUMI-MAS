@@ -779,10 +779,10 @@ export const CalendarScreen: React.FC = () => {
 
             <button
               onClick={() => setShowIcalSettingsModal(true)}
-              className="px-3.5 py-2 bg-gradient-to-r from-teal-700 to-emerald-700 hover:from-teal-600 hover:to-emerald-600 text-white rounded-full text-xs font-bold transition flex items-center space-x-1.5 shadow"
+              className="px-3.5 py-2 bg-erp-brand text-erp-on-brand hover:bg-erp-brand-hover rounded-control text-xs font-bold transition flex items-center space-x-1.5"
               title="Hubungkan Secret iCal URL Google Calendar Juwita"
             >
-              <Link className="w-3.5 h-3.5 text-teal-200" />
+              <Link className="w-3.5 h-3.5 text-amber-200" />
               <span>{secretIcalUrl ? 'Atur iCal' : 'Hubungkan iCal URL'}</span>
             </button>
 

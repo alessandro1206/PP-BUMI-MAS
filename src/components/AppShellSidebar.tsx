@@ -158,9 +158,8 @@ export function useRoleNavGroups(): NavGroup[] {
   return groups;
 }
 
-const SidebarInner: React.FC<{ onNavigate?: () => void; layoutGroup: string }> = ({
+const SidebarInner: React.FC<{ onNavigate?: () => void }> = ({
   onNavigate,
-  layoutGroup,
 }) => {
   const { activeScreen, setActiveScreen, setRole } = useApp();
   const { theme, toggleTheme } = useTheme();
@@ -209,7 +208,7 @@ const SidebarInner: React.FC<{ onNavigate?: () => void; layoutGroup: string }> =
         )}
       </div>
 
-      {/* Scrollable Role Navigation Groups */}
+      {/* Scrollable Role Navigation Groups (Crisp 140ms state indication, zero spring lag per Emil Kowalski) */}
       <nav className="flex-1 overflow-y-auto px-3 py-4 space-y-5" aria-label="Navigasi Stasiun ERP">
         {groups.map((group) => (
           <div key={group.title} className="space-y-1">
@@ -224,25 +223,18 @@ const SidebarInner: React.FC<{ onNavigate?: () => void; layoutGroup: string }> =
                   key={item.screen}
                   type="button"
                   onClick={() => handleSelect(item)}
-                  className={`relative w-full min-h-[40px] px-2.5 py-1.5 rounded-control text-left text-[13px] flex items-center justify-between gap-2 transition-colors ${
+                  className={`w-full min-h-[40px] px-2.5 py-1.5 rounded-control text-left text-[13px] flex items-center justify-between gap-2 border transition-colors ${
                     isActive
-                      ? 'text-erp-brand-text font-bold'
-                      : 'text-erp-body hover:bg-erp-subtle hover:text-erp-strong font-medium'
+                      ? 'bg-erp-brand-soft border-erp-brand/35 text-erp-brand-text font-bold'
+                      : 'border-transparent text-erp-body hover:bg-erp-subtle hover:text-erp-strong font-medium'
                   }`}
                 >
-                  {isActive && (
-                    <motion.span
-                      layoutId={`sidebar-active-pill-${layoutGroup}`}
-                      transition={{ type: 'spring', stiffness: 380, damping: 32 }}
-                      className="absolute inset-0 rounded-control bg-erp-brand-soft border border-erp-brand/30"
-                    />
-                  )}
-                  <span className="relative z-10 flex items-center gap-2.5 min-w-0">
+                  <span className="flex items-center gap-2.5 min-w-0">
                     <IconComp className={`w-4 h-4 shrink-0 ${isActive ? 'text-erp-brand-text' : 'text-erp-muted'}`} />
                     <span className="truncate">{item.label}</span>
                   </span>
                   {typeof item.badge === 'number' && item.badge > 0 && (
-                    <Badge variant="gold" className="relative z-10 px-1.5 py-0 text-[10px] font-mono shrink-0">
+                    <Badge variant="gold" className="px-1.5 py-0 text-[10px] font-mono shrink-0">
                       {item.badge}
                     </Badge>
                   )}
@@ -263,7 +255,7 @@ const SidebarInner: React.FC<{ onNavigate?: () => void; layoutGroup: string }> =
           className="w-full min-h-[42px] justify-start text-xs"
         >
           {theme === 'light' ? <Moon className="w-4 h-4 text-erp-muted" /> : <Sun className="w-4 h-4 text-erp-gold" />}
-          <span className="truncate">{theme === 'light' ? 'Malam Kilang Ijen' : 'Pagi Sawah Srono'}</span>
+          <span className="truncate">{theme === 'light' ? 'Malam Lumbung' : 'Siang Lumbung'}</span>
         </Button>
 
         <Button
@@ -288,7 +280,7 @@ const SidebarInner: React.FC<{ onNavigate?: () => void; layoutGroup: string }> =
 export const AppShellSidebar: React.FC = () => {
   return (
     <aside className="hidden lg:flex flex-col w-[248px] shrink-0 bg-erp-chrome border-r border-erp-line sticky top-0 h-screen">
-      <SidebarInner layoutGroup="desktop" />
+      <SidebarInner />
     </aside>
   );
 };
@@ -320,10 +312,10 @@ export const MobileSidebarDrawer: React.FC<{ open: boolean; onClose: () => void 
             initial={{ x: -280 }}
             animate={{ x: 0 }}
             exit={{ x: -280 }}
-            transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+            transition={{ duration: 0.24, ease: [0.32, 0.72, 0, 1] }}
             className="relative z-10 w-[280px] max-w-[85vw] h-full bg-erp-chrome border-r border-erp-line-strong shadow-2xl"
           >
-            <SidebarInner onNavigate={onClose} layoutGroup="mobile" />
+            <SidebarInner onNavigate={onClose} />
           </motion.aside>
         </div>
       )}

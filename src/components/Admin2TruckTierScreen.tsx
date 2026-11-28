@@ -321,7 +321,7 @@ export const Admin2TruckTierScreen: React.FC = () => {
 
         <button
           type="submit"
-          className="w-full py-4 bg-gradient-to-r from-[#0f3e2e] to-[#10b981] text-white font-extrabold text-base rounded-xl shadow-lg flex items-center justify-center space-x-2"
+          className="w-full py-4 bg-erp-brand text-erp-on-brand hover:bg-erp-brand-hover font-extrabold text-base rounded-control flex items-center justify-center space-x-2"
         >
           <Truck className="w-5 h-5 text-amber-400" />
           <span>KIRIM DATA TALLY KE KANTOR ADMIN 1</span>

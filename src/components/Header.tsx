@@ -21,7 +21,6 @@ import { InitialBalanceSetupModal } from './InitialBalanceSetupModal';
 import { SCREEN_TITLES } from './AppShellSidebar';
 import { GajahOlingSeal } from './banyuwangi/GajahOlingMotif';
 import { Button } from './ui/button';
-import { DESIGN_CHOICES } from './redesign/designChoices';
 
 interface HeaderProps {
   onOpenMobileMenu?: () => void;
@@ -41,8 +40,7 @@ export const Header: React.FC<HeaderProps> = ({ onOpenMobileMenu }) => {
     syncStatus,
     dbRevision,
   } = useApp();
-  const { theme, toggleTheme, designChoice } = useTheme();
-  const activeDesign = DESIGN_CHOICES.find((c) => c.id === designChoice) || DESIGN_CHOICES[0];
+  const { theme, toggleTheme } = useTheme();
 
   const [showAuditModal, setShowAuditModal] = useState<boolean>(false);
   const [showInitialSetupModal, setShowInitialSetupModal] = useState<boolean>(false);
@@ -60,21 +58,11 @@ export const Header: React.FC<HeaderProps> = ({ onOpenMobileMenu }) => {
   const formatRp = (val: number) =>
     new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(val);
 
-  // PUBLIC PORTAL HEADER (SCREEN_5)
+  // PUBLIC PORTAL HEADER (SCREEN_5 - Unified Lumbung Osing)
   if (activeScreen === 'SCREEN_5') {
-    const navBg = designChoice === 'batik-pesisir' ? '#132338' : activeDesign.surface;
-    const navInk = designChoice === 'batik-pesisir' ? '#F8F8F4' : activeDesign.ink;
-    const navMuted = designChoice === 'batik-pesisir' ? '#C8D3E0' : activeDesign.muted;
-    const navBorder = designChoice === 'batik-pesisir' ? 'rgba(255,255,255,0.14)' : activeDesign.border;
-    const navAccent = designChoice === 'batik-pesisir' ? '#E8A238' : activeDesign.accent;
-    const navOnAccent = designChoice === 'batik-pesisir' ? '#111827' : activeDesign.onAccent;
-
     return (
       <>
-        <header
-          className="sticky top-0 z-40 w-full backdrop-blur-md border-b"
-          style={{ backgroundColor: navBg, color: navInk, borderColor: navBorder }}
-        >
+        <header className="sticky top-0 z-40 w-full bg-erp-chrome/95 backdrop-blur-md border-b border-erp-line text-erp-strong">
           <div className="max-w-[1280px] mx-auto px-5 sm:px-8 h-16 flex items-center justify-between gap-4">
             {/* Brand Wordmark */}
             <button
@@ -90,10 +78,10 @@ export const Header: React.FC<HeaderProps> = ({ onOpenMobileMenu }) => {
             >
               <GajahOlingSeal className="w-8 h-8 sm:w-9 sm:h-9" />
               <span className="min-w-0">
-                <span className="block text-[13px] sm:text-base font-bold tracking-tight whitespace-nowrap" style={{ color: navInk }}>
+                <span className="block text-[13px] sm:text-base font-bold tracking-tight whitespace-nowrap text-erp-strong">
                   PP BUMI MAS
                 </span>
-                <span className="hidden md:block text-[11px] whitespace-nowrap" style={{ color: navMuted }}>
+                <span className="hidden md:block text-[11px] whitespace-nowrap text-erp-muted">
                   Beras Busur · Srono
                 </span>
               </span>
@@ -101,68 +89,68 @@ export const Header: React.FC<HeaderProps> = ({ onOpenMobileMenu }) => {
 
             {/* Primary Anchor Links (Desktop XL) */}
             <nav
-              className="hidden xl:flex items-center gap-7 text-[13px] font-semibold whitespace-nowrap"
-              style={{ color: navMuted }}
+              className="hidden xl:flex items-center gap-7 text-[13px] font-semibold text-erp-body whitespace-nowrap"
               aria-label="Navigasi Beranda"
             >
-              <a href="#koleksi-beras" className="hover:opacity-80 transition py-2" style={{ color: navInk }}>Koleksi Beras</a>
-              <a href="#kilang-proses" className="hover:opacity-80 transition py-2">Alur Kilang</a>
-              <a href="#inspirasi-dapur" className="hover:opacity-80 transition py-2">Dapur Harian</a>
-              <a href="#pesan-grosir" className="hover:opacity-80 transition py-2">Penawaran B2B</a>
+              <a href="#koleksi-beras" className="text-erp-strong hover:text-erp-brand-text transition py-2">Koleksi Beras</a>
+              <a href="#kilang-proses" className="hover:text-erp-strong transition py-2">Alur Kilang</a>
+              <a href="#inspirasi-dapur" className="hover:text-erp-strong transition py-2">Dapur Harian</a>
+              <a href="#pesan-grosir" className="hover:text-erp-strong transition py-2">Penawaran B2B</a>
             </nav>
 
             {/* Right Controls */}
             <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-              <button
+              <Button
                 type="button"
+                variant="outline"
+                size="icon"
                 onClick={toggleTheme}
-                className="min-w-[42px] min-h-[42px] rounded-control border flex items-center justify-center transition"
-                style={{ borderColor: navBorder, color: navInk, backgroundColor: 'transparent' }}
-                aria-label={theme === 'light' ? 'Aktifkan Malam Kilang Ijen' : 'Aktifkan Pagi Sawah Srono'}
-                title={theme === 'light' ? 'Mode Gelap ERP' : 'Mode Terang ERP'}
+                aria-label={theme === 'light' ? 'Aktifkan Malam Lumbung' : 'Aktifkan Siang Lumbung'}
+                title={theme === 'light' ? 'Mode Gelap (Malam Lumbung)' : 'Mode Terang (Siang Lumbung)'}
               >
-                {theme === 'light' ? <Moon className="w-4 h-4" /> : <Sun className="w-4 h-4" />}
-              </button>
+                {theme === 'light' ? <Moon className="w-4 h-4" /> : <Sun className="w-4 h-4 text-erp-gold" />}
+              </Button>
 
               {currentUser ? (
                 <>
-                  <button
+                  <Button
                     type="button"
+                    size="sm"
                     onClick={() => setActiveScreen('SCREEN_WORKSTATIONS')}
-                    className="min-h-[42px] px-3 sm:px-4 rounded-control font-semibold text-xs inline-flex items-center gap-1.5"
-                    style={{ backgroundColor: navAccent, color: navOnAccent }}
+                    className="min-h-[44px] px-3 sm:px-4 text-xs"
                   >
                     <Building2 className="w-3.5 h-3.5" />
                     <span className="hidden sm:inline">Stasiun Kerja</span>
                     <span className="sm:hidden">ERP</span>
-                  </button>
-                  <button
+                  </Button>
+                  <Button
                     type="button"
+                    variant="outline"
+                    size="icon"
                     onClick={logout}
                     title={`Keluar (${currentUser.name})`}
                     aria-label="Keluar"
-                    className="min-w-[42px] min-h-[42px] rounded-control border flex items-center justify-center"
-                    style={{ borderColor: navBorder, color: navInk }}
+                    className="text-[var(--status-danger)] hover:bg-[var(--status-danger-bg)]"
                   >
                     <LogOut className="w-4 h-4" />
-                  </button>
+                  </Button>
                 </>
               ) : (
                 <>
-                  <button
+                  <Button
                     type="button"
+                    variant="outline"
+                    size="sm"
                     onClick={() => setShowLoginModal(true)}
-                    className="min-h-[42px] px-2.5 sm:px-3.5 rounded-control border font-semibold text-xs inline-flex items-center gap-1.5"
-                    style={{ borderColor: navBorder, color: navInk }}
+                    className="min-h-[44px] px-2.5 sm:px-3.5 text-xs"
                   >
-                    <Shield className="w-3.5 h-3.5" />
+                    <Shield className="w-3.5 h-3.5 text-erp-brand-text" />
                     <span className="hidden sm:inline">Login Staf</span>
                     <span className="sm:hidden">Staf</span>
-                  </button>
+                  </Button>
                   <a
                     href="#pesan-grosir"
-                    className="cta-press hidden sm:inline-flex min-h-[42px] px-4 py-2 rounded-control font-semibold text-xs items-center transition whitespace-nowrap"
-                    style={{ backgroundColor: navAccent, color: navOnAccent }}
+                    className="cta-press hidden sm:inline-flex min-h-[44px] px-4 py-2 rounded-control bg-erp-brand text-erp-on-brand hover:bg-erp-brand-hover font-semibold text-xs items-center transition whitespace-nowrap"
                   >
                     Minta Penawaran
                   </a>
@@ -170,17 +158,18 @@ export const Header: React.FC<HeaderProps> = ({ onOpenMobileMenu }) => {
               )}
 
               {/* Discoverable Mobile Menu Button */}
-              <button
+              <Button
                 type="button"
+                variant="outline"
+                size="sm"
                 onClick={() => setPortalMenuOpen(!portalMenuOpen)}
-                className="xl:hidden min-h-[44px] px-2.5 sm:px-3 rounded-control border font-semibold text-xs inline-flex items-center gap-1.5"
-                style={{ borderColor: navBorder, color: navInk }}
+                className="xl:hidden min-h-[44px] px-2.5 sm:px-3 text-xs border-erp-line-strong"
                 aria-expanded={portalMenuOpen}
                 aria-label="Menu Navigasi"
               >
                 {portalMenuOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
                 <span>Menu</span>
-              </button>
+              </Button>
             </div>
           </div>
 
@@ -192,52 +181,48 @@ export const Header: React.FC<HeaderProps> = ({ onOpenMobileMenu }) => {
                 animate={{ height: 'auto', opacity: 1 }}
                 exit={{ height: 0, opacity: 0 }}
                 transition={{ duration: 0.2, ease: [0.23, 1, 0.32, 1] }}
-                className="xl:hidden overflow-hidden border-t"
-                style={{ backgroundColor: navBg, borderColor: navBorder, color: navInk }}
+                className="xl:hidden overflow-hidden border-t border-erp-line bg-erp-surface text-erp-strong"
               >
                 <div className="px-4 py-4 space-y-3">
                   <nav className="flex flex-col gap-1 text-sm font-semibold">
-                    <a href="#koleksi-beras" onClick={() => setPortalMenuOpen(false)} className="min-h-[44px] px-3 flex items-center rounded-control">Koleksi Beras</a>
-                    <a href="#kilang-proses" onClick={() => setPortalMenuOpen(false)} className="min-h-[44px] px-3 flex items-center rounded-control">Alur Kilang</a>
-                    <a href="#inspirasi-dapur" onClick={() => setPortalMenuOpen(false)} className="min-h-[44px] px-3 flex items-center rounded-control">Dapur Harian</a>
-                    <a href="#pesan-grosir" onClick={() => setPortalMenuOpen(false)} className="min-h-[44px] px-3 flex items-center rounded-control">Penawaran B2B Grosir</a>
+                    <a href="#koleksi-beras" onClick={() => setPortalMenuOpen(false)} className="min-h-[44px] px-3 flex items-center rounded-control hover:bg-erp-subtle">Koleksi Beras</a>
+                    <a href="#kilang-proses" onClick={() => setPortalMenuOpen(false)} className="min-h-[44px] px-3 flex items-center rounded-control hover:bg-erp-subtle">Alur Kilang</a>
+                    <a href="#inspirasi-dapur" onClick={() => setPortalMenuOpen(false)} className="min-h-[44px] px-3 flex items-center rounded-control hover:bg-erp-subtle">Dapur Harian</a>
+                    <a href="#pesan-grosir" onClick={() => setPortalMenuOpen(false)} className="min-h-[44px] px-3 flex items-center rounded-control hover:bg-erp-subtle">Penawaran B2B Grosir</a>
                   </nav>
 
-                  <div className="pt-3 border-t flex flex-col sm:flex-row gap-2" style={{ borderColor: navBorder }}>
+                  <div className="pt-3 border-t border-erp-line flex flex-col sm:flex-row gap-2">
                     {!currentUser ? (
-                      <button
+                      <Button
                         type="button"
                         onClick={() => {
                           setPortalMenuOpen(false);
                           setShowLoginModal(true);
                         }}
-                        className="min-h-[44px] px-4 rounded-control font-semibold text-xs inline-flex items-center justify-center gap-2"
-                        style={{ backgroundColor: navAccent, color: navOnAccent }}
+                        className="w-full sm:w-auto text-xs"
                       >
                         <Shield className="w-4 h-4" />
                         <span>Masuk Konsol Staf Pabrik</span>
-                      </button>
+                      </Button>
                     ) : (
-                      <button
+                      <Button
                         type="button"
                         onClick={() => {
                           setPortalMenuOpen(false);
                           setActiveScreen('SCREEN_WORKSTATIONS');
                         }}
-                        className="min-h-[44px] px-4 rounded-control font-semibold text-xs inline-flex items-center justify-center gap-2"
-                        style={{ backgroundColor: navAccent, color: navOnAccent }}
+                        className="w-full sm:w-auto text-xs"
                       >
                         <Building2 className="w-4 h-4" />
                         <span>Buka Stasiun Kerja ERP</span>
-                      </button>
+                      </Button>
                     )}
 
                     <a
                       href="https://www.instagram.com/berasbusur.id?rpxt=MW10dWI3aTFvMjZ2cA=="
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="min-h-[44px] px-4 rounded-control border font-semibold text-xs flex items-center justify-center gap-2"
-                      style={{ borderColor: navBorder, color: navInk }}
+                      className="min-h-[44px] px-4 rounded-control border border-erp-line bg-erp-canvas hover:bg-erp-subtle text-erp-strong font-semibold text-xs flex items-center justify-center gap-2"
                     >
                       <Instagram className="w-4 h-4" />
                       <span>Instagram @berasbusur.id</span>
@@ -366,8 +351,8 @@ export const Header: React.FC<HeaderProps> = ({ onOpenMobileMenu }) => {
             size="icon"
             onClick={toggleTheme}
             className="min-h-[40px] min-w-[40px]"
-            aria-label={theme === 'light' ? 'Aktifkan Malam Kilang Ijen' : 'Aktifkan Pagi Sawah Srono'}
-            title={theme === 'light' ? 'Mode Gelap' : 'Mode Terang'}
+            aria-label={theme === 'light' ? 'Aktifkan Malam Lumbung' : 'Aktifkan Siang Lumbung'}
+            title={theme === 'light' ? 'Mode Gelap (Malam Lumbung)' : 'Mode Terang (Siang Lumbung)'}
           >
             {theme === 'light' ? <Moon className="w-4 h-4" /> : <Sun className="w-4 h-4 text-erp-gold" />}
           </Button>

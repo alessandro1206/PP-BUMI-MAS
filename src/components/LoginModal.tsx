@@ -121,22 +121,20 @@ export const LoginModal: React.FC<LoginModalProps> = ({ targetRole: initialRole,
       aria-label="Autentikasi Staf PP Bumi Mas"
     >
       <motion.div
-        initial={{ opacity: 0, y: 10, scale: 0.985 }}
+        initial={{ opacity: 0, y: 8, scale: 0.96 }}
         animate={{ opacity: 1, y: 0, scale: 1 }}
-        transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+        transition={{ duration: 0.2, ease: [0.23, 1, 0.32, 1] }}
         className="bg-erp-surface text-erp-strong rounded-card max-w-md w-full p-5 sm:p-7 space-y-5 border border-erp-line-strong relative my-auto max-h-[92vh] overflow-y-auto shadow-2xl"
       >
         {/* Top Header */}
-        <div className="flex justify-between items-start border-b border-erp-line pb-4">
+        <div className="flex justify-between items-center border-b border-erp-line pb-4">
           <div className="flex items-center gap-3">
             <GajahOlingSeal className="w-10 h-10" />
             <div>
-              <span className="text-[10px] font-mono uppercase tracking-wider text-erp-brand-text font-bold">
-                PP BUMI MAS · BANYUWANGI
-              </span>
               <h3 className="text-lg font-bold text-erp-strong">
-                {selectedRole ? 'Autentikasi Sandi' : 'Pilih Peran Staf Internal'}
+                {selectedRole ? 'Autentikasi Sandi Staf' : 'Pilih Peran Staf Internal'}
               </h3>
+              <p className="text-xs text-erp-muted">PP Bumi Mas · Srono</p>
             </div>
           </div>
           <Button

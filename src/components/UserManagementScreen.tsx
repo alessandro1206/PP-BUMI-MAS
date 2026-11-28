@@ -174,20 +174,20 @@ export const UserManagementScreen: React.FC = () => {
   return (
     <div className="max-w-7xl mx-auto px-4 py-8 space-y-6">
       {/* Header Banner */}
-      <div className="bg-gradient-to-r from-[#0f3e2e] via-[#165640] to-[#08251b] text-white p-6 rounded-3xl shadow-xl border border-emerald-800 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+      <div className="bg-[#1D3540] text-[#FAF6ED] p-6 rounded-card border border-erp-line flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
         <div className="flex items-center space-x-4">
           <div className="w-14 h-14 rounded-2xl bg-amber-400/20 border border-amber-400/40 flex items-center justify-center text-amber-400 shadow-inner">
             <Key className="w-7 h-7" />
           </div>
           <div>
             <div className="flex items-center space-x-2">
-              <span className="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+              <span className="px-2.5 py-0.5 rounded-control text-[10px] font-extrabold bg-[#E2A84B]/20 text-[#EBC074] border border-[#E2A84B]/35">
                 PENGATURAN HAK AKSES
               </span>
-              <span className="text-xs text-amber-400 font-semibold">• Fixed 3 Roles</span>
+              <span className="text-xs text-[#EBC074] font-semibold">• Fixed 3 Roles</span>
             </div>
-            <h1 className="text-2xl font-black tracking-tight mt-0.5">Kelola User & Password Staff</h1>
-            <p className="text-xs text-emerald-100/80">
+            <h1 className="text-2xl font-black tracking-tight mt-0.5 text-[#FAF6ED]">Kelola User & Password Staff</h1>
+            <p className="text-xs text-[#CEC4B5]">
               Tambah, perbarui nama/password, atau kelola akun login untuk Owner, Admin Kantor (Admin 1), & Checker Lapangan (Admin 2).
             </p>
           </div>
@@ -195,7 +195,7 @@ export const UserManagementScreen: React.FC = () => {
 
         <button
           onClick={handleOpenAddModal}
-          className="px-5 py-3 bg-[#f59e0b] hover:bg-amber-600 text-[#0f3e2e] font-extrabold rounded-2xl shadow-lg transition flex items-center space-x-2 shrink-0 transform active:scale-95"
+          className="px-5 py-3 bg-[#E2A84B] hover:bg-[#D19538] text-[#14110F] font-extrabold rounded-control transition flex items-center space-x-2 shrink-0 active:scale-[0.97]"
         >
           <UserPlus className="w-5 h-5" />
           <span>+ Tambah Akun User</span>

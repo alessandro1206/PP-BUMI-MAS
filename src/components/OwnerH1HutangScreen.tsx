@@ -35,33 +35,32 @@ export const OwnerH1HutangScreen: React.FC = () => {
   return (
     <div className="max-w-7xl mx-auto px-4 py-8 space-y-6">
       {/* Top Banner */}
-      <div className="bg-slate-900 text-white p-6 rounded-2xl shadow-xl border border-slate-800 flex flex-col md:flex-row md:items-center justify-between gap-4 relative overflow-hidden">
-        <div className="absolute top-0 inset-x-0 h-[2px] bg-gradient-to-r from-transparent via-emerald-500 to-transparent"></div>
+      <div className="bg-[#1D3540] text-[#FAF6ED] p-6 rounded-card border border-erp-line flex flex-col md:flex-row md:items-center justify-between gap-4 relative overflow-hidden">
         <div className="flex items-center space-x-4">
           <button 
             onClick={() => { setRole('OWNER'); setActiveScreen('SCREEN_13'); }}
-            className="p-2 bg-slate-800 rounded-xl hover:bg-slate-700 transition text-slate-200"
+            className="p-2 bg-[#142730] rounded-control hover:bg-[#0F1E25] transition text-[#FAF6ED]"
           >
             <ArrowLeft className="w-5 h-5" />
           </button>
           <div>
             <div className="flex items-center space-x-2">
-              <span className="px-2.5 py-0.5 rounded text-[10px] font-mono font-bold bg-amber-500/20 text-amber-300 border border-amber-500/30 uppercase tracking-wider">
+              <span className="px-2.5 py-0.5 rounded-control text-[10px] font-mono font-bold bg-[#E2A84B]/20 text-[#EBC074] border border-[#E2A84B]/35 uppercase tracking-wider">
                 KONSOL OWNER
               </span>
-              <span className="text-xs text-slate-400 font-mono">• POSISI REKAP HUTANG &amp; PIUTANG</span>
+              <span className="text-xs text-[#CEC4B5] font-mono">• POSISI REKAP HUTANG &amp; PIUTANG</span>
             </div>
-            <h1 className="text-xl md:text-2xl font-extrabold text-slate-100 mt-1">
+            <h1 className="text-xl md:text-2xl font-extrabold text-[#FAF6ED] mt-1">
               Pengawasan Posisi Rekap Hutang &amp; Piutang Pabrik
             </h1>
           </div>
         </div>
 
         {/* Summary Stat Cards */}
-        <div className="flex items-center space-x-6 bg-slate-950/80 px-6 py-3 rounded-xl border border-slate-800">
+        <div className="flex items-center space-x-6 bg-[#14110F] px-6 py-3 rounded-control border border-[#322C26]">
           <div>
-            <div className="text-xs text-slate-400 font-mono">Total Piutang Customer:</div>
-            <div className="text-lg font-bold font-mono text-amber-400 tabular-nums">{formatRp(totalPiutangCustomer)}</div>
+            <div className="text-xs text-[#CEC4B5] font-mono">Total Piutang Customer:</div>
+            <div className="text-lg font-bold font-mono text-[#EBC074] tabular-nums">{formatRp(totalPiutangCustomer)}</div>
           </div>
           <div className="h-8 w-[1px] bg-slate-800"></div>
           <div>

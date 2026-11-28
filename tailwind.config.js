@@ -30,12 +30,12 @@ export default {
           terracotta: 'var(--terracotta-accent)',
         },
         padi: {
-          primary: '#173f2e',
-          dark: '#0d110f',
+          primary: '#1d3540',
+          dark: '#14110f',
           surface: 'var(--bg-surface)',
           canvas: 'var(--bg-canvas)',
-          accent: '#52b788',
-          gold: '#d49a3a',
+          accent: '#e2a84b',
+          gold: '#9e6814',
           terracotta: '#9a3412',
           reject: '#dc2626',
           card: 'var(--bg-surface)',
@@ -48,9 +48,9 @@ export default {
         mono: ['"IBM Plex Mono"', 'ui-monospace', 'SFMono-Regular', 'Consolas', 'monospace'],
       },
       borderRadius: {
-        control: '8px',
-        card: '12px',
-        window: '12px',
+        control: '4px',
+        card: '6px',
+        window: '6px',
       },
       keyframes: {
         'marquee-scroll': {

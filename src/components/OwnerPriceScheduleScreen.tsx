@@ -202,7 +202,7 @@ export const OwnerPriceScheduleScreen: React.FC = () => {
                     {/* Submit Action Button */}
                     <button
                       onClick={() => handleSave(truck.id, truck.net_weight)}
-                      className="w-full py-4 bg-gradient-to-r from-[#0f3e2e] to-[#10b981] text-white text-lg font-extrabold rounded-xl hover:opacity-9 shadow-lg transition flex items-center justify-center space-x-2"
+                      className="w-full py-4 bg-erp-brand text-erp-on-brand hover:bg-erp-brand-hover text-lg font-extrabold rounded-control transition flex items-center justify-center space-x-2"
                     >
                       <CheckCircle2 className="w-6 h-6 text-[#f59e0b]" />
                       <span>SETUJU & PROSES KE JADWAL TRANSFER H-1</span>

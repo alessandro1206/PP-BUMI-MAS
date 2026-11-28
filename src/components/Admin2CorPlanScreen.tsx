@@ -102,7 +102,7 @@ export const Admin2CorPlanScreen: React.FC = () => {
 
       {/* Rencana Cor Minimal dari Gudang Barang Jadi Banner */}
       {latestPlan ? (
-        <div className="bg-gradient-to-r from-amber-500/15 via-amber-500/10 to-emerald-500/10 border-2 border-amber-400/80 rounded-2xl p-4 shadow-sm flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+        <div className="bg-erp-gold-soft border border-erp-gold/50 rounded-card p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
           <div className="space-y-1">
             <div className="flex items-center space-x-2">
               <span className="px-2 py-0.5 rounded-full bg-amber-500 text-slate-950 text-[10px] font-mono font-black">
