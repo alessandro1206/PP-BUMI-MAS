@@ -25,7 +25,7 @@ import { Button } from './ui/button';
 import { Input } from './ui/input';
 import { NumberTicker } from './magicui/number-ticker';
 import { BlurFade } from './magicui/blur-fade';
-import { GajahOlingDivider, GajahOlingSeal } from './banyuwangi/GajahOlingMotif';
+import { GajahOlingDivider, GajahOlingSeal, GajahOlingCornerFiligree } from './banyuwangi/GajahOlingMotif';
 
 export const WorkstationHubScreen: React.FC = () => {
   const {
@@ -91,8 +91,9 @@ export const WorkstationHubScreen: React.FC = () => {
       {/* =========================================================================
           1. SESSION COMMAND HEADER
           ========================================================================= */}
-      <Card className="p-5 sm:p-6">
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+      <Card className="relative overflow-hidden p-5 sm:p-6">
+        <GajahOlingCornerFiligree className="w-28 h-28 absolute top-0 right-0" />
+        <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-5">
           <div className="space-y-2">
             <div className="flex flex-wrap items-center gap-2 text-xs">
               <Badge variant="brand" className="font-mono">

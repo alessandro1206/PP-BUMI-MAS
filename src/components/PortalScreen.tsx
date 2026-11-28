@@ -32,6 +32,7 @@ import { Marquee } from './magicui/marquee';
 import { BorderBeam } from './magicui/border-beam';
 import { GajahOlingDivider, GajahOlingSeal } from './banyuwangi/GajahOlingMotif';
 import { IjenTopographyBg } from './banyuwangi/IjenTopographyBg';
+import { BanyuwangiTerroirSection } from './banyuwangi/BanyuwangiTerroirSection';
 
 // Logo Resmi Kementerian Pertanian (Padi dan Kapas)
 export const KementanLogo: React.FC<{ className?: string }> = ({ className = 'w-5 h-5' }) => (
@@ -241,7 +242,7 @@ export const PortalScreen: React.FC = () => {
                   className="font-serif text-erp-strong tracking-tight leading-[1.03]"
                   style={{ fontSize: 'clamp(36px, 4.9vw, 64px)' }}
                 >
-                  Beras Vulkanik Lereng Ijen, Digiling Presisi Tanpa Pemutih.
+                  Beras Lereng Ijen, Presisi Tanpa Pemutih.
                 </h1>
 
                 <p className="text-sm sm:text-base text-erp-body leading-relaxed max-w-xl">
@@ -432,6 +433,10 @@ export const PortalScreen: React.FC = () => {
             </div>
           </div>
         </section>
+
+        <GajahOlingDivider label="Terroir Tanah Blambangan" />
+
+        <BanyuwangiTerroirSection />
 
         <GajahOlingDivider label="Koleksi Beras Busur" />
 
@@ -741,14 +746,14 @@ export const PortalScreen: React.FC = () => {
                 img: 'https://images.unsplash.com/photo-1516684732162-798a0062be99?auto=format&fit=crop&w=500&q=80',
               },
               {
+                title: 'Pecel Pitik Desa Kemiren',
+                note: 'Sajian pusaka Osing dengan kelapa parut berbumbu dan kemiri sangrai.',
+                img: 'https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?auto=format&fit=crop&w=500&q=80',
+              },
+              {
                 title: 'Nasi Kuning Tumpeng',
                 note: 'Warna kunyit meresap bersih dengan bentuk bulir kepala utuh.',
                 img: 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=500&q=80',
-              },
-              {
-                title: 'Nasi Liwet & Uduk',
-                note: 'Tekstur lembut tidak menggumpal saat hangat maupun disantap malam.',
-                img: 'https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?auto=format&fit=crop&w=500&q=80',
               },
               {
                 title: 'Nasi Goreng Resto',

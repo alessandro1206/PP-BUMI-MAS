@@ -1,5 +1,5 @@
 import * as React from 'react';
-import { motion, useReducedMotion, type Variants } from 'motion/react';
+import { motion, useReducedMotion } from 'motion/react';
 import { cn } from '../../lib/utils';
 
 interface BlurFadeProps {
@@ -12,15 +12,15 @@ interface BlurFadeProps {
 }
 
 /**
- * Magic UI BlurFade entrance reveal.
- * Above-the-fold Hero elements set `inView={false}` so first paint stays immediately readable.
+ * Magic UI BlurFade entrance reveal constrained to composited transform and opacity
+ * so scroll choreography holds 60fps across desktop and mid-range mobile devices.
  */
 export const BlurFade: React.FC<BlurFadeProps> = ({
   children,
   className,
   delay = 0,
   duration = 0.42,
-  yOffset = 8,
+  yOffset = 14,
   inView = true,
 }) => {
   const prefersReduced = useReducedMotion();
@@ -29,18 +29,12 @@ export const BlurFade: React.FC<BlurFadeProps> = ({
     return <div className={className}>{children}</div>;
   }
 
-  const variants: Variants = {
-    hidden: { y: yOffset, opacity: 0, filter: 'blur(4px)' },
-    visible: { y: 0, opacity: 1, filter: 'blur(0px)' },
-  };
-
   return (
     <motion.div
-      initial="hidden"
-      whileInView={inView ? 'visible' : undefined}
-      animate={!inView ? 'visible' : undefined}
-      viewport={{ once: true, amount: 0.15 }}
-      variants={variants}
+      initial={{ y: yOffset, opacity: 0 }}
+      whileInView={inView ? { y: 0, opacity: 1 } : undefined}
+      animate={!inView ? { y: 0, opacity: 1 } : undefined}
+      viewport={{ once: true, amount: 0.14 }}
       transition={{ delay, duration, ease: [0.22, 1, 0.36, 1] }}
       className={cn(className)}
     >

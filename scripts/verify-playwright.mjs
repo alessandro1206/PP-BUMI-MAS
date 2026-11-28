@@ -30,11 +30,11 @@ async function run() {
 
   const consoleErrors = [];
   const pageErrors = [];
-  const report = { executablePath, baseUrl: BASE_URL, checks: [], overflowChecks: [] };
+  const report = { executablePath, baseUrl: BASE_URL, checks: [], webVitals: {}, overflowChecks: [] };
 
   try {
     // =========================================================================
-    // 1. DESKTOP (1440x900) - PORTAL + LIGHT/DARK + LOGIN + ERP SCREENS
+    // 1. DESKTOP (1440x900) - PORTAL, TERROIR IJEN, CWV, DARK MODE, ERP SUITE
     // =========================================================================
     const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
     const page = await context.newPage();
@@ -42,7 +42,6 @@ async function run() {
     page.on('console', (msg) => {
       if (msg.type() === 'error') {
         const text = msg.text();
-        // Ignore network errors from optional local hardware bridges (5000/5001) during browser E2E
         if (!text.includes('localhost:500') && !text.includes('127.0.0.1:500') && !text.includes('ERR_CONNECTION_REFUSED')) {
           consoleErrors.push(text);
         }
@@ -50,11 +49,24 @@ async function run() {
     });
     page.on('pageerror', (err) => pageErrors.push(err.message));
 
+    await page.addInitScript(() => {
+      window.__pwCls = 0;
+      try {
+        new PerformanceObserver((list) => {
+          for (const entry of list.getEntries()) {
+            if (!entry.hadRecentInput) window.__pwCls += entry.value;
+          }
+        }).observe({ type: 'layout-shift', buffered: true });
+      } catch {
+        // PerformanceObserver layout-shift fallback
+      }
+    });
+
     await page.goto(BASE_URL, { waitUntil: 'networkidle', timeout: 30000 });
     await page.evaluate(() => localStorage.clear());
     await page.reload({ waitUntil: 'networkidle', timeout: 30000 });
 
-    // First-paint Hero check (must be immediately visible opacity 1)
+    // First-paint Hero check + CTA contrast fill
     const h1Text = await page.locator('h1').first().textContent();
     assert(h1Text && h1Text.includes('Ijen'), `Hero H1 unexpected: ${h1Text}`);
     const h1Opacity = await page.locator('h1').first().evaluate((el) => getComputedStyle(el).opacity);
@@ -63,14 +75,14 @@ async function run() {
     assert(ctaBg && ctaBg !== 'rgba(0, 0, 0, 0)' && ctaBg !== 'transparent', `Primary CTA lost brand background: ${ctaBg}`);
     report.checks.push(`Hero immediately visible (opacity 1) with rendered brand CTA fill (${ctaBg})`);
 
-    // Interactive Grain Switcher tabs
+    // Hero Interactive Grain Switcher tabs
     await page.getByRole('tab', { name: 'Pulau Pandan' }).click();
-    await page.waitForTimeout(250);
+    await page.waitForTimeout(260);
     const activeTabHeading = await page.locator('section').first().locator('h2').textContent();
     assert(activeTabHeading?.includes('Pulau Pandan'), `Expected Pulau Pandan in hero card, got ${activeTabHeading}`);
     await page.getByRole('tab', { name: 'Cap Putri Thailand' }).click();
-    await page.waitForTimeout(250);
-    report.checks.push('Hero Grain Switcher tabs update variant smoothly');
+    await page.waitForTimeout(260);
+    report.checks.push('Hero Grain Switcher tabs update variant cleanly');
 
     const checkOverflow = async (label) => {
       const dims = await page.evaluate(() => ({
@@ -83,6 +95,35 @@ async function run() {
 
     await checkOverflow('Portal Light Desktop');
     await page.screenshot({ path: path.join(outDir, 'pw_portal_light_desktop.png') });
+
+    // Verify Banyuwangi Terroir Section (/images/kawah-ijen.jpg + shadcn Tabs)
+    const terroirSec = page.locator('#terroir-banyuwangi');
+    await terroirSec.scrollIntoViewIfNeeded();
+    await page.waitForTimeout(450);
+    const ijenLoaded = await terroirSec.locator('img[src*="kawah-ijen"]').evaluate((img) => img.complete && img.naturalWidth > 0);
+    assert(ijenLoaded, 'Local Banyuwangi Kawah Ijen photograph failed to load');
+    await page.screenshot({ path: path.join(outDir, 'pw_banyuwangi_terroir.png') });
+
+    await terroirSec.getByRole('tab', { name: /02 Kilang Srono/i }).click();
+    await page.waitForTimeout(250);
+    const sronoVisible = await terroirSec.getByText(/Wonosobo, Kec\. Srono/i).first().isVisible();
+    assert(sronoVisible, 'Terroir tab 02 Kilang Srono content failed to render');
+    await terroirSec.getByRole('tab', { name: /01 Hulu Ijen/i }).click();
+    await page.waitForTimeout(200);
+    report.checks.push('Banyuwangi Terroir Bento + local Kawah Ijen photo + elevation Tabs verified');
+
+    // Measure CLS & FCP
+    const vitals = await page.evaluate(() => {
+      const nav = performance.getEntriesByType('navigation')[0];
+      const fcp = performance.getEntriesByName('first-contentful-paint')[0];
+      return {
+        cls: Number((window.__pwCls || 0).toFixed(4)),
+        fcpMs: fcp ? Math.round(fcp.startTime) : null,
+        domReadyMs: nav ? Math.round(nav.domContentLoadedEventEnd) : null,
+      };
+    });
+    report.webVitals = vitals;
+    assert(vitals.cls < 0.05, `CLS exceeded Awwwards threshold 0.05: ${vitals.cls}`);
 
     // Scroll to Stageshow Digital Mill section and screenshot
     await page.locator('#kilang-proses').scrollIntoViewIfNeeded();
@@ -113,7 +154,7 @@ async function run() {
     await page.getByRole('button', { name: /Super Admin/i }).click();
     await page.waitForTimeout(200);
     await page.getByRole('button', { name: /Masuk Konsol Stasiun/i }).click();
-    await page.waitForTimeout(400);
+    await page.waitForTimeout(450);
 
     const hubHeading = await page.locator('h1').first().textContent();
     assert(hubHeading?.includes('Pusat Stasiun Kerja PP Bumi Mas'), `Hub H1 unexpected: ${hubHeading}`);
@@ -149,7 +190,22 @@ async function run() {
     await context.close();
 
     // =========================================================================
-    // 2. MOBILE (390x844) - RESPONSIVE OVERFLOW, MENU BUTTON (>=44px), BOTTOM NAV
+    // 2. REDUCED MOTION PREFERENCE CHECK (prefers-reduced-motion: reduce)
+    // =========================================================================
+    const rmCtx = await browser.newContext({
+      viewport: { width: 1440, height: 900 },
+      reducedMotion: 'reduce',
+    });
+    const rmPage = await rmCtx.newPage();
+    rmPage.on('pageerror', (err) => pageErrors.push(`reducedMotion: ${err.message}`));
+    await rmPage.goto(BASE_URL, { waitUntil: 'networkidle', timeout: 30000 });
+    const rmOpacity = await rmPage.locator('h1').first().evaluate((el) => getComputedStyle(el).opacity);
+    assert(Number(rmOpacity) === 1, 'Hero invisible under prefers-reduced-motion: reduce');
+    report.checks.push('prefers-reduced-motion: reduce honored cleanly');
+    await rmCtx.close();
+
+    // =========================================================================
+    // 3. MOBILE (390x844) - RESPONSIVE OVERFLOW, MENU BUTTON (>=44px), BOTTOM NAV
     // =========================================================================
     const mobileCtx = await browser.newContext({ viewport: { width: 390, height: 844 } });
     const mPage = await mobileCtx.newPage();
@@ -171,10 +227,9 @@ async function run() {
 
     const menuBtn = mPage.getByRole('button', { name: 'Menu Navigasi' });
     const menuBox = await menuBtn.boundingBox();
-    assert(menuBox && menuBox.height >= 44, `Mobile Menu button tap target < 44px: ${menuBox?.height}`);
+    assert(menuBox && menuBox.height >= 44 && menuBox.x + menuBox.width <= 390, `Mobile Menu clipped or <44px: ${JSON.stringify(menuBox)}`);
     await mPage.screenshot({ path: path.join(outDir, 'pw_portal_light_mobile.png') });
 
-    // Open mobile menu and log in
     await menuBtn.click();
     await mPage.waitForTimeout(250);
     await mPage.getByRole('button', { name: /Masuk Konsol Staf Pabrik/i }).click();
@@ -182,7 +237,7 @@ async function run() {
     await mPage.getByRole('button', { name: /Super Admin/i }).click();
     await mPage.waitForTimeout(200);
     await mPage.getByRole('button', { name: /Masuk Konsol Stasiun/i }).click();
-    await mPage.waitForTimeout(400);
+    await mPage.waitForTimeout(450);
 
     const mobileOverflowHub = await mPage.evaluate(() => ({
       scrollWidth: document.documentElement.scrollWidth,
@@ -195,7 +250,7 @@ async function run() {
     report.overflowChecks.push({ label: 'ERP Hub Light Mobile', ...mobileOverflowHub });
     assert(await mPage.getByRole('navigation', { name: 'Navigasi Cepat Mobile' }).isVisible(), 'MobileBottomNav not visible');
     await mPage.screenshot({ path: path.join(outDir, 'pw_erp_hub_mobile.png') });
-    report.checks.push('Mobile (390x844) Portal + Menu >=44px + ERP Hub + Bottom Nav verified cleanly');
+    report.checks.push('Mobile (390x844) Portal + unclipped Menu >=44px + ERP Hub + Bottom Nav verified');
 
     await mobileCtx.close();
   } finally {

@@ -98,9 +98,9 @@ export const Header: React.FC<HeaderProps> = ({ onOpenMobileMenu }) => {
               className="hidden xl:flex items-center gap-6 text-[13px] font-semibold text-erp-body whitespace-nowrap"
               aria-label="Navigasi Beranda"
             >
+              <a href="#terroir-banyuwangi" className="hover:text-erp-brand-text transition py-2">Tanah Blambangan</a>
               <a href="#koleksi-beras" className="hover:text-erp-brand-text transition py-2">Koleksi Beras</a>
               <a href="#kilang-proses" className="hover:text-erp-brand-text transition py-2">Kilang &amp; Sistem</a>
-              <a href="#tentang-busur" className="hover:text-erp-brand-text transition py-2">Asal Ijen</a>
               <a href="#inspirasi-dapur" className="hover:text-erp-brand-text transition py-2">Dapur Osing</a>
               <a href="#pesan-grosir" className="hover:text-erp-brand-text transition py-2">Penawaran B2B</a>
             </nav>
@@ -192,9 +192,9 @@ export const Header: React.FC<HeaderProps> = ({ onOpenMobileMenu }) => {
               >
                 <div className="px-4 py-4 space-y-3">
                   <nav className="flex flex-col gap-1 text-sm font-semibold text-erp-strong">
+                    <a href="#terroir-banyuwangi" onClick={() => setPortalMenuOpen(false)} className="min-h-[44px] px-3 flex items-center rounded-control hover:bg-erp-subtle">Tanah Blambangan &amp; Ijen</a>
                     <a href="#koleksi-beras" onClick={() => setPortalMenuOpen(false)} className="min-h-[44px] px-3 flex items-center rounded-control hover:bg-erp-subtle">Koleksi Beras</a>
                     <a href="#kilang-proses" onClick={() => setPortalMenuOpen(false)} className="min-h-[44px] px-3 flex items-center rounded-control hover:bg-erp-subtle">Kilang &amp; Sistem Digital</a>
-                    <a href="#tentang-busur" onClick={() => setPortalMenuOpen(false)} className="min-h-[44px] px-3 flex items-center rounded-control hover:bg-erp-subtle">Asal Padi Ijen</a>
                     <a href="#inspirasi-dapur" onClick={() => setPortalMenuOpen(false)} className="min-h-[44px] px-3 flex items-center rounded-control hover:bg-erp-subtle">Dapur Osing Banyuwangi</a>
                     <a href="#pesan-grosir" onClick={() => setPortalMenuOpen(false)} className="min-h-[44px] px-3 flex items-center rounded-control hover:bg-erp-subtle">Penawaran B2B Grosir</a>
                   </nav>
