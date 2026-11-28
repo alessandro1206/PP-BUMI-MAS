@@ -1548,15 +1548,17 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     }
   };
 
+  const DEFAULT_CLOUDFLARE_API_URL = 'https://pp-bumi-mas-erp.pp-bumi-mas.workers.dev';
+
   const resolveApiBase = (overrideUrl?: string): string => {
     const custom = (overrideUrl ?? syncServerUrl).trim().replace(/\/+$/, '');
     if (custom) return custom;
     const envUrl = ((import.meta as any).env?.VITE_CLOUDFLARE_API_URL || '').trim().replace(/\/+$/, '');
     if (envUrl) return envUrl;
-    if (typeof window !== 'undefined' && (window.location.protocol === 'http:' || window.location.protocol === 'https:')) {
+    if (typeof window !== 'undefined' && window.location.hostname.endsWith('.workers.dev')) {
       return window.location.origin;
     }
-    return 'http://127.0.0.1:8787';
+    return DEFAULT_CLOUDFLARE_API_URL;
   };
 
   const pushSyncNow = async (overrideUrl?: string): Promise<boolean> => {

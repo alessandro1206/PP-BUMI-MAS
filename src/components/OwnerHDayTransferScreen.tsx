@@ -17,7 +17,10 @@ export const OwnerHDayTransferScreen: React.FC = () => {
     const reader = new FileReader();
     reader.onload = async () => {
       const dataUrl = String(reader.result || '');
-      const base = (syncServerUrl || '').trim().replace(/\/+$/, '');
+      const defaultCloudUrl = typeof window !== 'undefined' && window.location.hostname.endsWith('.workers.dev')
+        ? ''
+        : 'https://pp-bumi-mas-erp.pp-bumi-mas.workers.dev';
+      const base = (syncServerUrl || '').trim().replace(/\/+$/, '') || defaultCloudUrl;
       const endpoint = base ? `${base}/api/receipts` : '/api/receipts';
       try {
         const res = await fetch(endpoint, {
