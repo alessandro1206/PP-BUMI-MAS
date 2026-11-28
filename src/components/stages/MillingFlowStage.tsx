@@ -44,7 +44,8 @@ const script = async (a: Act<FlowState>) => {
 const formatKg = (n: number) => `${Math.round(n).toLocaleString('id-ID')} kg`;
 
 export const MillingFlowStage: React.FC = () => {
-  const { theme } = useTheme();
+  const { theme, designChoice } = useTheme();
+  const stageTheme = designChoice === 'kilang-vulkanik' ? 'dark' : theme;
   const [replayKey, setReplayKey] = useState(0);
 
   return (
@@ -57,7 +58,7 @@ export const MillingFlowStage: React.FC = () => {
         initial={START}
         poster={POSTER}
         play="once"
-        theme={theme}
+        theme={stageTheme}
         fidelity="realistic"
         script={script}
         className="look-bumimas mf-stage"
@@ -161,12 +162,20 @@ export const MillingFlowStage: React.FC = () => {
         }}
       </Stage>
 
-      <div className="flex items-center justify-between text-xs text-[var(--text-muted)] px-1">
+      <div
+        className="flex items-center justify-between text-xs px-1"
+        style={{ color: designChoice === 'kilang-vulkanik' ? '#9CA39B' : 'var(--text-muted)' }}
+      >
         <span>Korelasi lini giling, stok karung sak, dan sinkronisasi Cloudflare D1.</span>
         <button
           type="button"
           onClick={() => setReplayKey((k) => k + 1)}
           className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[8px] border border-[var(--border-line)] bg-[var(--bg-surface)] text-[var(--text-strong)] hover:bg-[var(--bg-subtle)] text-xs font-medium transition"
+          style={
+            designChoice === 'kilang-vulkanik'
+              ? { backgroundColor: '#1A1D1B', color: '#EDE8DC', borderColor: 'rgba(237,232,220,0.18)' }
+              : undefined
+          }
         >
           <RotateCcw className="w-3.5 h-3.5" />
           <span>Putar ulang</span>
