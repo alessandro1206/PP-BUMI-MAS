@@ -859,24 +859,24 @@ export const Admin1WeighbridgeScreen: React.FC = () => {
       {/* =========================================================
           HEADER BAR: BRANDING, LIVE CLOCK & CONNECTION STATUS
       ========================================================= */}
-      <div className="bg-[#0f172a] text-white px-5 py-3.5 rounded-2xl shadow-md border border-slate-700 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+      <div className="bg-[#1c3a13] text-[#fcfcf7] px-5 py-4 rounded-card flex flex-col lg:flex-row lg:items-center justify-between gap-3">
         <div className="flex items-center space-x-3">
           <button 
             onClick={() => { setRole('PORTAL'); setActiveScreen('SCREEN_5'); }}
-            className="p-2 bg-[#1e293b] hover:bg-slate-700 rounded-xl transition text-slate-300"
+            className="p-2.5 bg-transparent hover:bg-[#fcfcf7]/10 rounded-full border-[1.5px] border-[#fcfcf7] transition text-[#fcfcf7]"
             title="Kembali ke Portal Menu"
           >
             <ArrowLeft className="w-5 h-5" />
           </button>
           <div>
             <div className="flex items-center space-x-2">
-              <span className="text-base font-extrabold text-white tracking-wide">PT. BUMI MAS</span>
-              <span className="text-[10px] font-bold uppercase tracking-wider bg-sky-500/20 text-sky-300 px-2.5 py-0.5 rounded-full border border-sky-400/30">
+              <span className="text-base font-medium text-[#fcfcf7] tracking-[-0.02em]">PT. BUMI MAS</span>
+              <span className="text-[11px] font-mono font-medium uppercase bg-[#d3fa99] text-[#1c3a13] px-2.5 py-0.5 rounded-full">
                 WEIGHBRIDGE v2.0 PRO
               </span>
             </div>
-            <div className="text-xs text-[#CEC4B5] mt-0.5 flex items-center space-x-2">
-              <Clock className="w-3.5 h-3.5 text-[#EBC074]" />
+            <div className="text-xs text-[#fcfcf7]/75 mt-0.5 flex items-center space-x-2 font-mono">
+              <Clock className="w-3.5 h-3.5 text-[#d3fa99]" />
               <span>{currentClock || 'Memuat waktu...'}</span>
             </div>
           </div>
@@ -884,14 +884,14 @@ export const Admin1WeighbridgeScreen: React.FC = () => {
 
         {/* Right Header Controls: Port, Baud, Connect, Status, Settings, Riwayat */}
         <div className="flex flex-wrap items-center gap-2">
-          {/* Port Selector (Same as Desktop App) */}
-          <div className="flex items-center space-x-1.5 bg-[#142730] px-2.5 py-1.5 rounded-control border border-white/15 text-xs">
-            <span className="text-[#CEC4B5] font-bold">Port:</span>
+          {/* Port Selector */}
+          <div className="flex items-center space-x-1.5 bg-[#142c0d] px-3 py-1.5 rounded-full text-xs">
+            <span className="text-[#fcfcf7]/75 font-mono">Port:</span>
             <select
               value={selectedPort}
               onChange={(e) => setSelectedPort(e.target.value)}
               disabled={comPortConnected}
-              className="bg-[#14110F] text-[#FAF6ED] font-bold px-2 py-0.5 rounded-control outline-none border border-white/20 cursor-pointer disabled:opacity-60"
+              className="bg-[#1c3a13] text-[#fcfcf7] font-mono px-2 py-0.5 rounded-[8px] outline-none cursor-pointer disabled:opacity-60"
             >
               {availablePorts.map((p) => (
                 <option key={p} value={p}>{p}</option>
@@ -901,7 +901,7 @@ export const Admin1WeighbridgeScreen: React.FC = () => {
               type="button"
               onClick={refreshAvailablePorts}
               disabled={comPortConnected}
-              className="p-1 hover:bg-white/10 text-[#EBC074] rounded-control transition disabled:opacity-40"
+              className="p-1 hover:bg-[#fcfcf7]/10 text-[#d3fa99] rounded-full transition disabled:opacity-40"
               title="Scan Ulang Port COM Hardware"
             >
               <RefreshCw className="w-3.5 h-3.5" />
@@ -909,13 +909,13 @@ export const Admin1WeighbridgeScreen: React.FC = () => {
           </div>
 
           {/* Baud Rate Selector */}
-          <div className="flex items-center space-x-1.5 bg-[#142730] px-2.5 py-1.5 rounded-control border border-white/15 text-xs">
-            <span className="text-[#CEC4B5] font-bold">Baud:</span>
+          <div className="flex items-center space-x-1.5 bg-[#142c0d] px-3 py-1.5 rounded-full text-xs">
+            <span className="text-[#fcfcf7]/75 font-mono">Baud:</span>
             <select
               value={baudRate}
               onChange={(e) => setBaudRate(parseInt(e.target.value, 10))}
               disabled={comPortConnected}
-              className="bg-[#14110F] text-[#FAF6ED] font-bold px-2 py-0.5 rounded-control outline-none border border-white/20 cursor-pointer disabled:opacity-60"
+              className="bg-[#1c3a13] text-[#fcfcf7] font-mono px-2 py-0.5 rounded-[8px] outline-none cursor-pointer disabled:opacity-60"
             >
               <option value={9600}>9600</option>
               <option value={4800}>4800</option>
@@ -930,10 +930,10 @@ export const Admin1WeighbridgeScreen: React.FC = () => {
           {/* Connect / Disconnect Toggle Button */}
           <button
             onClick={handleToggleConnection}
-            className={`px-3.5 py-1.5 rounded-xl text-xs font-extrabold transition flex items-center space-x-1.5 shadow ${
+            className={`px-4 py-1.5 rounded-full text-xs font-medium transition flex items-center space-x-1.5 ${
               comPortConnected
-                ? 'bg-rose-600 hover:bg-rose-700 text-white'
-                : 'bg-sky-600 hover:bg-sky-700 text-white'
+                ? 'bg-rose-600 hover:bg-rose-700 text-[#fcfcf7]'
+                : 'bg-[#d3fa99] hover:opacity-90 text-[#1c3a13]'
             }`}
           >
             <Cpu className="w-3.5 h-3.5" />
@@ -941,34 +941,34 @@ export const Admin1WeighbridgeScreen: React.FC = () => {
           </button>
 
           {/* Status Badge */}
-          <span className={`px-2.5 py-1 rounded-control text-[11px] font-bold flex items-center space-x-1.5 ${
+          <span className={`px-3 py-1 rounded-full text-[11px] font-mono font-medium flex items-center space-x-1.5 ${
             comPortConnected
-              ? 'bg-emerald-950 text-emerald-300 border border-emerald-700'
-              : 'bg-[#14110F] text-[#FAF6ED] border border-white/20'
+              ? 'bg-[#d3fa99] text-[#1c3a13]'
+              : 'bg-[#142c0d] text-[#fcfcf7]'
           }`}>
-            <span className={`w-2 h-2 rounded-full ${comPortConnected ? 'bg-emerald-400 animate-pulse' : 'bg-rose-400'}`} />
+            <span className={`w-2 h-2 rounded-full ${comPortConnected ? 'bg-[#1c3a13] animate-pulse' : 'bg-[#fcfcf7]/60'}`} />
             <span>
               {comPortConnected 
-                ? (isSimulatedCom ? '● COM SIMULASI' : `● ${selectedPort} @ ${baudRate}`) 
-                : '● TERPUTUS'}
+                ? (isSimulatedCom ? 'COM SIMULASI' : `${selectedPort} @ ${baudRate}`) 
+                : 'TERPUTUS'}
             </span>
           </span>
 
           {/* Settings & Diagnostic Terminal Button */}
           <button
             onClick={() => setShowSettingsModal(true)}
-            className="p-1.5 bg-[#142730] hover:bg-[#0F1E25] text-[#FAF6ED] rounded-control border border-white/15 transition"
+            className="p-2 bg-transparent hover:bg-[#fcfcf7]/10 text-[#fcfcf7] rounded-full border-[1.5px] border-[#fcfcf7]/60 transition"
             title="Pengaturan Indikator & Terminal Diagnostik"
           >
-            <Settings className="w-4 h-4 text-[#FAF6ED]" />
+            <Settings className="w-4 h-4 text-[#fcfcf7]" />
           </button>
 
           {/* Riwayat Tiket Button */}
           <button
             onClick={() => setShowHistoryModal(true)}
-            className="px-3 py-1.5 bg-[#142730] hover:bg-[#0F1E25] text-[#FAF6ED] rounded-control text-xs font-semibold transition flex items-center space-x-1.5 border border-white/15"
+            className="px-3.5 py-1.5 bg-transparent hover:bg-[#fcfcf7]/10 text-[#fcfcf7] rounded-full text-xs font-normal transition flex items-center space-x-1.5 border-[1.5px] border-[#fcfcf7]"
           >
-            <History className="w-3.5 h-3.5 text-[#EBC074]" />
+            <History className="w-3.5 h-3.5 text-[#d3fa99]" />
             <span>Riwayat Tiket ({completedTickets.length})</span>
           </button>
         </div>
@@ -977,7 +977,7 @@ export const Admin1WeighbridgeScreen: React.FC = () => {
       {/* =========================================================
           DIGITAL WEIGH HUD (PRECISION INDUSTRIAL SCADA PANEL)
       ========================================================= */}
-      <div className="bg-[#14110F] rounded-card border border-[#322C26] p-5 text-[#F3ECE0] relative overflow-hidden">
+      <div className="bg-[#10230b] rounded-card p-5 text-[#fcfcf7] relative overflow-hidden">
 
         {/* Top bar inside HUD: Stability, Zero, Simulation & CCTV */}
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800/80 pb-3.5">

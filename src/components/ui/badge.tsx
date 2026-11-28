@@ -3,14 +3,14 @@ import { cva, type VariantProps } from 'class-variance-authority';
 import { cn } from '../../lib/utils';
 
 const badgeVariants = cva(
-  'inline-flex items-center gap-1.5 rounded-md border px-2.5 py-0.5 text-[11px] font-semibold tracking-wide',
+  'inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[12px] font-medium tracking-[0.015em]',
   {
     variants: {
       variant: {
-        default: 'border-erp-line bg-erp-subtle text-erp-body',
-        brand: 'border-erp-brand/25 bg-erp-brand-soft text-erp-brand-text',
-        gold: 'border-erp-gold/30 bg-erp-gold-soft text-erp-gold-text',
-        outline: 'border-erp-line bg-erp-surface text-erp-body',
+        default: 'border-transparent bg-erp-subtle text-erp-strong',
+        brand: 'border-[1.5px] border-erp-strong bg-transparent text-erp-strong',
+        gold: 'border-transparent bg-[#d3fa99] text-[#1c3a13]',
+        outline: 'border-[1.5px] border-erp-line-strong bg-transparent text-erp-strong',
       },
     },
     defaultVariants: {
@@ -23,7 +23,7 @@ export interface BadgeProps
   extends React.HTMLAttributes<HTMLSpanElement>,
     VariantProps<typeof badgeVariants> {}
 
-/** Standardized shadcn/ui Badge primitive with AA-verified Banyuwangi status tones. */
+/** Standardized shadcn/ui Badge primitive with Seed Lime Pulse & Specimen Pill tokens. */
 export const Badge: React.FC<BadgeProps> = ({ className, variant, ...props }) => (
   <span className={cn(badgeVariants({ variant }), className)} {...props} />
 );

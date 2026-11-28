@@ -228,22 +228,22 @@ export const SuperAdminAccountingScreen: React.FC = () => {
   return (
     <div className="max-w-7xl mx-auto px-4 py-8 space-y-6">
       {/* Super Admin Top Banner */}
-      <div className="bg-[#1D3540] text-[#FAF6ED] p-6 rounded-card border border-erp-line flex flex-col md:flex-row justify-between items-start md:items-center gap-6 relative overflow-hidden">
+      <div className="bg-[#1c3a13] text-[#fcfcf7] p-6 rounded-card flex flex-col md:flex-row justify-between items-start md:items-center gap-6 relative overflow-hidden">
         <div className="flex items-center space-x-4">
-          <div className="w-12 h-12 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 flex items-center justify-center font-bold text-xl shadow-inner">
+          <div className="w-12 h-12 rounded-full bg-[#142c0d] text-[#d3fa99] flex items-center justify-center font-medium text-xl">
             <BookOpen className="w-6 h-6" />
           </div>
           <div>
             <div className="flex items-center space-x-2">
-              <span className="px-2.5 py-0.5 rounded-control text-[10px] font-mono uppercase bg-[#E2A84B]/20 text-[#EBC074] border border-[#E2A84B]/35 tracking-wider">
+              <span className="px-2.5 py-0.5 rounded-full text-[11px] font-mono uppercase bg-[#d3fa99] text-[#1c3a13] font-medium tracking-wider">
                 SUPER ADMIN
               </span>
-              <span className="text-xs text-[#CEC4B5] font-medium font-mono">SAK EMKM • Kemenkeu DJP</span>
+              <span className="text-xs text-[#fcfcf7]/75 font-normal font-mono">SAK EMKM &middot; Kemenkeu DJP</span>
             </div>
-            <h1 className="text-xl md:text-2xl font-extrabold tracking-tight mt-1 text-[#FAF6ED]">
+            <h1 className="text-2xl md:text-[32px] font-light tracking-[-0.02em] mt-1 text-[#fcfcf7]">
               Laporan Keuangan &amp; Akuntansi Komersial Standar Indonesia
             </h1>
-            <p className="text-xs text-[#CEC4B5] mt-0.5 max-w-2xl">
+            <p className="text-xs text-[#fcfcf7]/80 mt-0.5 max-w-2xl">
               Sistem Pembukuan Berpasangan (Double-Entry Bookkeeping) Otomatis Berdasarkan SAK EMKM untuk Pelaporan Keuangan dan SPT Tahunan Badan.
             </p>
           </div>
@@ -252,15 +252,15 @@ export const SuperAdminAccountingScreen: React.FC = () => {
         <div className="flex items-center space-x-2.5 shrink-0">
           <button
             onClick={handleExportAccountingExcel}
-            className="px-3.5 py-2 bg-[#142730] hover:bg-[#0F1E25] text-[#FAF6ED] font-semibold rounded-control border border-white/15 transition flex items-center space-x-2 text-xs"
+            className="px-4 py-2 bg-transparent hover:bg-[#fcfcf7]/10 text-[#fcfcf7] font-normal rounded-full border-[1.5px] border-[#fcfcf7] transition flex items-center space-x-2 text-xs"
           >
-            <Download className="w-4 h-4 text-[#EBC074]" />
+            <Download className="w-4 h-4 text-[#d3fa99]" />
             <span>Export CSV</span>
           </button>
 
           <button
             onClick={handlePrintPdf}
-            className="px-3.5 py-2 bg-[#E2A84B] hover:bg-[#D19538] text-[#14110F] font-bold rounded-control transition flex items-center space-x-2 text-xs"
+            className="px-4 py-2 bg-[#d3fa99] hover:opacity-90 text-[#1c3a13] font-medium rounded-full transition flex items-center space-x-2 text-xs"
           >
             <Printer className="w-4 h-4" />
             <span>Cetak PDF Laporan</span>
@@ -269,14 +269,14 @@ export const SuperAdminAccountingScreen: React.FC = () => {
       </div>
 
       {/* Compliance Ribbon */}
-      <div className="bg-erp-subtle p-3.5 rounded-control border border-erp-line text-xs flex items-center justify-between text-erp-body gap-4">
+      <div className="bg-erp-subtle p-4 rounded-card text-xs flex items-center justify-between text-erp-body gap-4">
         <div className="flex items-center space-x-2.5">
-          <CheckCircle2 className="w-4 h-4 text-erp-brand shrink-0" />
+          <CheckCircle2 className="w-4 h-4 text-erp-strong shrink-0" />
           <span className="text-erp-body">
             Kepatuhan SAK EMKM: Seluruh transaksi jembatan timbang, DO penjualan, buku kas, dan mutasi bank terhubung langsung secara otomatis ke jurnal umum tanpa input manual.
           </span>
         </div>
-        <span className="text-[11px] font-mono font-bold text-erp-brand-text bg-erp-brand-soft px-2.5 py-1 rounded-control border border-erp-line shrink-0 hidden sm:inline">
+        <span className="text-[11px] font-mono font-medium text-[#1c3a13] bg-[#d3fa99] px-3 py-1 rounded-full shrink-0 hidden sm:inline">
           STATUS: AKTIF &amp; SINKRON
         </span>
       </div>

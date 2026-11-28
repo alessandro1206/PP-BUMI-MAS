@@ -5,42 +5,129 @@
 @layer base {
   :root,
   [data-theme="light"] {
-    /* Siang Lumbung Osing - Kapok Linen, Charred Teak & Vedel Indigo */
-    --bg-canvas: #F7F2E7;
-    --bg-surface: #FBF8F1;
-    --bg-subtle: #EFE8D8;
-    --bg-chrome: #F4EDE0;
-    --bg-raised: #FFFFFF;
+    /* Seed Botanical-Clinical Palette */
+    --color-forest-depths: #1c3a13;
+    --color-lime-pulse: #d3fa99;
+    --color-sage-moss: #757c5d;
+    --color-olive-gold: #9f995b;
+    --color-eucalyptus: #698e79;
+    --color-snow-white: #fcfcf7;
+    --color-warm-stone: #eeeee9;
+    --color-frosted-glass: #c4c7c4;
+    --color-ash: #b3b3b3;
+    --color-pewter: #666666;
+    --color-ink: #000000;
 
-    --border-line: rgba(35, 26, 20, 0.14);
-    --border-strong: rgba(35, 26, 20, 0.26);
+    /* Seed Typography & Scale */
+    --font-seed-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    --font-seed-sans-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
-    --text-strong: #231A14;
-    --text-body: #4A3D33;
-    --text-muted: #66574A;
+    --text-micro: 10px;
+    --leading-micro: 1;
+    --tracking-micro: 0px;
+    --text-label: 12px;
+    --leading-label: 1.5;
+    --tracking-label: 0px;
+    --text-caption: 14px;
+    --leading-caption: 1.4;
+    --tracking-caption: 0px;
+    --text-body-sm: 16px;
+    --leading-body-sm: 1.5;
+    --tracking-body-sm: 0px;
+    --text-body: 18px;
+    --leading-body: 1.3;
+    --tracking-body: -0.18px;
+    --text-subheading: 24px;
+    --leading-subheading: 1.2;
+    --tracking-subheading: -0.48px;
+    --text-heading-sm: 32px;
+    --leading-heading-sm: 1.5;
+    --tracking-heading-sm: 0px;
+    --text-heading: 36px;
+    --leading-heading: 1;
+    --tracking-heading: 0px;
+    --text-heading-lg: 40px;
+    --leading-heading-lg: 1.1;
+    --tracking-heading-lg: -0.4px;
+    --text-display: 48px;
+    --leading-display: 1.1;
+    --tracking-display: -0.72px;
 
-    --brand-primary: #1D3540;
-    --brand-hover: #14262E;
-    --brand-soft: #E3ECEF;
-    --brand-text: #1D3540;
-    --on-brand: #FAF6ED;
+    --font-weight-light: 300;
+    --font-weight-w350: 350;
+    --font-weight-regular: 400;
+    --font-weight-medium: 500;
 
-    --gold-accent: #9E6814;
-    --gold-soft: #FBF1DF;
-    --gold-text: #7A4E0B;
-    --terracotta-accent: #9A3412;
+    --spacing-unit: 8px;
+    --spacing-8: 8px;
+    --spacing-16: 16px;
+    --spacing-24: 24px;
+    --spacing-32: 32px;
+    --spacing-40: 40px;
+    --spacing-48: 48px;
+    --spacing-56: 56px;
+    --spacing-64: 64px;
+    --spacing-80: 80px;
+    --spacing-96: 96px;
+    --spacing-128: 128px;
 
-    --status-ok: #15803D;
-    --status-ok-bg: #DCFCE7;
-    --status-warn: #7A4E0B;
-    --status-warn-bg: #FBF1DF;
-    --status-danger: #9A3412;
-    --status-danger-bg: #FCECE4;
+    --page-max-width: 1200px;
+    --section-gap: 64px;
+    --card-padding: 16px;
+    --element-gap: 8px;
 
-    --shadow-card: 0 1px 2px rgba(35, 26, 20, 0.05);
-    --shadow-elevated: 0 14px 32px -12px rgba(35, 26, 20, 0.16), 0 0 0 1px rgba(35, 26, 20, 0.08);
+    --radius-md: 4px;
+    --radius-lg: 8px;
+    --radius-2xl: 16px;
+    --radius-3xl: 32px;
+    --radius-full: 1000px;
+    --radius-cards: 16px;
+    --radius-badges: 1000px;
+    --radius-inputs: 8px;
+    --radius-buttons: 1000px;
+    --radius-large-cards: 32px;
 
-    /* Motion Vocabulary (Emil Kowalski exact curves) */
+    --surface-page-canvas: #fcfcf7;
+    --surface-card-surface: #eeeee9;
+    --surface-dark-section: #1c3a13;
+    --surface-accent-highlight: #d3fa99;
+
+    /* Semantic App Mappings (Light Default) */
+    --bg-canvas: #fcfcf7;
+    --bg-surface: #fcfcf7;
+    --bg-subtle: #eeeee9;
+    --bg-chrome: #fcfcf7;
+    --bg-raised: #fcfcf7;
+
+    --border-line: rgba(28, 58, 19, 0.14);
+    --border-strong: #1c3a13;
+
+    --text-strong: #1c3a13;
+    --text-body: #1c3a13;
+    --text-muted: #666666;
+
+    --brand-primary: #1c3a13;
+    --brand-hover: #142c0d;
+    --brand-soft: #eeeee9;
+    --brand-text: #1c3a13;
+    --on-brand: #fcfcf7;
+
+    --gold-accent: #d3fa99;
+    --gold-soft: #d3fa99;
+    --gold-text: #1c3a13;
+    --terracotta-accent: #757c5d;
+
+    --status-ok: #1c3a13;
+    --status-ok-bg: #d3fa99;
+    --status-warn: #1c3a13;
+    --status-warn-bg: #eeeee9;
+    --status-danger: #991b1b;
+    --status-danger-bg: #fee2e2;
+
+    /* Intentionally shadowless elevation */
+    --shadow-card: none;
+    --shadow-elevated: none;
+
     --dur-fast: 0.14s;
     --dur-base: 0.36s;
     --dur-slow: 0.72s;
@@ -50,53 +137,45 @@
   }
 
   [data-theme="dark"] {
-    /* Malam Lumbung Kilang - Charred Teak Obsidian, Hearth Amber & Ivory */
-    --bg-canvas: #14110F;
-    --bg-surface: #1C1815;
-    --bg-subtle: #25201C;
-    --bg-chrome: #181412;
-    --bg-raised: #2C2621;
+    /* Seed Forest Depths Night Palette */
+    --bg-canvas: #10230b;
+    --bg-surface: #152c0f;
+    --bg-subtle: #1c3a13;
+    --bg-chrome: #10230b;
+    --bg-raised: #234519;
 
-    --border-line: rgba(243, 236, 224, 0.12);
-    --border-strong: rgba(243, 236, 224, 0.24);
+    --border-line: rgba(252, 252, 247, 0.14);
+    --border-strong: rgba(252, 252, 247, 0.55);
 
-    --text-strong: #F3ECE0;
-    --text-body: #CEC4B5;
-    --text-muted: #9E9384;
+    --text-strong: #fcfcf7;
+    --text-body: #e4e8df;
+    --text-muted: #a8b4a2;
 
-    --brand-primary: #E2A84B;
-    --brand-hover: #D49736;
-    --brand-soft: rgba(226, 168, 75, 0.16);
-    --brand-text: #EBC074;
-    --on-brand: #14110F;
+    --brand-primary: #d3fa99;
+    --brand-hover: #c2f07d;
+    --brand-soft: rgba(211, 250, 153, 0.16);
+    --brand-text: #d3fa99;
+    --on-brand: #1c3a13;
 
-    --gold-accent: #E2A84B;
-    --gold-soft: rgba(226, 168, 75, 0.16);
-    --gold-text: #F2CE8A;
-    --terracotta-accent: #FB923C;
+    --gold-accent: #d3fa99;
+    --gold-soft: #d3fa99;
+    --gold-text: #1c3a13;
+    --terracotta-accent: #698e79;
 
-    --status-ok: #86EFAC;
-    --status-ok-bg: rgba(34, 197, 94, 0.16);
-    --status-warn: #F2CE8A;
-    --status-warn-bg: rgba(226, 168, 75, 0.16);
-    --status-danger: #FED7AA;
-    --status-danger-bg: rgba(251, 146, 60, 0.16);
+    --status-ok: #1c3a13;
+    --status-ok-bg: #d3fa99;
+    --status-warn: #fcfcf7;
+    --status-warn-bg: rgba(159, 153, 91, 0.25);
+    --status-danger: #fecaca;
+    --status-danger-bg: rgba(153, 27, 27, 0.35);
 
-    --shadow-card: 0 0 0 1px rgba(243, 236, 224, 0.08);
-    --shadow-elevated: 0 18px 40px -12px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(243, 236, 224, 0.12);
-
-    --dur-fast: 0.14s;
-    --dur-base: 0.36s;
-    --dur-slow: 0.72s;
-    --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
-    --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
-    --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+    --shadow-card: none;
+    --shadow-elevated: none;
   }
 
-  /* Intentional Browser Surfaces (Impeccable Craft Floor) */
   ::selection {
-    background-color: var(--brand-soft);
-    color: var(--text-strong);
+    background-color: #d3fa99;
+    color: #1c3a13;
   }
 
   a {
@@ -119,7 +198,8 @@
   body {
     background-color: var(--bg-canvas);
     color: var(--text-strong);
-    font-family: 'Plus Jakarta Sans', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    font-family: var(--font-seed-sans);
+    font-feature-settings: "ss05" on;
     margin: 0;
     padding: 0;
     overflow-x: hidden;
@@ -128,18 +208,17 @@
     transition: background-color 0.2s ease, color 0.2s ease;
   }
 
-  /* Global accessible focus ring (R-32) */
   *:focus-visible {
     outline: 2px solid var(--brand-primary);
     outline-offset: 2px;
   }
 
-  /* Precision monospace numbers and identifiers */
   .font-mono,
   code,
   pre,
   .tabular-nums {
-    font-family: 'IBM Plex Mono', ui-monospace, 'SF Mono', Consolas, Menlo, monospace;
+    font-family: var(--font-seed-sans-mono);
+    letter-spacing: 0.015em;
     font-variant-numeric: tabular-nums;
   }
 }
@@ -177,7 +256,7 @@
   }
 }
 
-/* Custom Scrollbar mapped to active theme */
+/* Custom Scrollbar mapped to active Seed palette */
 ::-webkit-scrollbar {
   width: 7px;
   height: 7px;
@@ -186,8 +265,8 @@
   background: var(--bg-canvas);
 }
 ::-webkit-scrollbar-thumb {
-  background: var(--border-strong);
-  border-radius: 9999px;
+  background: var(--border-line);
+  border-radius: 1000px;
 }
 ::-webkit-scrollbar-thumb:hover {
   background: var(--text-muted);
@@ -197,24 +276,27 @@
 .erp-surface {
   background-color: var(--bg-surface);
   border: 1px solid var(--border-line);
-  border-radius: 12px;
+  border-radius: 16px;
   color: var(--text-strong);
+  box-shadow: none;
 }
 
 .erp-subtle-panel {
   background-color: var(--bg-subtle);
   border: 1px solid var(--border-line);
-  border-radius: 10px;
+  border-radius: 16px;
   color: var(--text-strong);
+  box-shadow: none;
 }
 
 .erp-btn-primary {
   background-color: var(--brand-primary);
   color: var(--on-brand);
-  border: 1px solid transparent;
-  border-radius: 8px;
-  font-weight: 700;
-  transition: background-color 0.16s ease, transform 0.1s ease;
+  border: 1.5px solid transparent;
+  border-radius: 1000px;
+  font-weight: 400;
+  box-shadow: none;
+  transition: background-color 0.16s ease, transform 0.14s var(--ease-out);
 }
 .erp-btn-primary:hover {
   background-color: var(--brand-hover);
@@ -223,9 +305,10 @@
 .erp-btn-secondary {
   background-color: var(--bg-surface);
   color: var(--text-strong);
-  border: 1px solid var(--border-strong);
-  border-radius: 8px;
-  font-weight: 600;
+  border: 1.5px solid var(--border-strong);
+  border-radius: 1000px;
+  font-weight: 400;
+  box-shadow: none;
   transition: background-color 0.16s ease, border-color 0.16s ease;
 }
 .erp-btn-secondary:hover {
@@ -233,9 +316,9 @@
 }
 
 .erp-input {
-  background-color: var(--bg-subtle);
+  background-color: var(--bg-surface);
   color: var(--text-strong);
-  border: 1px solid var(--border-strong);
+  border: 1.5px solid var(--border-strong);
   border-radius: 8px;
   transition: border-color 0.15s ease, background-color 0.15s ease;
 }
@@ -248,9 +331,9 @@
 }
 
 /* ============================================================================
-   UNIFIED OPERATIONAL WORKSPACE HARMONY (LUMBUNG OSING LIGHT & DARK LEDGER)
-   Maps all 24 operational ERP screens onto warm kapok linen (Siang Lumbung)
-   and charred teak obsidian (Malam Lumbung) while preserving semantic alerts.
+   UNIFIED OPERATIONAL WORKSPACE HARMONY (SEED BOTANICAL-CLINICAL LIGHT & DARK)
+   Flat, shadowless surfaces on Snow White (#fcfcf7), Warm Stone (#eeeee9),
+   and Forest Depths (#1c3a13).
    ============================================================================ */
 .erp-workspace {
   color: var(--text-strong);
@@ -292,40 +375,43 @@
   border-color: var(--border-line) !important;
 }
 
-/* Flatten puffy AI corners across internal ERP modules into Lumbung 6px architectural planes */
+/* Seed Radii & Shadowless Rule across internal ERP modules */
 .erp-workspace .rounded-2xl,
 .erp-workspace .rounded-3xl {
-  border-radius: 6px !important;
+  border-radius: 16px !important;
 }
 
 .erp-workspace .rounded-xl {
-  border-radius: 4px !important;
+  border-radius: 12px !important;
 }
 
+.erp-workspace .shadow,
+.erp-workspace .shadow-sm,
+.erp-workspace .shadow-md,
+.erp-workspace .shadow-lg,
 .erp-workspace .shadow-xl,
-.erp-workspace .shadow-2xl,
-.erp-workspace .shadow-lg {
-  box-shadow: var(--shadow-card) !important;
+.erp-workspace .shadow-2xl {
+  box-shadow: none !important;
 }
 
-/* Map legacy #0f3e2e primary actions/headers to Lumbung Vedel Indigo (light) / Slate (dark) */
+/* Map legacy #0f3e2e primary actions/headers to Seed Forest Depths (#1c3a13) */
 .erp-workspace .text-\[\#0f3e2e\] {
   color: var(--brand-text) !important;
 }
 
 html[data-theme="light"] .erp-workspace .bg-\[\#0f3e2e\] {
-  background-color: #1D3540 !important;
-  color: #FAF6ED !important;
+  background-color: #1c3a13 !important;
+  color: #fcfcf7 !important;
 }
 
 html[data-theme="dark"] .erp-workspace .bg-\[\#0f3e2e\] {
-  background-color: #243842 !important;
-  color: #F3ECE0 !important;
-  border-color: rgba(243, 236, 224, 0.16) !important;
+  background-color: #1c3a13 !important;
+  color: #fcfcf7 !important;
+  border-color: rgba(252, 252, 247, 0.16) !important;
 }
 
 html[data-theme="dark"] .erp-workspace .bg-\[\#08251b\] {
-  background-color: #182328 !important;
+  background-color: #10230b !important;
 }
 
 .erp-workspace input:not([type="checkbox"]):not([type="radio"]):not(.keep-native-bg),
@@ -333,8 +419,8 @@ html[data-theme="dark"] .erp-workspace .bg-\[\#08251b\] {
 .erp-workspace textarea {
   background-color: var(--bg-subtle);
   color: var(--text-strong);
-  border-color: var(--border-strong);
-  border-radius: 4px;
+  border-color: var(--border-line);
+  border-radius: 8px;
 }
 
 .erp-workspace input::placeholder,
@@ -348,24 +434,24 @@ html[data-theme="dark"] .erp-workspace .bg-\[\#08251b\] {
 }
 
 html[data-theme="light"] .erp-workspace tbody tr:hover {
-  background-color: rgba(35, 26, 20, 0.03);
+  background-color: rgba(28, 58, 19, 0.03);
 }
 
 html[data-theme="dark"] .erp-workspace tbody tr:hover {
-  background-color: rgba(243, 236, 224, 0.04);
+  background-color: rgba(252, 252, 247, 0.04);
 }
 
 /* Status tint surfaces cleanly adapted in Dark theme */
 html[data-theme="dark"] .erp-workspace .bg-emerald-50,
 html[data-theme="dark"] .erp-workspace .bg-emerald-50\/60,
 html[data-theme="dark"] .erp-workspace .bg-emerald-100 {
-  background-color: rgba(82, 183, 136, 0.14) !important;
-  border-color: rgba(82, 183, 136, 0.30) !important;
+  background-color: rgba(211, 250, 153, 0.14) !important;
+  border-color: rgba(211, 250, 153, 0.30) !important;
 }
 html[data-theme="dark"] .erp-workspace .text-emerald-900,
 html[data-theme="dark"] .erp-workspace .text-emerald-800,
 html[data-theme="dark"] .erp-workspace .text-emerald-700 {
-  color: #86efac !important;
+  color: #d3fa99 !important;
 }
 
 html[data-theme="dark"] .erp-workspace .bg-amber-50,
@@ -374,23 +460,23 @@ html[data-theme="dark"] .erp-workspace .bg-amber-100,
 html[data-theme="dark"] .erp-workspace .bg-yellow-50,
 html[data-theme="dark"] .erp-workspace .bg-yellow-100,
 html[data-theme="dark"] .erp-workspace .bg-orange-100 {
-  background-color: rgba(245, 158, 11, 0.14) !important;
-  border-color: rgba(245, 158, 11, 0.32) !important;
+  background-color: rgba(159, 153, 91, 0.18) !important;
+  border-color: rgba(159, 153, 91, 0.36) !important;
 }
 html[data-theme="dark"] .erp-workspace .text-amber-950,
 html[data-theme="dark"] .erp-workspace .text-amber-900,
 html[data-theme="dark"] .erp-workspace .text-amber-800,
 html[data-theme="dark"] .erp-workspace .text-yellow-900,
 html[data-theme="dark"] .erp-workspace .text-orange-900 {
-  color: #fde68a !important;
+  color: #fcfcf7 !important;
 }
 
 html[data-theme="dark"] .erp-workspace .bg-red-50,
 html[data-theme="dark"] .erp-workspace .bg-red-100,
 html[data-theme="dark"] .erp-workspace .bg-rose-50,
 html[data-theme="dark"] .erp-workspace .bg-rose-100 {
-  background-color: rgba(239, 68, 68, 0.14) !important;
-  border-color: rgba(239, 68, 68, 0.32) !important;
+  background-color: rgba(239, 68, 68, 0.16) !important;
+  border-color: rgba(239, 68, 68, 0.34) !important;
 }
 html[data-theme="dark"] .erp-workspace .text-red-900,
 html[data-theme="dark"] .erp-workspace .text-red-800,
@@ -404,14 +490,14 @@ html[data-theme="dark"] .erp-workspace .bg-blue-50,
 html[data-theme="dark"] .erp-workspace .bg-blue-50\/60,
 html[data-theme="dark"] .erp-workspace .bg-blue-100,
 html[data-theme="dark"] .erp-workspace .bg-indigo-50 {
-  background-color: rgba(59, 130, 246, 0.14) !important;
-  border-color: rgba(59, 130, 246, 0.32) !important;
+  background-color: rgba(105, 142, 121, 0.18) !important;
+  border-color: rgba(105, 142, 121, 0.36) !important;
 }
 html[data-theme="dark"] .erp-workspace .text-blue-950,
 html[data-theme="dark"] .erp-workspace .text-blue-900,
 html[data-theme="dark"] .erp-workspace .text-blue-800,
 html[data-theme="dark"] .erp-workspace .text-indigo-900 {
-  color: #bfdbfe !important;
+  color: #fcfcf7 !important;
 }
 
 /* Keep Stageshow stages cleanly isolated */
@@ -419,7 +505,7 @@ html[data-theme="dark"] .erp-workspace .text-indigo-900 {
   max-width: 100%;
 }
 
-/* Adapt legacy dark-only card classes (CalendarScreen) to both Light and Dark themes */
+/* Adapt legacy dark-only card classes (CalendarScreen) to Seed Light and Dark themes */
 .erp-workspace .bg-\[\#1e1e2a\],
 .erp-workspace .bg-\[\#1e1e2a\]\/90 {
   background-color: var(--bg-surface) !important;
@@ -464,7 +550,7 @@ html[data-theme="light"] .erp-workspace .bg-\[\#272735\] .text-emerald-400 {
 html[data-theme="light"] .erp-workspace .bg-\[\#1e1e2a\] .text-amber-300,
 html[data-theme="light"] .erp-workspace .bg-\[\#272735\] .text-amber-300,
 html[data-theme="light"] .erp-workspace .bg-\[\#1e1e2a\] .text-amber-400 {
-  color: var(--status-warn) !important;
+  color: var(--text-strong) !important;
 }
 
 /* Thermal & Dot-Matrix Slip Print Styles (Preserved verbatim for scale tickets) */
@@ -482,16 +568,10 @@ html[data-theme="light"] .erp-workspace .bg-\[\#1e1e2a\] .text-amber-400 {
     top: 0;
     width: 100%;
     margin: 0;
-    padding: 12px;
-    border: 1px solid #000 !important;
-    background: #fff !important;
-    color: #000 !important;
-    font-family: 'Courier New', Courier, monospace !important;
-    font-size: 11pt !important;
-    line-height: 1.4 !important;
-  }
-  @page {
-    size: auto;
-    margin: 4mm;
+    padding: 0;
+    box-shadow: none !important;
+    border: none !important;
+    background: white !important;
+    color: black !important;
   }
 }

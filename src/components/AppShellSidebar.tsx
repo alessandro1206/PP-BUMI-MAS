@@ -27,7 +27,6 @@ import {
 import { useApp } from '../context/AppContext';
 import { useTheme } from '../context/ThemeContext';
 import { RoleType } from '../types';
-import { GajahOlingSeal } from './banyuwangi/GajahOlingMotif';
 import { Button } from './ui/button';
 import { Badge } from './ui/badge';
 
@@ -158,9 +157,7 @@ export function useRoleNavGroups(): NavGroup[] {
   return groups;
 }
 
-const SidebarInner: React.FC<{ onNavigate?: () => void }> = ({
-  onNavigate,
-}) => {
+const SidebarInner: React.FC<{ onNavigate?: () => void }> = ({ onNavigate }) => {
   const { activeScreen, setActiveScreen, setRole } = useApp();
   const { theme, toggleTheme } = useTheme();
   const groups = useRoleNavGroups();
@@ -174,22 +171,22 @@ const SidebarInner: React.FC<{ onNavigate?: () => void }> = ({
   return (
     <div className="flex flex-col h-full">
       {/* Brand Bar */}
-      <div className="h-14 px-4 flex items-center justify-between border-b border-erp-line shrink-0">
+      <div className="h-16 px-5 flex items-center justify-between border-b border-erp-line shrink-0">
         <button
           type="button"
           onClick={() => {
             setActiveScreen('SCREEN_WORKSTATIONS');
             onNavigate?.();
           }}
-          className="flex items-center gap-2.5 text-left min-w-0 rounded-control py-1 pr-2 hover:opacity-90 transition"
+          className="flex items-center gap-2 text-left min-w-0 py-1 pr-2 hover:opacity-80 transition"
         >
-          <GajahOlingSeal className="w-8 h-8" />
           <span className="min-w-0">
-            <span className="block text-sm font-bold text-erp-strong leading-tight truncate">
-              PP BUMI MAS
+            <span className="flex items-center gap-1.5 text-base font-medium tracking-[-0.02em] text-erp-strong leading-tight truncate">
+              <span>PP Bumi Mas</span>
+              <span className="w-2 h-2 rounded-full bg-erp-brand shrink-0" aria-hidden="true" />
             </span>
-            <span className="block text-[11px] font-mono text-erp-muted leading-tight truncate">
-              Srono, Banyuwangi
+            <span className="block text-[11px] font-mono text-erp-muted leading-tight truncate mt-0.5">
+              SRONO · ERP
             </span>
           </span>
         </button>
@@ -200,7 +197,7 @@ const SidebarInner: React.FC<{ onNavigate?: () => void }> = ({
             variant="ghost"
             size="icon"
             onClick={onNavigate}
-            className="lg:hidden text-erp-muted"
+            className="lg:hidden"
             aria-label="Tutup Menu"
           >
             <X className="w-5 h-5" />
@@ -208,11 +205,11 @@ const SidebarInner: React.FC<{ onNavigate?: () => void }> = ({
         )}
       </div>
 
-      {/* Scrollable Role Navigation Groups (Crisp 140ms state indication, zero spring lag per Emil Kowalski) */}
-      <nav className="flex-1 overflow-y-auto px-3 py-4 space-y-5" aria-label="Navigasi Stasiun ERP">
+      {/* Role Navigation Groups (Pill controls, 140ms state, zero shadows) */}
+      <nav className="flex-1 overflow-y-auto px-3.5 py-4 space-y-5" aria-label="Navigasi Stasiun ERP">
         {groups.map((group) => (
           <div key={group.title} className="space-y-1">
-            <div className="px-2.5 pb-1 text-[11px] font-bold uppercase tracking-wider text-erp-muted">
+            <div className="px-3 pb-1 text-[10px] font-mono font-medium uppercase tracking-[0.06em] text-erp-muted">
               {group.title}
             </div>
             {group.items.map((item) => {
@@ -223,18 +220,18 @@ const SidebarInner: React.FC<{ onNavigate?: () => void }> = ({
                   key={item.screen}
                   type="button"
                   onClick={() => handleSelect(item)}
-                  className={`w-full min-h-[40px] px-2.5 py-1.5 rounded-control text-left text-[13px] flex items-center justify-between gap-2 border transition-colors ${
+                  className={`w-full min-h-[40px] px-3.5 py-1.5 rounded-full text-left text-[13px] flex items-center justify-between gap-2 transition-colors ${
                     isActive
-                      ? 'bg-erp-brand-soft border-erp-brand/35 text-erp-brand-text font-bold'
-                      : 'border-transparent text-erp-body hover:bg-erp-subtle hover:text-erp-strong font-medium'
+                      ? 'bg-erp-brand text-erp-on-brand font-medium'
+                      : 'text-erp-strong hover:bg-erp-canvas/75 font-normal'
                   }`}
                 >
                   <span className="flex items-center gap-2.5 min-w-0">
-                    <IconComp className={`w-4 h-4 shrink-0 ${isActive ? 'text-erp-brand-text' : 'text-erp-muted'}`} />
+                    <IconComp className={`w-4 h-4 shrink-0 ${isActive ? 'text-erp-on-brand' : 'text-erp-muted'}`} />
                     <span className="truncate">{item.label}</span>
                   </span>
                   {typeof item.badge === 'number' && item.badge > 0 && (
-                    <Badge variant="gold" className="px-1.5 py-0 text-[10px] font-mono shrink-0">
+                    <Badge variant="gold" className="px-2 py-0 text-[10px] font-mono shrink-0">
                       {item.badge}
                     </Badge>
                   )}
@@ -246,16 +243,16 @@ const SidebarInner: React.FC<{ onNavigate?: () => void }> = ({
       </nav>
 
       {/* Bottom Utility Actions */}
-      <div className="p-3 border-t border-erp-line space-y-1.5 shrink-0">
+      <div className="p-3.5 border-t border-erp-line space-y-2 shrink-0">
         <Button
           type="button"
           variant="outline"
           size="sm"
           onClick={toggleTheme}
-          className="w-full min-h-[42px] justify-start text-xs"
+          className="w-full min-h-[40px] justify-start text-xs"
         >
-          {theme === 'light' ? <Moon className="w-4 h-4 text-erp-muted" /> : <Sun className="w-4 h-4 text-erp-gold" />}
-          <span className="truncate">{theme === 'light' ? 'Malam Lumbung' : 'Siang Lumbung'}</span>
+          {theme === 'light' ? <Moon className="w-4 h-4" /> : <Sun className="w-4 h-4 text-[#d3fa99]" />}
+          <span className="truncate">{theme === 'light' ? 'Mode Gelap' : 'Mode Terang'}</span>
         </Button>
 
         <Button
@@ -267,7 +264,7 @@ const SidebarInner: React.FC<{ onNavigate?: () => void }> = ({
             setActiveScreen('SCREEN_5');
             onNavigate?.();
           }}
-          className="w-full min-h-[42px] justify-start text-xs"
+          className="w-full min-h-[40px] justify-start text-xs"
         >
           <ExternalLink className="w-4 h-4 text-erp-muted" />
           <span>Buka Portal Publik</span>
@@ -279,7 +276,7 @@ const SidebarInner: React.FC<{ onNavigate?: () => void }> = ({
 
 export const AppShellSidebar: React.FC = () => {
   return (
-    <aside className="hidden lg:flex flex-col w-[248px] shrink-0 bg-erp-chrome border-r border-erp-line sticky top-0 h-screen">
+    <aside className="hidden lg:flex flex-col w-[248px] shrink-0 bg-erp-subtle border-r border-erp-line sticky top-0 h-screen">
       <SidebarInner />
     </aside>
   );
@@ -304,7 +301,7 @@ export const MobileSidebarDrawer: React.FC<{ open: boolean; onClose: () => void 
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.2 }}
-            className="fixed inset-0 bg-black/55 backdrop-blur-xs"
+            className="fixed inset-0 bg-[#1c3a13]/45 backdrop-blur-xs"
             onClick={onClose}
             aria-hidden="true"
           />
@@ -313,7 +310,7 @@ export const MobileSidebarDrawer: React.FC<{ open: boolean; onClose: () => void 
             animate={{ x: 0 }}
             exit={{ x: -280 }}
             transition={{ duration: 0.24, ease: [0.32, 0.72, 0, 1] }}
-            className="relative z-10 w-[280px] max-w-[85vw] h-full bg-erp-chrome border-r border-erp-line-strong shadow-2xl"
+            className="relative z-10 w-[280px] max-w-[85vw] h-full bg-erp-subtle border-r border-erp-line"
           >
             <SidebarInner onNavigate={onClose} />
           </motion.aside>
@@ -351,7 +348,7 @@ export const MobileBottomNav: React.FC = () => {
 
   return (
     <nav
-      className="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-erp-chrome/95 backdrop-blur-md border-t border-erp-line px-2 pt-1.5 pb-[max(6px,env(safe-area-inset-bottom))]"
+      className="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-erp-canvas/95 backdrop-blur-md border-t border-erp-line px-2 pt-1.5 pb-[max(6px,env(safe-area-inset-bottom))]"
       aria-label="Navigasi Cepat Mobile"
     >
       <div className="grid grid-cols-4 gap-1 max-w-md mx-auto">
@@ -366,10 +363,10 @@ export const MobileBottomNav: React.FC = () => {
                 setRole(tab.role);
                 setActiveScreen(tab.screen);
               }}
-              className={`min-h-[44px] rounded-control flex flex-col items-center justify-center gap-0.5 text-[11px] transition ${
+              className={`min-h-[44px] rounded-full flex flex-col items-center justify-center gap-0.5 text-[11px] transition ${
                 active
-                  ? 'bg-erp-brand-soft text-erp-brand-text font-bold'
-                  : 'text-erp-muted hover:text-erp-strong font-medium'
+                  ? 'bg-erp-brand text-erp-on-brand font-medium'
+                  : 'text-erp-muted hover:text-erp-strong font-normal'
               }`}
             >
               <IconComp className="w-4 h-4" />

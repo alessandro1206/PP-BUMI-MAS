@@ -1,97 +1,113 @@
-/* PP BUMI MAS Stageshow Look Tokens (Light: Siang Lumbung Osing, Dark: Malam Lumbung Kilang) */
+/* PP BUMI MAS Stageshow Look Tokens (Seed Botanical-Clinical Light & Forest Depths Dark) */
 
 .look-bumimas .ss-stage {
-  --ss-canvas: #f7f2e7;
-  --ss-surface: #fbf8f1;
-  --ss-chrome: #f4ede0;
-  --ss-well: #efe8d8;
-  --ss-raised: #ffffff;
+  --ss-canvas: #fcfcf7;
+  --ss-surface: #fcfcf7;
+  --ss-chrome: #fcfcf7;
+  --ss-well: #eeeee9;
+  --ss-raised: #fcfcf7;
 
-  --ss-ink-1: rgba(35, 26, 20, 0.04);
-  --ss-ink-2: rgba(35, 26, 20, 0.08);
-  --ss-ink-3: rgba(35, 26, 20, 0.12);
-  --ss-fill: #e7decb;
-  --ss-ink-4: rgba(35, 26, 20, 0.17);
-  --ss-ink-5: rgba(35, 26, 20, 0.25);
+  --ss-ink-1: rgba(28, 58, 19, 0.04);
+  --ss-ink-2: rgba(28, 58, 19, 0.08);
+  --ss-ink-3: rgba(28, 58, 19, 0.12);
+  --ss-fill: #e3e5dd;
+  --ss-ink-4: rgba(28, 58, 19, 0.18);
+  --ss-ink-5: rgba(28, 58, 19, 0.28);
 
-  --ss-line: rgba(35, 26, 20, 0.14);
-  --ss-line-faint: rgba(35, 26, 20, 0.08);
+  --ss-line: rgba(28, 58, 19, 0.14);
+  --ss-line-faint: rgba(28, 58, 19, 0.08);
 
-  --ss-text-strong: #231a14;
-  --ss-text: #4a3d33;
-  --ss-text-faint: #66574a;
+  --ss-text-strong: #1c3a13;
+  --ss-text: #1c3a13;
+  --ss-text-faint: #666666;
 
-  --ss-icon: #4a3d33;
-  --ss-icon-faint: #8c7b6b;
+  --ss-icon: #1c3a13;
+  --ss-icon-faint: #666666;
 
-  --ss-accent: #1d3540;
-  --ss-accent-2: #2c4c5b;
-  --ss-accent-soft: #e3ecef;
-  --ss-accent-text: #1d3540;
+  --ss-accent: #1c3a13;
+  --ss-accent-2: #698e79;
+  --ss-accent-soft: #eeeee9;
+  --ss-accent-text: #1c3a13;
 
-  --ss-success: #15803d;
-  --ss-success-soft: #dcfce7;
-  --ss-success-text: #166534;
+  --ss-success: #1c3a13;
+  --ss-success-soft: #d3fa99;
+  --ss-success-text: #1c3a13;
 
-  --ss-warning: #7a4e0b;
-  --ss-warning-soft: #fbf1df;
-  --ss-warning-text: #7a4e0b;
+  --ss-warning: #757c5d;
+  --ss-warning-soft: #eeeee9;
+  --ss-warning-text: #1c3a13;
 
-  --ss-danger: #9a3412;
-  --ss-danger-soft: #fcece4;
-  --ss-danger-text: #9a3412;
+  --ss-danger: #991b1b;
+  --ss-danger-soft: #fee2e2;
+  --ss-danger-text: #991b1b;
 
-  --ss-font: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
-  --ss-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Consolas, monospace;
+  --ss-font: 'Inter', ui-sans-serif, system-ui, sans-serif;
+  --ss-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Consolas, monospace;
 
-  --ss-radius-sm: 4px;
-  --ss-radius-md: 4px;
-  --ss-radius-lg: 6px;
-  --ss-radius-window: 6px;
-  --ss-radius-pill: 999px;
+  --ss-radius-sm: 8px;
+  --ss-radius-md: 12px;
+  --ss-radius-lg: 16px;
+  --ss-radius-window: 16px;
+  --ss-radius-pill: 1000px;
 
   --ss-control: 34px;
   --ss-row: 28px;
+
+  --ss-shadow-window: 0 0 0 1px rgba(28, 58, 19, 0.12);
+  --ss-shadow-float: 0 0 0 1px rgba(28, 58, 19, 0.14);
+  --ss-shadow-card: 0 0 0 1px rgba(28, 58, 19, 0.1);
+  --ss-shadow-hero: 0 0 0 1px rgba(28, 58, 19, 0.14);
+  --ss-shadow-lift: 0 0 0 1px rgba(28, 58, 19, 0.14);
+  --ss-shadow-satellite: 0 0 0 1px rgba(28, 58, 19, 0.14);
+  --ss-shadow-ground: none;
 }
 
 .look-bumimas .ss-stage[data-theme="dark"] {
-  --ss-canvas: #181412;
-  --ss-surface: #1c1815;
-  --ss-chrome: #181412;
-  --ss-well: #14110f;
-  --ss-raised: #2c2621;
+  --ss-canvas: #10230b;
+  --ss-surface: #152c0f;
+  --ss-chrome: #10230b;
+  --ss-well: #1c3a13;
+  --ss-raised: #234519;
 
-  --ss-ink-1: rgba(243, 236, 224, 0.06);
-  --ss-ink-2: rgba(243, 236, 224, 0.09);
-  --ss-ink-3: rgba(243, 236, 224, 0.13);
-  --ss-fill: #322c26;
-  --ss-ink-4: rgba(243, 236, 224, 0.18);
-  --ss-ink-5: rgba(243, 236, 224, 0.25);
+  --ss-ink-1: rgba(252, 252, 247, 0.05);
+  --ss-ink-2: rgba(252, 252, 247, 0.09);
+  --ss-ink-3: rgba(252, 252, 247, 0.14);
+  --ss-fill: #234519;
+  --ss-ink-4: rgba(252, 252, 247, 0.2);
+  --ss-ink-5: rgba(252, 252, 247, 0.28);
 
-  --ss-line: rgba(243, 236, 224, 0.12);
-  --ss-line-faint: rgba(243, 236, 224, 0.07);
+  --ss-line: rgba(252, 252, 247, 0.14);
+  --ss-line-faint: rgba(252, 252, 247, 0.08);
 
-  --ss-text-strong: #f3ece0;
-  --ss-text: #cec4b5;
-  --ss-text-faint: #9e9384;
+  --ss-text-strong: #fcfcf7;
+  --ss-text: #e4e8df;
+  --ss-text-faint: #a8b4a2;
 
-  --ss-icon: #cec4b5;
-  --ss-icon-faint: #756b5e;
+  --ss-icon: #e4e8df;
+  --ss-icon-faint: #a8b4a2;
 
-  --ss-accent: #e2a84b;
-  --ss-accent-2: #ebc074;
-  --ss-accent-soft: rgba(226, 168, 75, 0.16);
-  --ss-accent-text: #ebc074;
+  --ss-accent: #d3fa99;
+  --ss-accent-2: #698e79;
+  --ss-accent-soft: rgba(211, 250, 153, 0.16);
+  --ss-accent-text: #d3fa99;
 
-  --ss-success: #4ade80;
-  --ss-success-soft: rgba(74, 222, 128, 0.15);
-  --ss-success-text: #86efac;
+  --ss-success: #d3fa99;
+  --ss-success-soft: rgba(211, 250, 153, 0.18);
+  --ss-success-text: #d3fa99;
 
-  --ss-warning: #e2a84b;
-  --ss-warning-soft: rgba(226, 168, 75, 0.16);
-  --ss-warning-text: #f2ce8a;
+  --ss-warning: #9f995b;
+  --ss-warning-soft: rgba(159, 153, 91, 0.2);
+  --ss-warning-text: #fcfcf7;
 
-  --ss-danger: #fb923c;
-  --ss-danger-soft: rgba(251, 146, 60, 0.16);
-  --ss-danger-text: #fed7aa;
+  --ss-danger: #fecaca;
+  --ss-danger-soft: rgba(153, 27, 27, 0.35);
+  --ss-danger-text: #fecaca;
+
+  --ss-shadow-window: 0 0 0 1px rgba(252, 252, 247, 0.14);
+  --ss-shadow-float: 0 0 0 1px rgba(252, 252, 247, 0.16);
+  --ss-shadow-card: 0 0 0 1px rgba(252, 252, 247, 0.12);
+  --ss-shadow-hero: 0 0 0 1px rgba(252, 252, 247, 0.14);
+  --ss-shadow-lift: 0 0 0 1px rgba(252, 252, 247, 0.14);
+  --ss-shadow-satellite: 0 0 0 1px rgba(252, 252, 247, 0.14);
+  --ss-shadow-ground: none;
 }

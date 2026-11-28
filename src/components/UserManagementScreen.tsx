@@ -174,28 +174,30 @@ export const UserManagementScreen: React.FC = () => {
   return (
     <div className="max-w-7xl mx-auto px-4 py-8 space-y-6">
       {/* Header Banner */}
-      <div className="bg-[#1D3540] text-[#FAF6ED] p-6 rounded-card border border-erp-line flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+      <div className="bg-[#1c3a13] text-[#fcfcf7] p-6 rounded-card flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
         <div className="flex items-center space-x-4">
-          <div className="w-14 h-14 rounded-2xl bg-amber-400/20 border border-amber-400/40 flex items-center justify-center text-amber-400 shadow-inner">
-            <Key className="w-7 h-7" />
+          <div className="w-12 h-12 rounded-full bg-[#142c0d] flex items-center justify-center text-[#d3fa99]">
+            <Key className="w-6 h-6" />
           </div>
           <div>
             <div className="flex items-center space-x-2">
-              <span className="px-2.5 py-0.5 rounded-control text-[10px] font-extrabold bg-[#E2A84B]/20 text-[#EBC074] border border-[#E2A84B]/35">
+              <span className="px-2.5 py-0.5 rounded-full text-[11px] font-mono font-medium bg-[#d3fa99] text-[#1c3a13]">
                 PENGATURAN HAK AKSES
               </span>
-              <span className="text-xs text-[#EBC074] font-semibold">• Fixed 3 Roles</span>
+              <span className="text-xs text-[#fcfcf7]/75 font-mono">&middot; Fixed 3 Roles</span>
             </div>
-            <h1 className="text-2xl font-black tracking-tight mt-0.5 text-[#FAF6ED]">Kelola User & Password Staff</h1>
-            <p className="text-xs text-[#CEC4B5]">
-              Tambah, perbarui nama/password, atau kelola akun login untuk Owner, Admin Kantor (Admin 1), & Checker Lapangan (Admin 2).
+            <h1 className="text-2xl md:text-[32px] font-light tracking-[-0.02em] mt-0.5 text-[#fcfcf7]">
+              Kelola User &amp; Password Staff
+            </h1>
+            <p className="text-xs text-[#fcfcf7]/80">
+              Tambah, perbarui nama/password, atau kelola akun login untuk Owner, Admin Kantor (Admin 1), &amp; Checker Lapangan (Admin 2).
             </p>
           </div>
         </div>
 
         <button
           onClick={handleOpenAddModal}
-          className="px-5 py-3 bg-[#E2A84B] hover:bg-[#D19538] text-[#14110F] font-extrabold rounded-control transition flex items-center space-x-2 shrink-0 active:scale-[0.97]"
+          className="px-5 py-3 bg-[#d3fa99] hover:opacity-90 text-[#1c3a13] font-medium rounded-full transition flex items-center space-x-2 shrink-0 active:scale-[0.97]"
         >
           <UserPlus className="w-5 h-5" />
           <span>+ Tambah Akun User</span>

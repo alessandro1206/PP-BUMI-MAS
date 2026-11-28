@@ -45,6 +45,7 @@ async function run() {
   const report = {
     executablePath,
     baseUrl: BASE_URL,
+    seedMetrics: {},
     checks: [],
     screenshots: [],
     overflowChecks: [],
@@ -93,7 +94,7 @@ async function run() {
 
   try {
     // =========================================================================
-    // 1. DESKTOP PORTAL (1440x900) - LIGHT & DARK, SPECIMENS, FOLIO, STAGESHOW
+    // 1. DESKTOP PORTAL (1440x900) - SEED LIGHT HERO, DARK FOREST SHOWCASE, SPECIMENS
     // =========================================================================
     const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
     const page = await context.newPage();
@@ -115,44 +116,66 @@ async function run() {
     await page.goto(BASE_URL, { waitUntil: 'networkidle', timeout: 30000 });
     await page.waitForTimeout(450);
 
-    const h1Text = await page.locator('h1').first().textContent();
+    const h1 = page.locator('h1').first();
+    const h1Text = await h1.textContent();
     assert(h1Text && h1Text.trim().length > 10, `Portal H1 missing or empty: ${h1Text}`);
-    const h1Opacity = await page.locator('h1').first().evaluate((el) => Number(getComputedStyle(el).opacity));
-    assert(h1Opacity === 1, `Portal H1 opacity != 1 (${h1Opacity})`);
-    const themeLight = await page.evaluate(() => document.documentElement.getAttribute('data-theme'));
-    assert(themeLight === 'light', `Expected initial light theme, got ${themeLight}`);
+
+    // Mechanically enforce Seed rules on Portal Hero
+    const heroStyle = await page.evaluate(() => {
+      const heading = document.querySelector('h1');
+      const cta = document.querySelector('a[href="#koleksi-beras"].cta-press');
+      const bodyCs = getComputedStyle(document.body);
+      const h1Cs = heading ? getComputedStyle(heading) : null;
+      const ctaCs = cta ? getComputedStyle(cta) : null;
+      return {
+        theme: document.documentElement.getAttribute('data-theme'),
+        canvasBg: bodyCs.backgroundColor,
+        h1Opacity: h1Cs ? Number(h1Cs.opacity) : 0,
+        h1Weight: h1Cs ? Number(h1Cs.fontWeight) : 0,
+        ctaRadius: ctaCs ? parseFloat(ctaCs.borderRadius) : 0,
+        ctaShadow: ctaCs ? ctaCs.boxShadow : '',
+      };
+    });
+
+    assert(heroStyle.theme === 'light', `Expected light theme, got ${heroStyle.theme}`);
+    assert(heroStyle.h1Opacity === 1, `H1 opacity != 1 (${heroStyle.h1Opacity})`);
+    assert(heroStyle.h1Weight <= 400, `Seed headline must be whisper-light <=400, got ${heroStyle.h1Weight}`);
+    assert(heroStyle.ctaRadius >= 999, `Seed CTA must be pill radius >=999px, got ${heroStyle.ctaRadius}`);
+    assert(heroStyle.ctaShadow === 'none', `Seed CTA must be shadowless, got ${heroStyle.ctaShadow}`);
+    report.seedMetrics = heroStyle;
 
     await checkOverflow(page, 'Portal Light Desktop');
-    report.screenshots.push(await saveDualScreenshot(page, 'final_portal_light.png'));
+    report.screenshots.push(await saveDualScreenshot(page, 'seed_portal_hero_light.png'));
 
-    // Specimen selector interactive check (2x2)
+    // Specimen selector interactive check
     for (const variety of ['Sri Arum', 'Cap Betet Super Kepala', 'Cap Putri Thailand', 'Pulau Pandan']) {
-      const btn = page.getByRole('tab', { name: new RegExp(variety, 'i') }).first();
-      await btn.click();
+      const tab = page.getByRole('tab', { name: new RegExp(variety, 'i') }).first();
+      await tab.click();
       await page.waitForTimeout(160);
     }
-    report.checks.push('Portal 2x2 specimen selector switches across all 4 signature rice grades');
+    report.checks.push('Seed whisper-light H1, pill CTA, shadowless controls, and 4 specimen tabs verified');
 
-    // Catalog folio & Stageshow sections visible
+    // Full-bleed Forest Depths #koleksi-beras screenshot
     await page.locator('#koleksi-beras').scrollIntoViewIfNeeded();
-    await page.waitForTimeout(250);
-    assert(await page.locator('#koleksi-beras').isVisible(), 'Catalog folio #koleksi-beras not visible');
+    await page.waitForTimeout(300);
+    assert(await page.locator('#koleksi-beras').isVisible(), 'Forest Depths #koleksi-beras not visible');
+    report.screenshots.push(await saveDualScreenshot(page, 'seed_portal_dark_showcase.png'));
+
     await page.locator('#kilang-proses').scrollIntoViewIfNeeded();
     await page.waitForTimeout(250);
-    assert(await page.locator('#kilang-proses').isVisible(), 'Stageshow mill section #kilang-proses not visible');
+    assert(await page.locator('#kilang-proses').isVisible(), '#kilang-proses not visible');
     await page.evaluate(() => window.scrollTo(0, 0));
     await page.waitForTimeout(200);
 
-    // Toggle Malam Lumbung (Dark) on Portal
-    await page.getByRole('button', { name: 'Aktifkan Malam Lumbung' }).click();
+    // Toggle Mode Gelap (Dark Forest Night) on Portal
+    await page.getByRole('button', { name: 'Aktifkan Mode Gelap' }).click();
     await page.waitForTimeout(350);
-    const themeDark = await page.evaluate(() => document.documentElement.getAttribute('data-theme'));
-    assert(themeDark === 'dark', `Expected dark theme after toggle, got ${themeDark}`);
+    assert((await page.evaluate(() => document.documentElement.getAttribute('data-theme'))) === 'dark', 'Failed dark mode switch');
     await checkOverflow(page, 'Portal Dark Desktop');
-    report.screenshots.push(await saveDualScreenshot(page, 'final_portal_dark.png'));
+    report.screenshots.push(await saveDualScreenshot(page, 'seed_portal_dark_mode.png'));
 
-    // Switch back to Siang Lumbung (Light)
-    await page.getByRole('button', { name: 'Aktifkan Siang Lumbung' }).click();
+    // Switch back to Mode Terang (Snow White Light)
+    await page.getByRole('button', { name: 'Aktifkan Mode Terang' }).click();
     await page.waitForTimeout(250);
 
     // Quote modal open & Escape close
@@ -161,7 +184,7 @@ async function run() {
     await quoteDialog.waitFor({ state: 'visible', timeout: 3000 });
     await page.keyboard.press('Escape');
     await quoteDialog.waitFor({ state: 'hidden', timeout: 3000 });
-    report.checks.push('B2B Quote Modal opens cleanly and dismisses on Escape');
+    report.checks.push('B2B Quote Modal opens and dismisses cleanly on Escape');
 
     // =========================================================================
     // 2. SUPER ADMIN LOGIN, HUB (LIGHT/DARK), AND CORE ERP WORKSTATIONS
@@ -176,22 +199,22 @@ async function run() {
     const hubHeading = await page.locator('h1').first().textContent();
     assert(hubHeading?.includes('Pusat Stasiun Kerja PP Bumi Mas'), `Hub H1 unexpected: ${hubHeading}`);
     await checkOverflow(page, 'Workstation Hub Light Desktop');
-    report.screenshots.push(await saveDualScreenshot(page, 'final_hub_light.png'));
+    report.screenshots.push(await saveDualScreenshot(page, 'seed_hub_light.png'));
 
-    // Toggle Malam Lumbung inside ERP sidebar
-    await page.locator('aside').getByRole('button', { name: /Malam Lumbung/i }).click();
+    // Toggle Dark inside ERP sidebar
+    await page.locator('aside').getByRole('button', { name: /Mode Gelap/i }).click();
     await page.waitForTimeout(350);
     await checkOverflow(page, 'Workstation Hub Dark Desktop');
-    report.screenshots.push(await saveDualScreenshot(page, 'final_hub_dark.png'));
+    report.screenshots.push(await saveDualScreenshot(page, 'seed_hub_dark.png'));
 
-    // Back to Light for Weighbridge & Accounting crisp verification
-    await page.locator('aside').getByRole('button', { name: /Siang Lumbung/i }).click();
+    // Back to Light for Weighbridge & Accounting
+    await page.locator('aside').getByRole('button', { name: /Mode Terang/i }).click();
     await page.waitForTimeout(250);
 
     await page.locator('aside nav').getByRole('button', { name: 'Timbangan STT' }).click();
     await page.waitForTimeout(350);
     await checkOverflow(page, 'Timbangan STT');
-    report.screenshots.push(await saveDualScreenshot(page, 'final_weighbridge_light.png'));
+    report.screenshots.push(await saveDualScreenshot(page, 'seed_weighbridge_light.png'));
 
     await page.locator('aside nav').getByRole('button', { name: 'DO & Surat Jalan' }).click();
     await page.waitForTimeout(300);
@@ -204,7 +227,7 @@ async function run() {
     await page.locator('aside nav').getByRole('button', { name: 'Neraca & Jurnal Umum' }).click();
     await page.waitForTimeout(350);
     await checkOverflow(page, 'Neraca & Jurnal Umum');
-    report.screenshots.push(await saveDualScreenshot(page, 'final_accounting_light.png'));
+    report.screenshots.push(await saveDualScreenshot(page, 'seed_accounting_light.png'));
 
     await page.locator('aside nav').getByRole('button', { name: 'Kalender Jadwal' }).click();
     await page.waitForTimeout(300);
@@ -243,12 +266,11 @@ async function run() {
       menuBox && menuBox.height >= 44 && menuBox.width >= 44 && menuBox.x + menuBox.width <= 390,
       `Mobile Menu clipped or <44px: ${JSON.stringify(menuBox)}`
     );
-    report.screenshots.push(await saveDualScreenshot(mPage, 'final_mobile_390.png'));
+    report.screenshots.push(await saveDualScreenshot(mPage, 'seed_mobile_390.png'));
 
-    // Verify Mobile ERP Login -> Bottom Nav bar visible without overflow
     await menuBtn.click();
     await mPage.waitForTimeout(200);
-    await mPage.getByRole('button', { name: /Login Staf/i }).click();
+    await mPage.getByRole('button', { name: /Masuk Konsol Staf/i }).click();
     await mPage.waitForTimeout(200);
     await mPage.getByRole('button', { name: /Super Admin/i }).click();
     await mPage.waitForTimeout(150);

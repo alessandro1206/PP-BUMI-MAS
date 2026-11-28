@@ -8,6 +8,19 @@ export default {
   theme: {
     extend: {
       colors: {
+        seed: {
+          forest: '#1c3a13',
+          lime: '#d3fa99',
+          sage: '#757c5d',
+          olive: '#9f995b',
+          eucalyptus: '#698e79',
+          snow: '#fcfcf7',
+          stone: '#eeeee9',
+          frosted: '#c4c7c4',
+          ash: '#b3b3b3',
+          pewter: '#666666',
+          ink: '#000000',
+        },
         erp: {
           canvas: 'var(--bg-canvas)',
           surface: 'var(--bg-surface)',
@@ -30,27 +43,30 @@ export default {
           terracotta: 'var(--terracotta-accent)',
         },
         padi: {
-          primary: '#1d3540',
-          dark: '#14110f',
+          primary: '#1c3a13',
+          dark: '#10230b',
           surface: 'var(--bg-surface)',
           canvas: 'var(--bg-canvas)',
-          accent: '#e2a84b',
-          gold: '#9e6814',
-          terracotta: '#9a3412',
-          reject: '#dc2626',
+          accent: '#d3fa99',
+          gold: '#757c5d',
+          terracotta: '#9f995b',
+          reject: '#666666',
           card: 'var(--bg-surface)',
         },
       },
       fontFamily: {
-        sans: ['"Plus Jakarta Sans"', 'ui-sans-serif', 'system-ui', 'sans-serif'],
-        serif: ['"Instrument Serif"', 'Georgia', 'serif'],
-        display: ['"Instrument Serif"', '"Plus Jakarta Sans"', 'Georgia', 'serif'],
-        mono: ['"IBM Plex Mono"', 'ui-monospace', 'SFMono-Regular', 'Consolas', 'monospace'],
+        sans: ['"Inter"', 'ui-sans-serif', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+        serif: ['"Inter"', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+        display: ['"Inter"', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+        mono: ['"JetBrains Mono"', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', 'monospace'],
       },
       borderRadius: {
-        control: '4px',
-        card: '6px',
-        window: '6px',
+        pill: '1000px',
+        control: '1000px',
+        input: '8px',
+        card: '16px',
+        'large-card': '32px',
+        window: '16px',
       },
       keyframes: {
         'marquee-scroll': {
