@@ -86,36 +86,46 @@ export const LoginModal: React.FC<LoginModalProps> = ({ targetRole: initialRole,
     title: string;
     subtitle: string;
     icon: React.FC<{ className?: string }>;
+    chipBg: string;
+    chipInk: string;
   }> = [
     {
       role: 'SUPER_ADMIN',
       title: 'Super Admin (Akses Penuh + Pajak)',
       subtitle: 'Seluruh konsol operasional dan neraca SAK EMKM',
       icon: ShieldCheck,
+      chipBg: '#f3e8ff',
+      chipInk: '#8200db',
     },
     {
       role: 'OWNER',
       title: '1. Kasir Utama & Keuangan Owner',
       subtitle: 'Penetapan harga gabah H-1 dan approval transfer BCA',
       icon: Shield,
+      chipBg: '#ffe747',
+      chipInk: '#1d1d1c',
     },
     {
       role: 'ADMIN1',
       title: '2. Pos Timbangan & Kasir Kecil',
       subtitle: 'Penimbangan RS-232, kas kecil, DO, dan buffer cor',
       icon: Scale,
+      chipBg: '#dcfce7',
+      chipInk: '#007a2e',
     },
     {
       role: 'ADMIN2',
       title: '3. Gudang & Produksi Milling',
       subtitle: 'Rencana cor stapel, stok sak, limbah, dan tally truk',
       icon: Smartphone,
+      chipBg: '#ffedd5',
+      chipInk: '#eb6928',
     },
   ];
 
   return (
     <div
-      className="fixed inset-0 bg-[#1c3a13]/55 backdrop-blur-xs z-50 flex items-center justify-center p-4 overflow-y-auto"
+      className="fixed inset-0 bg-[#190922]/60 backdrop-blur-xs z-50 flex items-center justify-center p-4 overflow-y-auto"
       role="dialog"
       aria-modal="true"
       aria-label="Autentikasi Staf PP Bumi Mas"
@@ -124,16 +134,16 @@ export const LoginModal: React.FC<LoginModalProps> = ({ targetRole: initialRole,
         initial={{ opacity: 0, y: 8, scale: 0.96 }}
         animate={{ opacity: 1, y: 0, scale: 1 }}
         transition={{ duration: 0.2, ease: [0.23, 1, 0.32, 1] }}
-        className="bg-erp-surface text-erp-strong rounded-card max-w-md w-full p-6 sm:p-7 space-y-5 border border-erp-line relative my-auto max-h-[92vh] overflow-y-auto"
+        className="bg-erp-surface text-erp-strong rounded-[16px] max-w-md w-full p-6 sm:p-7 space-y-5 border border-erp-line shadow-pf-card relative my-auto max-h-[92vh] overflow-y-auto"
       >
         <div className="flex justify-between items-center border-b border-erp-line pb-4">
           <div className="flex items-center gap-3">
             <GajahOlingSeal className="w-10 h-10" />
             <div>
-              <h3 className="text-xl font-light tracking-[-0.02em] text-erp-strong">
-                {selectedRole ? 'Autentikasi Sandi Staf' : 'Pilih Peran Staf Internal'}
+              <h3 className="font-serif text-[28px] font-normal leading-[1.2] tracking-[-0.01em] text-erp-strong">
+                {selectedRole ? 'Autentikasi Staf' : 'Pilih Peran Staf'}
               </h3>
-              <p className="text-xs font-mono text-erp-muted">PP BUMI MAS · SRONO</p>
+              <p className="text-xs font-mono text-erp-muted">pp bumi mas · srono</p>
             </div>
           </div>
           <Button
@@ -148,7 +158,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({ targetRole: initialRole,
         </div>
 
         {errorMsg && (
-          <div className="p-3 bg-[var(--status-danger-bg)] text-[var(--status-danger)] text-xs rounded-[8px] flex items-center gap-2 font-medium">
+          <div className="p-3 bg-[var(--status-danger-bg)] text-[var(--status-danger)] text-xs rounded-[12px] flex items-center gap-2 font-medium">
             <AlertCircle className="w-4 h-4 shrink-0" />
             <span>{errorMsg}</span>
           </div>
@@ -168,18 +178,21 @@ export const LoginModal: React.FC<LoginModalProps> = ({ targetRole: initialRole,
                     key={r.role}
                     type="button"
                     onClick={() => handleSelectRole(r.role)}
-                    className="group bg-erp-subtle hover:bg-erp-brand hover:text-erp-on-brand p-3.5 rounded-card transition flex items-center justify-between text-left"
+                    className="group bg-erp-canvas hover:bg-erp-subtle p-3.5 rounded-[12px] border border-erp-line transition flex items-center justify-between text-left"
                   >
                     <div className="flex items-center gap-3 min-w-0">
-                      <div className="w-9 h-9 rounded-full bg-erp-canvas text-erp-strong flex items-center justify-center shrink-0">
+                      <div
+                        className="w-9 h-9 rounded-[12px] flex items-center justify-center shrink-0"
+                        style={{ backgroundColor: r.chipBg, color: r.chipInk }}
+                      >
                         <IconComp className="w-4 h-4" />
                       </div>
                       <div className="min-w-0">
-                        <h4 className="font-medium text-xs sm:text-sm truncate">{r.title}</h4>
-                        <p className="text-[11px] opacity-75 truncate">{r.subtitle}</p>
+                        <h4 className="font-semibold text-xs sm:text-sm text-erp-strong truncate">{r.title}</h4>
+                        <p className="text-[11px] text-erp-muted truncate">{r.subtitle}</p>
                       </div>
                     </div>
-                    <ArrowRight className="w-4 h-4 opacity-70 shrink-0" />
+                    <ArrowRight className="w-4 h-4 text-erp-muted group-hover:text-erp-strong shrink-0" />
                   </button>
                 );
               })}
@@ -187,13 +200,13 @@ export const LoginModal: React.FC<LoginModalProps> = ({ targetRole: initialRole,
           </div>
         ) : (
           <form onSubmit={handleLogin} className="space-y-4">
-            <div className="flex items-center justify-between bg-erp-subtle p-3 rounded-[8px]">
+            <div className="flex items-center justify-between bg-erp-subtle p-3 rounded-[12px] border border-erp-line">
               <div className="flex items-center gap-2">
-                {selectedRole === 'SUPER_ADMIN' && <ShieldCheck className="w-4 h-4 text-erp-strong" />}
-                {selectedRole === 'OWNER' && <Shield className="w-4 h-4 text-erp-strong" />}
-                {selectedRole === 'ADMIN1' && <Scale className="w-4 h-4 text-erp-strong" />}
-                {selectedRole === 'ADMIN2' && <Smartphone className="w-4 h-4 text-erp-strong" />}
-                <span className="font-medium text-xs text-erp-strong">
+                {selectedRole === 'SUPER_ADMIN' && <ShieldCheck className="w-4 h-4 text-[#8200db]" />}
+                {selectedRole === 'OWNER' && <Shield className="w-4 h-4 text-[#eb6928]" />}
+                {selectedRole === 'ADMIN1' && <Scale className="w-4 h-4 text-[#00a63e]" />}
+                {selectedRole === 'ADMIN2' && <Smartphone className="w-4 h-4 text-[#2c91af]" />}
+                <span className="font-semibold text-xs text-erp-strong">
                   Peran:{' '}
                   {selectedRole === 'SUPER_ADMIN'
                     ? 'Super Admin'
@@ -207,7 +220,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({ targetRole: initialRole,
               <button
                 type="button"
                 onClick={() => setSelectedRole(null)}
-                className="text-xs font-medium text-erp-strong underline underline-offset-4 inline-flex items-center gap-1"
+                className="text-xs font-medium text-[#8200db] dark:text-[#dab2ff] underline underline-offset-4 inline-flex items-center gap-1"
               >
                 <ArrowLeft className="w-3.5 h-3.5" />
                 <span>Ganti Peran</span>
@@ -215,7 +228,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({ targetRole: initialRole,
             </div>
 
             <div>
-              <label htmlFor="login-username" className="block text-xs font-medium text-erp-strong mb-1.5">
+              <label htmlFor="login-username" className="block text-xs font-semibold text-erp-strong mb-1.5">
                 Username Pengguna
               </label>
               <div className="relative">
@@ -233,7 +246,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({ targetRole: initialRole,
             </div>
 
             <div>
-              <label htmlFor="login-password" className="block text-xs font-medium text-erp-strong mb-1.5">
+              <label htmlFor="login-password" className="block text-xs font-semibold text-erp-strong mb-1.5">
                 Password Kunci Akses
               </label>
               <div className="relative">
@@ -250,13 +263,13 @@ export const LoginModal: React.FC<LoginModalProps> = ({ targetRole: initialRole,
               </div>
             </div>
 
-            <div className="bg-erp-subtle p-3 rounded-[8px] text-[11px] space-y-2 text-erp-muted">
-              <span className="font-medium text-erp-strong block">Akun Demo Operasional:</span>
+            <div className="bg-erp-subtle p-3 rounded-[12px] border border-erp-line text-[11px] space-y-2 text-erp-muted">
+              <span className="font-semibold text-erp-strong block">Akun Demo Operasional:</span>
               <div className="flex flex-wrap gap-1.5">
                 {selectedRole === 'SUPER_ADMIN' && (
                   <Button
                     type="button"
-                    variant="outline"
+                    variant="gold"
                     size="sm"
                     onClick={() => {
                       setUsername('superadmin');
@@ -270,7 +283,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({ targetRole: initialRole,
                 {selectedRole === 'OWNER' && (
                   <Button
                     type="button"
-                    variant="outline"
+                    variant="gold"
                     size="sm"
                     onClick={() => {
                       setUsername('owner');
@@ -284,7 +297,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({ targetRole: initialRole,
                 {selectedRole === 'ADMIN1' && (
                   <Button
                     type="button"
-                    variant="outline"
+                    variant="gold"
                     size="sm"
                     onClick={() => {
                       setUsername('admin1');
@@ -298,7 +311,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({ targetRole: initialRole,
                 {selectedRole === 'ADMIN2' && (
                   <Button
                     type="button"
-                    variant="outline"
+                    variant="gold"
                     size="sm"
                     onClick={() => {
                       setUsername('admin2');

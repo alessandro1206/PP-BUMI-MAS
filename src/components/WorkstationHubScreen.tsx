@@ -24,7 +24,7 @@ import { Badge } from './ui/badge';
 import { Button } from './ui/button';
 import { Input } from './ui/input';
 import { NumberTicker } from './magicui/number-ticker';
-import { GajahOlingDivider, GajahOlingSeal } from './banyuwangi/GajahOlingMotif';
+import { GajahOlingDivider, GajahOlingSeal, GajahOlingCornerFiligree } from './banyuwangi/GajahOlingMotif';
 
 export const WorkstationHubScreen: React.FC = () => {
   const {
@@ -86,38 +86,39 @@ export const WorkstationHubScreen: React.FC = () => {
   }).format(new Date());
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6">
       {/* =========================================================================
-          1. SEED CLINICAL SESSION HEADER (Whisper-light 36px, flat, shadowless)
+          1. PASSIONFROOT PAPER WHITE SESSION HEADER
           ========================================================================= */}
-      <Card className="p-6 bg-erp-subtle border-0">
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+      <Card className="relative overflow-hidden p-5 sm:p-6">
+        <GajahOlingCornerFiligree className="w-28 h-28 absolute top-0 right-0" />
+        <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-5">
           <div className="flex items-start gap-3.5">
             <GajahOlingSeal className="hidden sm:block w-11 h-11 shrink-0 mt-0.5" />
-            <div className="space-y-1.5">
-              <h1 className="text-2xl sm:text-[36px] font-light text-erp-strong tracking-[-0.48px] leading-[1.1]">
+            <div className="space-y-1">
+              <h1 className="font-serif text-[28px] sm:text-[36px] font-normal text-erp-strong tracking-[-0.013em] leading-[1.2]">
                 Pusat Stasiun Kerja PP Bumi Mas
               </h1>
               <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-erp-muted">
                 <span>Konsol operasional kilang Srono, Banyuwangi</span>
                 <span className="inline-flex items-center gap-1.5 font-mono">
-                  <Clock className="w-3.5 h-3.5" />
+                  <Clock className="w-3.5 h-3.5 text-[#8200db] dark:text-[#dab2ff]" />
                   <span>{currentDateFormatted}</span>
                 </span>
               </div>
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center justify-between sm:justify-end gap-3 bg-erp-canvas p-3 rounded-card shrink-0">
+          <div className="flex flex-wrap items-center justify-between sm:justify-end gap-3 bg-erp-canvas p-3 rounded-[12px] border border-erp-line shrink-0">
             <div className="flex items-center gap-2.5 px-1">
-              <div className="w-9 h-9 rounded-full bg-[#d3fa99] text-[#1c3a13] flex items-center justify-center shrink-0">
+              <div className="w-9 h-9 rounded-full bg-[#f3e8ff] border border-[#dab2ff] text-[#8200db] flex items-center justify-center shrink-0">
                 <UserCheck className="w-4 h-4" />
               </div>
               <div>
-                <div className="text-xs font-medium text-erp-strong">
+                <div className="text-xs font-semibold text-erp-strong">
                   {currentUser ? currentUser.name : 'Staf Internal'}
                 </div>
-                <div className="text-[11px] font-mono text-erp-muted">
+                <div className="text-[11px] text-erp-muted">
                   {getRoleLabel(currentUser?.role)}
                 </div>
               </div>
@@ -154,63 +155,73 @@ export const WorkstationHubScreen: React.FC = () => {
       </Card>
 
       {/* =========================================================================
-          2. 4-COLUMN WARM STONE TELEMETRY KPI STRIP
+          2. 4-COLUMN PASSIONFROOT METRIC CARDS (Paper White + Warm oklch Shadow)
           ========================================================================= */}
       <section className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="p-5 rounded-card bg-erp-subtle space-y-1.5">
-          <div className="text-[11px] font-mono uppercase text-erp-muted">Truk Antre Harga</div>
-          <div className="text-3xl font-light tracking-[-0.02em] text-erp-strong">
+        <Card className="p-4 sm:p-5 space-y-1.5 shadow-pf-card">
+          <div className="flex items-center justify-between">
+            <span className="text-xs text-[#99978f]">Truk Antre Harga</span>
+            <span className="w-2.5 h-2.5 rounded-full bg-[#b26bf5]" />
+          </div>
+          <div className="text-2xl font-semibold tracking-[-0.012em] text-erp-strong">
             <NumberTicker value={pendingTransferCount} />
           </div>
-          <div className="text-xs text-erp-muted">
+          <div className="text-xs font-medium text-[#00a63e]">
             {scheduledH1Count} dijadwalkan H-1
           </div>
-        </div>
+        </Card>
 
-        <div className="p-5 rounded-card bg-erp-subtle space-y-1.5">
-          <div className="text-[11px] font-mono uppercase text-erp-muted">Stok Bahan Stapel</div>
-          <div className="text-3xl font-light tracking-[-0.02em] text-erp-strong">
+        <Card className="p-4 sm:p-5 space-y-1.5 shadow-pf-card">
+          <div className="flex items-center justify-between">
+            <span className="text-xs text-[#99978f]">Stok Bahan Stapel</span>
+            <span className="w-2.5 h-2.5 rounded-full bg-[#ff9147]" />
+          </div>
+          <div className="text-2xl font-semibold tracking-[-0.012em] text-erp-strong">
             <NumberTicker value={totalStapelTon} decimalPlaces={1} suffix=" Ton" />
           </div>
           <div className="text-xs text-erp-muted">{stapelPiles.length} tumpukan aktif</div>
-        </div>
+        </Card>
 
-        <div className="p-5 rounded-card bg-erp-subtle space-y-1.5">
-          <div className="text-[11px] font-mono uppercase text-erp-muted">Stok Beras Jadi</div>
-          <div className="text-3xl font-light tracking-[-0.02em] text-erp-strong">
+        <Card className="p-4 sm:p-5 space-y-1.5 shadow-pf-card">
+          <div className="flex items-center justify-between">
+            <span className="text-xs text-[#99978f]">Stok Beras Jadi</span>
+            <span className="w-2.5 h-2.5 rounded-full bg-[#58df8c]" />
+          </div>
+          <div className="text-2xl font-semibold tracking-[-0.012em] text-erp-strong">
             <NumberTicker value={totalFinishedTon} decimalPlaces={1} suffix=" Ton" />
           </div>
           <div className="text-xs text-erp-muted">{products.length} SKU kemasan</div>
-        </div>
+        </Card>
 
-        <div className="p-5 rounded-card bg-erp-subtle space-y-1.5">
-          <div className="text-[11px] font-mono uppercase text-erp-muted">Surat Jalan / DO</div>
-          <div className="text-3xl font-light tracking-[-0.02em] text-erp-strong">
+        <Card className="p-4 sm:p-5 space-y-1.5 shadow-pf-card">
+          <div className="flex items-center justify-between">
+            <span className="text-xs text-[#99978f]">Surat Jalan / DO</span>
+            <span className="w-2.5 h-2.5 rounded-full bg-[#4ad5e8]" />
+          </div>
+          <div className="text-2xl font-semibold tracking-[-0.012em] text-erp-strong">
             <NumberTicker value={activeDOCount} />
           </div>
           <div className="text-xs text-erp-muted">Total {deliveryOrders.length} dokumen</div>
-        </div>
+        </Card>
       </section>
 
       <GajahOlingDivider label="Unit Operasional Pabrik" />
 
       {/* =========================================================================
-          3. WORKSTATION MODULES GRID (Flat 16px Warm Stone Cards + Pill CTAs)
+          3. WORKSTATION MODULES GRID (12px Paper White + Chromatic Punctuation)
           ========================================================================= */}
       <section className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {showAdmin1 && (
-          <Card className="h-full p-6 bg-erp-subtle border-0 flex flex-col justify-between gap-5">
+          <Card className="h-full p-5 sm:p-6 flex flex-col justify-between gap-5">
             <div className="space-y-4">
               <div className="flex items-start justify-between gap-3">
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-full bg-erp-canvas text-erp-strong flex items-center justify-center shrink-0">
+                  <div className="w-10 h-10 rounded-[12px] bg-[#f3e8ff] border border-[#dab2ff] text-[#8200db] flex items-center justify-center shrink-0">
                     <Scale className="w-5 h-5" />
                   </div>
                   <div>
-                    <h2 className="text-xl font-light tracking-[-0.02em] text-erp-strong">
-                      Pos Timbangan &amp; Kasir Kecil
-                    </h2>
-                    <p className="text-xs font-mono text-erp-muted">ST-01 &middot; ADMIN 1</p>
+                    <h2 className="text-base font-bold text-erp-strong">Pos Timbangan &amp; Kasir Kecil</h2>
+                    <p className="text-xs text-erp-muted">Admin 1 · Jembatan Timbang &amp; DO</p>
                   </div>
                 </div>
               </div>
@@ -220,19 +231,19 @@ export const WorkstationHubScreen: React.FC = () => {
               </p>
 
               <div className="grid grid-cols-2 gap-2 pt-3 border-t border-erp-line text-xs">
-                <button type="button" onClick={() => handleEnterWorkstation('ADMIN1', 'SCREEN_16')} className="min-h-[40px] px-3.5 py-1.5 rounded-full bg-erp-canvas hover:bg-erp-brand hover:text-erp-on-brand text-left font-normal text-erp-strong truncate transition-colors">
+                <button type="button" onClick={() => handleEnterWorkstation('ADMIN1', 'SCREEN_16')} className="min-h-[40px] px-3 py-1.5 rounded-[12px] bg-erp-canvas hover:bg-erp-subtle border border-erp-line text-left font-medium text-erp-strong truncate transition">
                   Timbangan &amp; STT
                 </button>
-                <button type="button" onClick={() => handleEnterWorkstation('ADMIN1', 'SCREEN_15')} className="min-h-[40px] px-3.5 py-1.5 rounded-full bg-erp-canvas hover:bg-erp-brand hover:text-erp-on-brand text-left font-normal text-erp-strong truncate transition-colors">
+                <button type="button" onClick={() => handleEnterWorkstation('ADMIN1', 'SCREEN_15')} className="min-h-[40px] px-3 py-1.5 rounded-[12px] bg-erp-canvas hover:bg-erp-subtle border border-erp-line text-left font-medium text-erp-strong truncate transition">
                   DO &amp; Surat Jalan
                 </button>
-                <button type="button" onClick={() => handleEnterWorkstation('ADMIN1', 'SCREEN_31')} className="min-h-[40px] px-3.5 py-1.5 rounded-full bg-erp-canvas hover:bg-erp-brand hover:text-erp-on-brand text-left font-normal text-erp-strong truncate transition-colors">
+                <button type="button" onClick={() => handleEnterWorkstation('ADMIN1', 'SCREEN_31')} className="min-h-[40px] px-3 py-1.5 rounded-[12px] bg-erp-canvas hover:bg-erp-subtle border border-erp-line text-left font-medium text-erp-strong truncate transition">
                   Kas Kecil Harian
                 </button>
-                <button type="button" onClick={() => handleEnterWorkstation('ADMIN1', 'SCREEN_RECEIVABLES')} className="min-h-[40px] px-3.5 py-1.5 rounded-full bg-erp-canvas hover:bg-erp-brand hover:text-erp-on-brand text-left font-normal text-erp-strong truncate transition-colors">
+                <button type="button" onClick={() => handleEnterWorkstation('ADMIN1', 'SCREEN_RECEIVABLES')} className="min-h-[40px] px-3 py-1.5 rounded-[12px] bg-erp-canvas hover:bg-erp-subtle border border-erp-line text-left font-medium text-erp-strong truncate transition">
                   Piutang Customer
                 </button>
-                <button type="button" onClick={() => handleEnterWorkstation('ADMIN1', 'SCREEN_FINISHED_GOODS_BUFFER')} className="col-span-2 min-h-[40px] px-3.5 py-1.5 rounded-full bg-[#d3fa99] text-[#1c3a13] text-left font-medium truncate">
+                <button type="button" onClick={() => handleEnterWorkstation('ADMIN1', 'SCREEN_FINISHED_GOODS_BUFFER')} className="col-span-2 min-h-[40px] px-3 py-1.5 rounded-[12px] bg-[#f3e8ff] border border-[#dab2ff] text-[#1d1d1c] text-left font-semibold truncate hover:bg-[#ead6ff] transition">
                   Gudang Barang Jadi &amp; Rencana Cor Minimal
                 </button>
               </div>
@@ -250,18 +261,16 @@ export const WorkstationHubScreen: React.FC = () => {
         )}
 
         {showAdmin2 && (
-          <Card className="h-full p-6 bg-erp-subtle border-0 flex flex-col justify-between gap-5">
+          <Card className="h-full p-5 sm:p-6 flex flex-col justify-between gap-5">
             <div className="space-y-4">
               <div className="flex items-start justify-between gap-3">
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-full bg-erp-canvas text-erp-strong flex items-center justify-center shrink-0">
+                  <div className="w-10 h-10 rounded-[12px] bg-[#ffedd5] border border-[#ff9147]/50 text-[#eb6928] flex items-center justify-center shrink-0">
                     <Package className="w-5 h-5" />
                   </div>
                   <div>
-                    <h2 className="text-xl font-light tracking-[-0.02em] text-erp-strong">
-                      Gudang &amp; Produksi Milling
-                    </h2>
-                    <p className="text-xs font-mono text-erp-muted">ST-02 &middot; ADMIN 2</p>
+                    <h2 className="text-base font-bold text-erp-strong">Gudang &amp; Produksi Milling</h2>
+                    <p className="text-xs text-erp-muted">Admin 2 · Cor Harian &amp; Logistik Sak</p>
                   </div>
                 </div>
               </div>
@@ -271,19 +280,19 @@ export const WorkstationHubScreen: React.FC = () => {
               </p>
 
               <div className="grid grid-cols-2 gap-2 pt-3 border-t border-erp-line text-xs">
-                <button type="button" onClick={() => handleEnterWorkstation('ADMIN2', 'SCREEN_42')} className="min-h-[40px] px-3.5 py-1.5 rounded-full bg-erp-canvas hover:bg-erp-brand hover:text-erp-on-brand text-left font-normal text-erp-strong truncate transition-colors">
+                <button type="button" onClick={() => handleEnterWorkstation('ADMIN2', 'SCREEN_42')} className="min-h-[40px] px-3 py-1.5 rounded-[12px] bg-erp-canvas hover:bg-erp-subtle border border-erp-line text-left font-medium text-erp-strong truncate transition">
                   Rencana Cor
                 </button>
-                <button type="button" onClick={() => handleEnterWorkstation('ADMIN2', 'SCREEN_8')} className="min-h-[40px] px-3.5 py-1.5 rounded-full bg-erp-canvas hover:bg-erp-brand hover:text-erp-on-brand text-left font-normal text-erp-strong truncate transition-colors">
+                <button type="button" onClick={() => handleEnterWorkstation('ADMIN2', 'SCREEN_8')} className="min-h-[40px] px-3 py-1.5 rounded-[12px] bg-erp-canvas hover:bg-erp-subtle border border-erp-line text-left font-medium text-erp-strong truncate transition">
                   Permintaan Sak
                 </button>
-                <button type="button" onClick={() => handleEnterWorkstation('ADMIN2', 'SCREEN_36')} className="min-h-[40px] px-3.5 py-1.5 rounded-full bg-erp-canvas hover:bg-erp-brand hover:text-erp-on-brand text-left font-normal text-erp-strong truncate transition-colors">
+                <button type="button" onClick={() => handleEnterWorkstation('ADMIN2', 'SCREEN_36')} className="min-h-[40px] px-3 py-1.5 rounded-[12px] bg-erp-canvas hover:bg-erp-subtle border border-erp-line text-left font-medium text-erp-strong truncate transition">
                   Opname Limbah
                 </button>
-                <button type="button" onClick={() => handleEnterWorkstation('ADMIN2', 'SCREEN_24')} className="min-h-[40px] px-3.5 py-1.5 rounded-full bg-erp-canvas hover:bg-erp-brand hover:text-erp-on-brand text-left font-normal text-erp-strong truncate transition-colors">
+                <button type="button" onClick={() => handleEnterWorkstation('ADMIN2', 'SCREEN_24')} className="min-h-[40px] px-3 py-1.5 rounded-[12px] bg-erp-canvas hover:bg-erp-subtle border border-erp-line text-left font-medium text-erp-strong truncate transition">
                   Tally Muat Truk
                 </button>
-                <button type="button" onClick={() => handleEnterWorkstation('ADMIN2', 'SCREEN_BERAS_STOCK')} className="col-span-2 min-h-[40px] px-3.5 py-1.5 rounded-full bg-[#d3fa99] text-[#1c3a13] text-left font-medium truncate">
+                <button type="button" onClick={() => handleEnterWorkstation('ADMIN2', 'SCREEN_BERAS_STOCK')} className="col-span-2 min-h-[40px] px-3 py-1.5 rounded-[12px] bg-[#dcfce7] border border-[#58df8c]/60 text-[#1d1d1c] text-left font-semibold truncate hover:opacity-90 transition">
                   Buku Stok Beras, Kartu Stok &amp; Penjualan Limbah
                 </button>
               </div>
@@ -301,23 +310,21 @@ export const WorkstationHubScreen: React.FC = () => {
         )}
 
         {showOwner && (
-          <Card className="h-full p-6 bg-erp-subtle border-0 flex flex-col justify-between gap-5">
+          <Card className="h-full p-5 sm:p-6 flex flex-col justify-between gap-5">
             <div className="space-y-4">
               <div className="flex items-start justify-between gap-3">
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-full bg-erp-canvas text-erp-strong flex items-center justify-center shrink-0">
+                  <div className="w-10 h-10 rounded-[12px] bg-[#ffe747] text-[#1d1d1c] flex items-center justify-center shrink-0">
                     <Shield className="w-5 h-5" />
                   </div>
                   <div>
-                    <h2 className="text-xl font-light tracking-[-0.02em] text-erp-strong">
-                      Kas Utama &amp; Keuangan Owner
-                    </h2>
-                    <p className="text-xs font-mono text-erp-muted">ST-03 &middot; OWNER H-1</p>
+                    <h2 className="text-base font-bold text-erp-strong">Kas Utama &amp; Keuangan Owner</h2>
+                    <p className="text-xs text-erp-muted">Penetapan Harga H-1 &amp; Transfer H-Day</p>
                   </div>
                 </div>
                 {pendingTransferCount > 0 && (
                   <Badge variant="gold" className="font-mono shrink-0">
-                    {pendingTransferCount} ANTRE
+                    {pendingTransferCount} Antre
                   </Badge>
                 )}
               </div>
@@ -327,16 +334,16 @@ export const WorkstationHubScreen: React.FC = () => {
               </p>
 
               <div className="grid grid-cols-2 gap-2 pt-3 border-t border-erp-line text-xs">
-                <button type="button" onClick={() => handleEnterWorkstation('OWNER', 'SCREEN_13')} className="min-h-[40px] px-3.5 py-1.5 rounded-full bg-erp-canvas hover:bg-erp-brand hover:text-erp-on-brand text-left font-normal text-erp-strong truncate transition-colors">
+                <button type="button" onClick={() => handleEnterWorkstation('OWNER', 'SCREEN_13')} className="min-h-[40px] px-3 py-1.5 rounded-[12px] bg-erp-canvas hover:bg-erp-subtle border border-erp-line text-left font-medium text-erp-strong truncate transition">
                   Harga &amp; Jadwal H-1
                 </button>
-                <button type="button" onClick={() => handleEnterWorkstation('OWNER', 'SCREEN_38')} className="min-h-[40px] px-3.5 py-1.5 rounded-full bg-erp-canvas hover:bg-erp-brand hover:text-erp-on-brand text-left font-normal text-erp-strong truncate transition-colors">
+                <button type="button" onClick={() => handleEnterWorkstation('OWNER', 'SCREEN_38')} className="min-h-[40px] px-3 py-1.5 rounded-[12px] bg-erp-canvas hover:bg-erp-subtle border border-erp-line text-left font-medium text-erp-strong truncate transition">
                   Rekap Hutang H-1
                 </button>
-                <button type="button" onClick={() => handleEnterWorkstation('OWNER', 'SCREEN_4')} className="min-h-[40px] px-3.5 py-1.5 rounded-full bg-erp-canvas hover:bg-erp-brand hover:text-erp-on-brand text-left font-normal text-erp-strong truncate transition-colors">
+                <button type="button" onClick={() => handleEnterWorkstation('OWNER', 'SCREEN_4')} className="min-h-[40px] px-3 py-1.5 rounded-[12px] bg-erp-canvas hover:bg-erp-subtle border border-erp-line text-left font-medium text-erp-strong truncate transition">
                   Transfer H-Day BCA
                 </button>
-                <button type="button" onClick={() => handleEnterWorkstation('OWNER', 'SCREEN_FAKTUR_JUAL')} className="min-h-[40px] px-3.5 py-1.5 rounded-full bg-erp-canvas hover:bg-erp-brand hover:text-erp-on-brand text-left font-normal text-erp-strong truncate transition-colors">
+                <button type="button" onClick={() => handleEnterWorkstation('OWNER', 'SCREEN_FAKTUR_JUAL')} className="min-h-[40px] px-3 py-1.5 rounded-[12px] bg-erp-canvas hover:bg-erp-subtle border border-erp-line text-left font-medium text-erp-strong truncate transition">
                   Faktur Penjualan
                 </button>
               </div>
@@ -354,18 +361,16 @@ export const WorkstationHubScreen: React.FC = () => {
         )}
 
         {showSuperAdmin && (
-          <Card className="h-full p-6 bg-erp-subtle border-0 flex flex-col justify-between gap-5">
+          <Card className="h-full p-5 sm:p-6 flex flex-col justify-between gap-5">
             <div className="space-y-4">
               <div className="flex items-start justify-between gap-3">
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-full bg-erp-canvas text-erp-strong flex items-center justify-center shrink-0">
+                  <div className="w-10 h-10 rounded-[12px] bg-[#e0f2fe] border border-[#4ad5e8]/60 text-[#2c91af] flex items-center justify-center shrink-0">
                     <FileSpreadsheet className="w-5 h-5" />
                   </div>
                   <div>
-                    <h2 className="text-xl font-light tracking-[-0.02em] text-erp-strong">
-                      Akuntansi &amp; Pajak SAK EMKM
-                    </h2>
-                    <p className="text-xs font-mono text-erp-muted">ST-04 &middot; SAK EMKM</p>
+                    <h2 className="text-base font-bold text-erp-strong">Akuntansi &amp; Pajak SAK EMKM</h2>
+                    <p className="text-xs text-erp-muted">Jurnal Umum, Neraca &amp; Audit Sistem</p>
                   </div>
                 </div>
               </div>
@@ -375,16 +380,16 @@ export const WorkstationHubScreen: React.FC = () => {
               </p>
 
               <div className="grid grid-cols-2 gap-2 pt-3 border-t border-erp-line text-xs">
-                <button type="button" onClick={() => handleEnterWorkstation('SUPER_ADMIN', 'SCREEN_SUPER_ADMIN_ACCOUNTING')} className="min-h-[40px] px-3.5 py-1.5 rounded-full bg-erp-canvas hover:bg-erp-brand hover:text-erp-on-brand text-left font-normal text-erp-strong truncate transition-colors">
+                <button type="button" onClick={() => handleEnterWorkstation('SUPER_ADMIN', 'SCREEN_SUPER_ADMIN_ACCOUNTING')} className="min-h-[40px] px-3 py-1.5 rounded-[12px] bg-erp-canvas hover:bg-erp-subtle border border-erp-line text-left font-medium text-erp-strong truncate transition">
                   Jurnal &amp; Neraca SAK
                 </button>
-                <button type="button" onClick={() => handleEnterWorkstation('SUPER_ADMIN', 'SCREEN_EXPENSE_BOOK')} className="min-h-[40px] px-3.5 py-1.5 rounded-full bg-erp-canvas hover:bg-erp-brand hover:text-erp-on-brand text-left font-normal text-erp-strong truncate transition-colors">
+                <button type="button" onClick={() => handleEnterWorkstation('SUPER_ADMIN', 'SCREEN_EXPENSE_BOOK')} className="min-h-[40px] px-3 py-1.5 rounded-[12px] bg-erp-canvas hover:bg-erp-subtle border border-erp-line text-left font-medium text-erp-strong truncate transition">
                   Buku Kas &amp; Biaya
                 </button>
-                <button type="button" onClick={() => setShowAuditModal(true)} className="min-h-[40px] px-3.5 py-1.5 rounded-full bg-erp-canvas hover:bg-erp-brand hover:text-erp-on-brand text-left font-normal text-erp-strong truncate transition-colors">
+                <button type="button" onClick={() => setShowAuditModal(true)} className="min-h-[40px] px-3 py-1.5 rounded-[12px] bg-erp-canvas hover:bg-erp-subtle border border-erp-line text-left font-medium text-erp-strong truncate transition">
                   Log Audit Aktivitas
                 </button>
-                <button type="button" onClick={() => handleEnterWorkstation('SUPER_ADMIN', 'SCREEN_USER_MGMT')} className="min-h-[40px] px-3.5 py-1.5 rounded-full bg-erp-canvas hover:bg-erp-brand hover:text-erp-on-brand text-left font-normal text-erp-strong truncate transition-colors">
+                <button type="button" onClick={() => handleEnterWorkstation('SUPER_ADMIN', 'SCREEN_USER_MGMT')} className="min-h-[40px] px-3 py-1.5 rounded-[12px] bg-erp-canvas hover:bg-erp-subtle border border-erp-line text-left font-medium text-erp-strong truncate transition">
                   Hak Akses User
                 </button>
               </div>
@@ -405,10 +410,10 @@ export const WorkstationHubScreen: React.FC = () => {
       {/* =========================================================================
           4. STAGESHOW MILL OVERVIEW + MASTER DATA & CLOUDFLARE D1 CONSOLE
           ========================================================================= */}
-      <section className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
-        <Card className="xl:col-span-7 p-6 bg-erp-subtle border-0 space-y-4">
+      <section className="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
+        <Card className="xl:col-span-7 p-5 space-y-4">
           <div>
-            <h3 className="text-lg font-light tracking-[-0.02em] text-erp-strong">
+            <h3 className="text-base font-bold text-erp-strong">
               Alur Sinkronisasi Produksi ke Cloudflare D1
             </h3>
             <p className="text-xs text-erp-muted">Gambaran hubungan rencana cor gudang dan sinkronisasi database cloud.</p>
@@ -417,13 +422,13 @@ export const WorkstationHubScreen: React.FC = () => {
         </Card>
 
         <div className="xl:col-span-5 space-y-4">
-          <Card className="p-6 bg-erp-subtle border-0 space-y-4">
+          <Card className="p-5 space-y-4">
             <div className="flex items-center gap-3">
-              <div className="w-9 h-9 rounded-full bg-erp-canvas text-erp-strong flex items-center justify-center shrink-0">
+              <div className="w-9 h-9 rounded-[12px] bg-[#f3e8ff] border border-[#dab2ff] text-[#8200db] flex items-center justify-center shrink-0">
                 <BookOpen className="w-4 h-4" />
               </div>
               <div>
-                <h3 className="text-base font-normal text-erp-strong">Data Master &amp; Kalender Kirim</h3>
+                <h3 className="text-sm font-bold text-erp-strong">Data Master &amp; Kalender Kirim</h3>
                 <p className="text-xs text-erp-muted">Suplier gabah, customer toko, stapel, laporan, dan jadwal armada.</p>
               </div>
             </div>
@@ -451,15 +456,15 @@ export const WorkstationHubScreen: React.FC = () => {
             </div>
           </Card>
 
-          <Card className="p-6 bg-erp-subtle border-0 space-y-4">
+          <Card className="p-5 space-y-4">
             <div className="flex items-start justify-between gap-3">
               <div className="flex items-center gap-2.5">
-                <Database className="w-4 h-4 text-erp-strong shrink-0" />
+                <Database className="w-4 h-4 text-[#8200db] dark:text-[#dab2ff] shrink-0" />
                 <div>
-                  <h3 className="text-base font-normal text-erp-strong">Cloudflare D1 Database &amp; Backup</h3>
+                  <h3 className="text-sm font-bold text-erp-strong">Cloudflare D1 Database &amp; Backup</h3>
                   <p className="text-[11px] font-mono text-erp-muted mt-0.5">
                     STATUS:{' '}
-                    <span className="font-medium text-erp-strong">
+                    <span className="font-semibold text-[#00a63e]">
                       {syncStatus === 'ONLINE' ? `ONLINE (REV #${dbRevision})` : syncStatus === 'SYNCING' ? 'SYNCING...' : 'LOCAL CACHE'}
                     </span>
                     {lastSyncedAt ? ` · ${lastSyncedAt}` : ''}
@@ -469,7 +474,7 @@ export const WorkstationHubScreen: React.FC = () => {
             </div>
 
             {syncFeedback && (
-              <div className="p-2.5 rounded-[8px] bg-[#d3fa99] text-[#1c3a13] text-xs font-medium">
+              <div className="p-2.5 rounded-[12px] bg-[#f3e8ff] border border-[#dab2ff] text-[#8200db] text-xs font-medium">
                 {syncFeedback}
               </div>
             )}
@@ -524,7 +529,7 @@ export const WorkstationHubScreen: React.FC = () => {
                 <span>Unduh .JSON</span>
               </Button>
 
-              <label className="min-h-[38px] flex-1 px-4 py-1.5 rounded-full border-[1.5px] border-erp-strong bg-transparent hover:bg-erp-canvas text-erp-strong text-xs font-normal inline-flex items-center justify-center gap-1.5 cursor-pointer transition">
+              <label className="min-h-[38px] flex-1 px-3.5 py-1.5 rounded-[12px] border border-erp-line-strong bg-erp-surface hover:bg-erp-subtle text-erp-strong text-xs font-medium inline-flex items-center justify-center gap-1.5 cursor-pointer transition shadow-pf-content">
                 <Upload className="w-3.5 h-3.5" />
                 <span>Pulihkan .JSON</span>
                 <input

@@ -14,11 +14,13 @@ import {
   Sun,
   Moon,
   ChevronRight,
+  ArrowRight,
 } from 'lucide-react';
 import { LoginModal } from './LoginModal';
 import { AuditLogModal } from './AuditLogModal';
 import { InitialBalanceSetupModal } from './InitialBalanceSetupModal';
 import { SCREEN_TITLES } from './AppShellSidebar';
+import { GajahOlingSeal } from './banyuwangi/GajahOlingMotif';
 import { Button } from './ui/button';
 
 interface HeaderProps {
@@ -57,27 +59,13 @@ export const Header: React.FC<HeaderProps> = ({ onOpenMobileMenu }) => {
   const formatRp = (val: number) =>
     new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(val);
 
-  // PUBLIC PORTAL HEADER (SCREEN_5 - Seed Botanical-Clinical Architecture)
+  // PUBLIC PORTAL NAVIGATION BAR (Passionfroot Parchment Cream floating bar)
   if (activeScreen === 'SCREEN_5') {
     return (
       <>
-        {/* Top Clinical Promo Band */}
-        <div className="w-full h-10 bg-erp-canvas border-b border-erp-line text-erp-strong">
-          <div className="max-w-[1200px] h-full mx-auto px-6 flex items-center justify-center gap-3 text-[12px] font-medium uppercase tracking-[0.04em] truncate">
-            <span className="w-2 h-2 rounded-full bg-[#d3fa99] border border-erp-strong shrink-0" aria-hidden="true" />
-            <span className="truncate">Izin Edar Kementan RI · Permentan No. 22/2025 · Kilang Srono</span>
-            <a
-              href="#pesan-grosir"
-              className="hidden sm:inline font-mono text-[11px] underline underline-offset-4 shrink-0 hover:opacity-75"
-            >
-              Pesan Grosir &rarr;
-            </a>
-          </div>
-        </div>
-
-        <header className="sticky top-0 z-40 w-full bg-erp-canvas/95 backdrop-blur-md border-b border-erp-line text-erp-strong">
-          <div className="max-w-[1200px] mx-auto px-6 h-[68px] flex items-center justify-between gap-4">
-            {/* Seed-style Wordmark + Dot Accent */}
+        <header className="sticky top-0 z-40 w-full bg-erp-chrome/95 backdrop-blur-md border-b border-erp-line text-erp-strong">
+          <div className="max-w-[1200px] mx-auto px-5 sm:px-6 h-16 flex items-center justify-between gap-4">
+            {/* Lowercase bold wordmark + compact emblem */}
             <button
               type="button"
               onClick={() => {
@@ -87,29 +75,26 @@ export const Header: React.FC<HeaderProps> = ({ onOpenMobileMenu }) => {
                   setActiveScreen('SCREEN_5');
                 }
               }}
-              className="flex items-center gap-2 text-left shrink-0 py-1 hover:opacity-80 transition"
+              className="flex items-center gap-2.5 text-left shrink-0 py-1 hover:opacity-85 transition"
             >
-              <span className="text-lg sm:text-xl font-medium tracking-[-0.03em] whitespace-nowrap text-erp-strong">
-                PP Bumi Mas
+              <GajahOlingSeal className="w-8 h-8" />
+              <span className="text-[15px] font-bold tracking-[-0.02em] lowercase whitespace-nowrap text-erp-strong">
+                pp bumi mas
               </span>
-              <span
-                className="w-2 h-2 rounded-full bg-erp-brand inline-block shrink-0"
-                aria-hidden="true"
-              />
             </button>
 
-            {/* Primary Links */}
+            {/* Center Navigation Links (Nunito Sans 14px weight 400) */}
             <nav
-              className="hidden lg:flex items-center gap-7 text-[14px] font-normal text-erp-strong whitespace-nowrap"
+              className="hidden lg:flex items-center gap-7 text-[14px] font-normal text-erp-body whitespace-nowrap"
               aria-label="Navigasi Beranda"
             >
-              <a href="#koleksi-beras" className="hover:opacity-70 transition py-2">Koleksi Beras</a>
-              <a href="#kilang-proses" className="hover:opacity-70 transition py-2">Alur Kilang</a>
-              <a href="#inspirasi-dapur" className="hover:opacity-70 transition py-2">Dapur Harian</a>
-              <a href="#pesan-grosir" className="hover:opacity-70 transition py-2">Penawaran B2B</a>
+              <a href="#koleksi-beras" className="hover:text-erp-strong transition py-2">Koleksi Beras</a>
+              <a href="#kilang-proses" className="hover:text-erp-strong transition py-2">Alur Kilang</a>
+              <a href="#inspirasi-dapur" className="hover:text-erp-strong transition py-2">Dapur Harian</a>
+              <a href="#pesan-grosir" className="hover:text-erp-strong transition py-2">Penawaran B2B</a>
             </nav>
 
-            {/* Right Actions */}
+            {/* Right Controls */}
             <div className="flex items-center gap-2 shrink-0">
               <Button
                 type="button"
@@ -119,7 +104,7 @@ export const Header: React.FC<HeaderProps> = ({ onOpenMobileMenu }) => {
                 aria-label={theme === 'light' ? 'Aktifkan Mode Gelap' : 'Aktifkan Mode Terang'}
                 title={theme === 'light' ? 'Aktifkan Mode Gelap' : 'Aktifkan Mode Terang'}
               >
-                {theme === 'light' ? <Moon className="w-4 h-4" /> : <Sun className="w-4 h-4 text-[#d3fa99]" />}
+                {theme === 'light' ? <Moon className="w-4 h-4" /> : <Sun className="w-4 h-4 text-[#ffe747]" />}
               </Button>
 
               {currentUser ? (
@@ -152,16 +137,17 @@ export const Header: React.FC<HeaderProps> = ({ onOpenMobileMenu }) => {
                     variant="outline"
                     size="sm"
                     onClick={() => setShowLoginModal(true)}
-                    className="min-h-[44px] px-3.5 sm:px-4 text-xs"
+                    className="min-h-[44px] px-3.5 text-xs"
                   >
                     <span className="hidden sm:inline">Login Staf</span>
                     <span className="sm:hidden">Staf</span>
                   </Button>
                   <a
                     href="#pesan-grosir"
-                    className="cta-press hidden sm:inline-flex min-h-[44px] px-5 py-2.5 rounded-full bg-erp-brand text-erp-on-brand hover:bg-erp-brand-hover font-normal text-xs items-center transition whitespace-nowrap"
+                    className="cta-press hidden sm:inline-flex min-h-[44px] px-4 py-2 rounded-[12px] bg-erp-brand text-erp-on-brand hover:bg-erp-brand-hover font-medium text-xs items-center gap-1.5 shadow-pf-btn transition whitespace-nowrap"
                   >
-                    Minta Penawaran
+                    <span>Minta Penawaran</span>
+                    <ArrowRight className="w-3.5 h-3.5" />
                   </a>
                 </>
               )}
@@ -181,7 +167,7 @@ export const Header: React.FC<HeaderProps> = ({ onOpenMobileMenu }) => {
             </div>
           </div>
 
-          {/* Mobile / Tablet Collapsible Menu Panel */}
+          {/* Mobile / Tablet Drawer */}
           <AnimatePresence>
             {portalMenuOpen && (
               <motion.div
@@ -189,14 +175,14 @@ export const Header: React.FC<HeaderProps> = ({ onOpenMobileMenu }) => {
                 animate={{ height: 'auto', opacity: 1 }}
                 exit={{ height: 0, opacity: 0 }}
                 transition={{ duration: 0.2, ease: [0.23, 1, 0.32, 1] }}
-                className="lg:hidden overflow-hidden border-t border-erp-line bg-erp-canvas text-erp-strong"
+                className="lg:hidden overflow-hidden border-t border-erp-line bg-erp-surface text-erp-strong"
               >
-                <div className="px-6 py-4 space-y-3">
-                  <nav className="flex flex-col gap-1 text-sm font-normal">
-                    <a href="#koleksi-beras" onClick={() => setPortalMenuOpen(false)} className="min-h-[44px] px-4 flex items-center rounded-full hover:bg-erp-subtle">Koleksi Beras</a>
-                    <a href="#kilang-proses" onClick={() => setPortalMenuOpen(false)} className="min-h-[44px] px-4 flex items-center rounded-full hover:bg-erp-subtle">Alur Kilang</a>
-                    <a href="#inspirasi-dapur" onClick={() => setPortalMenuOpen(false)} className="min-h-[44px] px-4 flex items-center rounded-full hover:bg-erp-subtle">Dapur Harian</a>
-                    <a href="#pesan-grosir" onClick={() => setPortalMenuOpen(false)} className="min-h-[44px] px-4 flex items-center rounded-full hover:bg-erp-subtle">Penawaran B2B Grosir</a>
+                <div className="px-5 py-4 space-y-3">
+                  <nav className="flex flex-col gap-1 text-sm font-medium">
+                    <a href="#koleksi-beras" onClick={() => setPortalMenuOpen(false)} className="min-h-[44px] px-3.5 flex items-center rounded-[12px] hover:bg-erp-subtle">Koleksi Beras</a>
+                    <a href="#kilang-proses" onClick={() => setPortalMenuOpen(false)} className="min-h-[44px] px-3.5 flex items-center rounded-[12px] hover:bg-erp-subtle">Alur Kilang</a>
+                    <a href="#inspirasi-dapur" onClick={() => setPortalMenuOpen(false)} className="min-h-[44px] px-3.5 flex items-center rounded-[12px] hover:bg-erp-subtle">Dapur Harian</a>
+                    <a href="#pesan-grosir" onClick={() => setPortalMenuOpen(false)} className="min-h-[44px] px-3.5 flex items-center rounded-[12px] hover:bg-erp-subtle">Penawaran B2B Grosir</a>
                   </nav>
 
                   <div className="pt-3 border-t border-erp-line flex flex-col sm:flex-row gap-2">
@@ -230,7 +216,7 @@ export const Header: React.FC<HeaderProps> = ({ onOpenMobileMenu }) => {
                       href="https://www.instagram.com/berasbusur.id?rpxt=MW10dWI3aTFvMjZ2cA=="
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="min-h-[44px] px-5 rounded-full border-[1.5px] border-erp-strong bg-transparent hover:bg-erp-subtle text-erp-strong font-normal text-xs flex items-center justify-center gap-2"
+                      className="min-h-[44px] px-4 rounded-[12px] border border-erp-line-strong bg-erp-surface hover:bg-erp-subtle text-erp-strong font-medium text-xs flex items-center justify-center gap-2"
                     >
                       <Instagram className="w-4 h-4" />
                       <span>@berasbusur.id</span>
@@ -283,31 +269,31 @@ export const Header: React.FC<HeaderProps> = ({ onOpenMobileMenu }) => {
             <button
               type="button"
               onClick={() => setActiveScreen('SCREEN_WORKSTATIONS')}
-              className="hidden sm:inline font-normal text-erp-muted hover:text-erp-strong transition shrink-0"
+              className="hidden sm:inline font-medium text-erp-muted hover:text-erp-strong transition shrink-0"
             >
               Stasiun Kerja
             </button>
             <ChevronRight className="hidden sm:inline w-3.5 h-3.5 text-erp-muted shrink-0" />
-            <span className="font-medium text-erp-strong truncate">{screenTitle}</span>
+            <span className="font-semibold text-erp-strong truncate">{screenTitle}</span>
           </div>
         </div>
 
         <div className="flex items-center gap-2 shrink-0">
           {showFinancialBar && (
-            <div className="hidden xl:flex items-center gap-3 px-4 py-1.5 rounded-full bg-erp-subtle text-xs">
+            <div className="hidden xl:flex items-center gap-3 px-3.5 py-1.5 rounded-[12px] bg-erp-surface border border-erp-line shadow-pf-content text-xs">
               <div>
                 <span className="text-[11px] font-mono uppercase text-erp-muted mr-1.5">Kas</span>
-                <span className="font-mono font-medium text-erp-strong">{formatRp(cashBalance)}</span>
+                <span className="font-mono font-semibold text-erp-strong">{formatRp(cashBalance)}</span>
               </div>
               <span className="h-3.5 w-px bg-erp-line" />
               <div>
                 <span className="text-[11px] font-mono uppercase text-erp-muted mr-1.5">BCA</span>
-                <span className="font-mono font-medium text-erp-strong">{formatRp(bankBalance)}</span>
+                <span className="font-mono font-semibold text-erp-strong">{formatRp(bankBalance)}</span>
               </div>
               <button
                 type="button"
                 onClick={() => setShowInitialSetupModal(true)}
-                className="ml-1 px-2.5 py-1 rounded-full bg-[#d3fa99] text-[#1c3a13] font-medium text-[11px] flex items-center gap-1 hover:opacity-90 transition"
+                className="ml-1 px-2.5 py-1 rounded-full bg-[#f3e8ff] border border-[#dab2ff] text-[#8200db] font-medium text-[11px] flex items-center gap-1 hover:bg-[#ead6ff] transition"
                 title="Atur Saldo Awal Keuangan & Stok"
               >
                 <Wallet className="w-3 h-3" />
@@ -317,22 +303,22 @@ export const Header: React.FC<HeaderProps> = ({ onOpenMobileMenu }) => {
           )}
 
           <div
-            className={`hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11px] font-mono font-medium ${
+            className={`hidden md:inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-mono font-medium border ${
               syncStatus === 'ONLINE'
-                ? 'bg-[#d3fa99] text-[#1c3a13]'
+                ? 'bg-[#dcfce7] text-[#007a2e] border-[#58df8c]/50'
                 : syncStatus === 'SYNCING'
-                ? 'bg-erp-subtle text-erp-strong'
-                : 'bg-[var(--status-danger-bg)] text-[var(--status-danger)]'
+                ? 'bg-[#fef3c7] text-[#8a4b00] border-[#ffe747]'
+                : 'bg-[var(--status-danger-bg)] text-[var(--status-danger)] border-[#ee5968]/40'
             }`}
             title="Status koneksi Cloudflare D1 Primary Database"
           >
             <span
               className={`w-1.5 h-1.5 rounded-full ${
                 syncStatus === 'ONLINE'
-                  ? 'bg-[#1c3a13]'
+                  ? 'bg-[#00a63e]'
                   : syncStatus === 'SYNCING'
-                  ? 'bg-[#757c5d]'
-                  : 'bg-[#991b1b]'
+                  ? 'bg-[#eb6928]'
+                  : 'bg-[#ee5968]'
               }`}
             />
             <span>{syncStatus === 'ONLINE' ? `D1 REV #${dbRevision}` : syncStatus === 'SYNCING' ? 'SYNCING' : 'LOCAL'}</span>
@@ -343,7 +329,7 @@ export const Header: React.FC<HeaderProps> = ({ onOpenMobileMenu }) => {
             variant="outline"
             size="sm"
             onClick={() => setShowAuditModal(true)}
-            className="min-h-[40px] px-3.5 text-xs"
+            className="min-h-[40px] px-3 text-xs"
             title="Lihat Log Aktivitas Staf"
           >
             <FileText className="w-3.5 h-3.5" />
@@ -359,7 +345,7 @@ export const Header: React.FC<HeaderProps> = ({ onOpenMobileMenu }) => {
             aria-label={theme === 'light' ? 'Aktifkan Mode Gelap' : 'Aktifkan Mode Terang'}
             title={theme === 'light' ? 'Aktifkan Mode Gelap' : 'Aktifkan Mode Terang'}
           >
-            {theme === 'light' ? <Moon className="w-4 h-4" /> : <Sun className="w-4 h-4 text-[#d3fa99]" />}
+            {theme === 'light' ? <Moon className="w-4 h-4" /> : <Sun className="w-4 h-4 text-[#ffe747]" />}
           </Button>
 
           {currentUser && (
@@ -368,7 +354,7 @@ export const Header: React.FC<HeaderProps> = ({ onOpenMobileMenu }) => {
               variant="outline"
               size="sm"
               onClick={logout}
-              className="min-h-[40px] px-3.5 text-xs"
+              className="min-h-[40px] px-3 text-xs"
               title={`Keluar (${currentUser.name})`}
             >
               <LogOut className="w-3.5 h-3.5" />

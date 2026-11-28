@@ -1,13 +1,13 @@
 import * as React from 'react';
 import { cn } from '../../lib/utils';
 
-/** Standardized shadcn/ui Card primitive with flat 16px Seed container and zero elevation shadow. */
+/** Passionfroot 12px Paper White Card with 1px Sand Gray border and warm oklch layered shadow. */
 export const Card = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElement>>(
   ({ className, ...props }, ref) => (
     <div
       ref={ref}
       className={cn(
-        'rounded-card border border-erp-line bg-erp-surface text-erp-strong',
+        'rounded-[12px] border border-erp-line bg-erp-surface text-erp-strong shadow-pf-content',
         className
       )}
       {...props}
@@ -27,7 +27,7 @@ export const CardTitle = React.forwardRef<HTMLHeadingElement, React.HTMLAttribut
   ({ className, ...props }, ref) => (
     <h3
       ref={ref}
-      className={cn('text-xl font-normal tracking-[-0.02em] text-erp-strong', className)}
+      className={cn('text-lg font-semibold tracking-[-0.012em] text-erp-strong', className)}
       {...props}
     />
   )

@@ -5,128 +5,117 @@
 @layer base {
   :root,
   [data-theme="light"] {
-    /* Seed Botanical-Clinical Palette */
-    --color-forest-depths: #1c3a13;
-    --color-lime-pulse: #d3fa99;
-    --color-sage-moss: #757c5d;
-    --color-olive-gold: #9f995b;
-    --color-eucalyptus: #698e79;
-    --color-snow-white: #fcfcf7;
-    --color-warm-stone: #eeeee9;
-    --color-frosted-glass: #c4c7c4;
-    --color-ash: #b3b3b3;
-    --color-pewter: #666666;
-    --color-ink: #000000;
+    /* Passionfroot Style Reference Palette */
+    --color-ink-black: #1d1d1c;
+    --color-parchment-cream: #f8f7f2;
+    --color-sand-gray: #d8d6ce;
+    --color-linen-beige: #edeae4;
+    --color-paper-white: #ffffff;
+    --color-charcoal-stone: #43423e;
+    --color-ash-gray: #99978f;
+    --color-slate-warm: #7a7974;
+    --color-electric-violet: #b26bf5;
+    --color-twilight-indigo: #190922;
+    --color-bubblegum-pink: #f788d2;
+    --color-tangerine: #ff9147;
+    --color-aqua-teal: #4ad5e8;
+    --color-sky-blue: #51b1fb;
+    --color-sunshine-yellow: #ffe747;
+    --color-lavender-glow: #b977f8;
+    --color-pale-violet: #dab2ff;
+    --color-lilac-mist: #f3e8ff;
+    --color-deep-violet: #8200db;
+    --color-coral-red: #ee5968;
+    --color-mint-green: #58df8c;
+    --color-forest-green: #00a63e;
+    --color-burnt-orange: #eb6928;
+    --color-deep-teal: #2c91af;
+    --color-magenta-bloom: #b036a4;
+    --color-mint-wash: #dcfce7;
 
-    /* Seed Typography & Scale */
-    --font-seed-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-    --font-seed-sans-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    /* Typography */
+    --font-new-kansas: 'DM Serif Display', Georgia, serif;
+    --font-nunito-sans: 'Nunito Sans', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    --font-mono-ref: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
-    --text-micro: 10px;
-    --leading-micro: 1;
-    --tracking-micro: 0px;
-    --text-label: 12px;
-    --leading-label: 1.5;
-    --tracking-label: 0px;
-    --text-caption: 14px;
-    --leading-caption: 1.4;
-    --tracking-caption: 0px;
-    --text-body-sm: 16px;
-    --leading-body-sm: 1.5;
-    --tracking-body-sm: 0px;
-    --text-body: 18px;
-    --leading-body: 1.3;
-    --tracking-body: -0.18px;
-    --text-subheading: 24px;
-    --leading-subheading: 1.2;
-    --tracking-subheading: -0.48px;
-    --text-heading-sm: 32px;
-    --leading-heading-sm: 1.5;
-    --tracking-heading-sm: 0px;
-    --text-heading: 36px;
-    --leading-heading: 1;
-    --tracking-heading: 0px;
-    --text-heading-lg: 40px;
-    --leading-heading-lg: 1.1;
-    --tracking-heading-lg: -0.4px;
-    --text-display: 48px;
-    --leading-display: 1.1;
-    --tracking-display: -0.72px;
+    /* Scale */
+    --text-caption: 12px;
+    --leading-caption: 1.5;
+    --tracking-caption: -0.01px;
+    --text-body-sm: 14px;
+    --leading-body-sm: 1.43;
+    --tracking-body-sm: -0.011em;
+    --text-body: 16px;
+    --leading-body: 1.5;
+    --tracking-body: -0.011em;
+    --text-subheading: 20px;
+    --leading-subheading: 1.4;
+    --tracking-subheading: -0.012em;
+    --text-heading-sm: 28px;
+    --leading-heading-sm: 1.35;
+    --tracking-heading-sm: -0.01em;
+    --text-heading: 48px;
+    --leading-heading: 1.2;
+    --tracking-heading: -0.013em;
+    --text-display: 64px;
+    --leading-display: 1.2;
+    --tracking-display: -0.023em;
 
-    --font-weight-light: 300;
-    --font-weight-w350: 350;
-    --font-weight-regular: 400;
-    --font-weight-medium: 500;
+    /* Radii (strict 4-value vocabulary: 12px, 16px, 24px, 9999px) */
+    --radius-cards: 12px;
+    --radius-pills: 9999px;
+    --radius-inputs: 12px;
+    --radius-buttons: 12px;
+    --radius-large-cards: 16px;
+    --radius-special: 24px;
 
-    --spacing-unit: 8px;
-    --spacing-8: 8px;
-    --spacing-16: 16px;
-    --spacing-24: 24px;
-    --spacing-32: 32px;
-    --spacing-40: 40px;
-    --spacing-48: 48px;
-    --spacing-56: 56px;
-    --spacing-64: 64px;
-    --spacing-80: 80px;
-    --spacing-96: 96px;
-    --spacing-128: 128px;
+    /* Warm oklch-tinted layered shadows */
+    --shadow-subtle: rgb(237, 234, 228) 0px 0px 0px 1px, oklch(0.23 0.002 98 / 0.04) 0px 1px 1px -0.5px, oklch(0.23 0.002 98 / 0.04) 0px 3px 3px -1.5px, oklch(0.23 0.002 98 / 0.04) 0px 6px 6px -3px, oklch(0.23 0.002 98 / 0.02) 0px 12px 12px -6px;
+    --shadow-subtle-2: oklch(0.958 0.007 98) 0px 0px 0px 1px, oklch(0.23 0.002 98 / 0.02) 0px 1px 1px -0.5px, oklch(0.23 0.002 98 / 0.02) 0px 3px 3px -1.5px, oklch(0.23 0.002 98 / 0.02) 0px 6px 6px -3px, oklch(0.23 0.002 98 / 0.01) 0px 12px 12px -6px;
+    --shadow-subtle-3: oklch(0.876 0.011 98) 0px 0px 0px 1px, oklch(0.23 0.002 98 / 0.04) 0px 1px 1px -0.5px, oklch(0.23 0.002 98 / 0.04) 0px 3px 3px -1.5px, oklch(0.23 0.002 98 / 0.04) 0px 6px 6px -3px, oklch(0.23 0.002 98 / 0.02) 0px 12px 12px -6px, oklch(0.23 0.002 98 / 0.02) 0px 24px 24px -12px;
+    --shadow-subtle-4: oklch(0.23 0.002 98 / 0.02) 0px 1px 1px -0.5px, oklch(0.23 0.002 98 / 0.02) 0px 3px 3px -1.5px, oklch(0.23 0.002 98 / 0.02) 0px 6px 6px -3px, oklch(0.23 0.002 98 / 0.01) 0px 12px 12px -6px;
 
-    --page-max-width: 1200px;
-    --section-gap: 64px;
-    --card-padding: 16px;
-    --element-gap: 8px;
+    /* Surfaces */
+    --surface-twilight-sky: #190922;
+    --surface-parchment-canvas: #f8f7f2;
+    --surface-linen-card: #edeae4;
+    --surface-paper-white: #ffffff;
 
-    --radius-md: 4px;
-    --radius-lg: 8px;
-    --radius-2xl: 16px;
-    --radius-3xl: 32px;
-    --radius-full: 1000px;
-    --radius-cards: 16px;
-    --radius-badges: 1000px;
-    --radius-inputs: 8px;
-    --radius-buttons: 1000px;
-    --radius-large-cards: 32px;
+    /* Semantic App Mappings (Parchment Cream Light Default) */
+    --bg-canvas: #f8f7f2;
+    --bg-surface: #ffffff;
+    --bg-subtle: #edeae4;
+    --bg-chrome: #f8f7f2;
+    --bg-raised: #ffffff;
 
-    --surface-page-canvas: #fcfcf7;
-    --surface-card-surface: #eeeee9;
-    --surface-dark-section: #1c3a13;
-    --surface-accent-highlight: #d3fa99;
+    --border-line: #d8d6ce;
+    --border-strong: #43423e;
 
-    /* Semantic App Mappings (Light Default) */
-    --bg-canvas: #fcfcf7;
-    --bg-surface: #fcfcf7;
-    --bg-subtle: #eeeee9;
-    --bg-chrome: #fcfcf7;
-    --bg-raised: #fcfcf7;
+    --text-strong: #1d1d1c;
+    --text-body: #43423e;
+    --text-muted: #7a7974;
 
-    --border-line: rgba(28, 58, 19, 0.14);
-    --border-strong: #1c3a13;
+    /* Neutral filled action button per Passionfroot Do/Don't rules */
+    --brand-primary: #1d1d1c;
+    --brand-hover: #43423e;
+    --brand-soft: #f3e8ff;
+    --brand-text: #8200db;
+    --on-brand: #ffffff;
 
-    --text-strong: #1c3a13;
-    --text-body: #1c3a13;
-    --text-muted: #666666;
+    --gold-accent: #ffe747;
+    --gold-soft: #f3e8ff;
+    --gold-text: #8200db;
+    --terracotta-accent: #ff9147;
 
-    --brand-primary: #1c3a13;
-    --brand-hover: #142c0d;
-    --brand-soft: #eeeee9;
-    --brand-text: #1c3a13;
-    --on-brand: #fcfcf7;
-
-    --gold-accent: #d3fa99;
-    --gold-soft: #d3fa99;
-    --gold-text: #1c3a13;
-    --terracotta-accent: #757c5d;
-
-    --status-ok: #1c3a13;
-    --status-ok-bg: #d3fa99;
-    --status-warn: #1c3a13;
-    --status-warn-bg: #eeeee9;
-    --status-danger: #991b1b;
+    --status-ok: #007a2e;
+    --status-ok-bg: #dcfce7;
+    --status-warn: #8a4b00;
+    --status-warn-bg: #fef3c7;
+    --status-danger: #b91c1c;
     --status-danger-bg: #fee2e2;
 
-    /* Intentionally shadowless elevation */
-    --shadow-card: none;
-    --shadow-elevated: none;
+    --shadow-card: var(--shadow-subtle-2);
+    --shadow-elevated: var(--shadow-subtle);
 
     --dur-fast: 0.14s;
     --dur-base: 0.36s;
@@ -137,45 +126,48 @@
   }
 
   [data-theme="dark"] {
-    /* Seed Forest Depths Night Palette */
-    --bg-canvas: #10230b;
-    --bg-surface: #152c0f;
-    --bg-subtle: #1c3a13;
-    --bg-chrome: #10230b;
-    --bg-raised: #234519;
+    /* Twilight Dusk Library Dark Mode */
+    --bg-canvas: #190922;
+    --bg-surface: #241230;
+    --bg-subtle: #2f1a3f;
+    --bg-chrome: #190922;
+    --bg-raised: #3a234c;
 
-    --border-line: rgba(252, 252, 247, 0.14);
-    --border-strong: rgba(252, 252, 247, 0.55);
+    --border-line: rgba(248, 247, 242, 0.14);
+    --border-strong: rgba(248, 247, 242, 0.32);
 
-    --text-strong: #fcfcf7;
-    --text-body: #e4e8df;
-    --text-muted: #a8b4a2;
+    --text-strong: #f8f7f2;
+    --text-body: #e5e0ea;
+    --text-muted: #b6aec0;
 
-    --brand-primary: #d3fa99;
-    --brand-hover: #c2f07d;
-    --brand-soft: rgba(211, 250, 153, 0.16);
-    --brand-text: #d3fa99;
-    --on-brand: #1c3a13;
+    --brand-primary: #ffffff;
+    --brand-hover: #f8f7f2;
+    --brand-soft: rgba(178, 107, 245, 0.22);
+    --brand-text: #dab2ff;
+    --on-brand: #1d1d1c;
 
-    --gold-accent: #d3fa99;
-    --gold-soft: #d3fa99;
-    --gold-text: #1c3a13;
-    --terracotta-accent: #698e79;
+    --gold-accent: #ffe747;
+    --gold-soft: rgba(178, 107, 245, 0.22);
+    --gold-text: #dab2ff;
+    --terracotta-accent: #ff9147;
 
-    --status-ok: #1c3a13;
-    --status-ok-bg: #d3fa99;
-    --status-warn: #fcfcf7;
-    --status-warn-bg: rgba(159, 153, 91, 0.25);
-    --status-danger: #fecaca;
-    --status-danger-bg: rgba(153, 27, 27, 0.35);
+    --status-ok: #58df8c;
+    --status-ok-bg: rgba(88, 223, 140, 0.18);
+    --status-warn: #ffe747;
+    --status-warn-bg: rgba(255, 231, 71, 0.16);
+    --status-danger: #fda4af;
+    --status-danger-bg: rgba(238, 89, 104, 0.22);
 
-    --shadow-card: none;
-    --shadow-elevated: none;
+    --shadow-subtle: rgba(255, 255, 255, 0.08) 0px 0px 0px 1px, rgba(0, 0, 0, 0.35) 0px 10px 24px -8px;
+    --shadow-subtle-2: rgba(255, 255, 255, 0.08) 0px 0px 0px 1px, rgba(0, 0, 0, 0.25) 0px 6px 16px -6px;
+    --shadow-subtle-3: rgba(255, 255, 255, 0.14) 0px 0px 0px 1px, rgba(0, 0, 0, 0.35) 0px 12px 24px -8px;
+    --shadow-card: var(--shadow-subtle-2);
+    --shadow-elevated: var(--shadow-subtle);
   }
 
   ::selection {
-    background-color: #d3fa99;
-    color: #1c3a13;
+    background-color: #f3e8ff;
+    color: #1d1d1c;
   }
 
   a {
@@ -184,7 +176,7 @@
 
   button,
   a.cta-press {
-    transition-property: transform, background-color, border-color, color, opacity;
+    transition-property: transform, background-color, border-color, color, opacity, box-shadow;
     transition-duration: 140ms;
     transition-timing-function: var(--ease-out);
   }
@@ -198,8 +190,9 @@
   body {
     background-color: var(--bg-canvas);
     color: var(--text-strong);
-    font-family: var(--font-seed-sans);
-    font-feature-settings: "ss05" on;
+    font-family: var(--font-nunito-sans);
+    font-feature-settings: "kern" on, "liga" on;
+    letter-spacing: -0.011em;
     margin: 0;
     padding: 0;
     overflow-x: hidden;
@@ -208,8 +201,14 @@
     transition: background-color 0.2s ease, color 0.2s ease;
   }
 
+  .font-serif,
+  .font-display {
+    font-family: var(--font-new-kansas);
+    font-feature-settings: "calt" on, "kern" on, "liga" on;
+  }
+
   *:focus-visible {
-    outline: 2px solid var(--brand-primary);
+    outline: 2px solid #b26bf5;
     outline-offset: 2px;
   }
 
@@ -217,9 +216,54 @@
   code,
   pre,
   .tabular-nums {
-    font-family: var(--font-seed-sans-mono);
-    letter-spacing: 0.015em;
+    font-family: var(--font-mono-ref);
     font-variant-numeric: tabular-nums;
+  }
+}
+
+/* Signature Twilight Sky Atmospheric Surface (Twilight Indigo -> Deep Violet -> Pink -> Coral) */
+.pf-twilight-sky {
+  background-color: #190922;
+  background-image:
+    radial-gradient(62% 52% at 18% 12%, rgba(130, 0, 219, 0.56), transparent 72%),
+    radial-gradient(58% 58% at 82% 24%, rgba(178, 107, 245, 0.42), transparent 70%),
+    radial-gradient(75% 48% at 50% 92%, rgba(255, 145, 71, 0.52), transparent 68%),
+    radial-gradient(64% 46% at 78% 82%, rgba(247, 136, 210, 0.48), transparent 65%),
+    linear-gradient(180deg, #190922 0%, #2e1146 38%, #6d2691 68%, #d2629d 88%, #ff9147 100%);
+}
+
+.pf-twilight-band {
+  background-color: #190922;
+  background-image:
+    radial-gradient(54% 62% at 15% 20%, rgba(130, 0, 219, 0.46), transparent 70%),
+    radial-gradient(60% 55% at 88% 85%, rgba(255, 145, 71, 0.46), transparent 68%),
+    radial-gradient(50% 50% at 62% 38%, rgba(247, 136, 210, 0.34), transparent 70%),
+    linear-gradient(160deg, #190922 0%, #371558 48%, #8f39a8 78%, #ee5968 100%);
+}
+
+.pf-starfield {
+  background-image:
+    radial-gradient(1.5px 1.5px at 12% 18%, rgba(248, 247, 242, 0.65) 50%, transparent 100%),
+    radial-gradient(1px 1px at 26% 10%, rgba(248, 247, 242, 0.5) 50%, transparent 100%),
+    radial-gradient(1.5px 1.5px at 44% 14%, rgba(218, 178, 255, 0.7) 50%, transparent 100%),
+    radial-gradient(1px 1px at 66% 12%, rgba(248, 247, 242, 0.55) 50%, transparent 100%),
+    radial-gradient(1.5px 1.5px at 84% 20%, rgba(255, 231, 71, 0.6) 50%, transparent 100%),
+    radial-gradient(1px 1px at 92% 34%, rgba(248, 247, 242, 0.45) 50%, transparent 100%),
+    radial-gradient(1px 1px at 8% 36%, rgba(248, 247, 242, 0.45) 50%, transparent 100%);
+}
+
+@layer utilities {
+  .shadow-pf-card {
+    box-shadow: var(--shadow-subtle);
+  }
+  .shadow-pf-content {
+    box-shadow: var(--shadow-subtle-2);
+  }
+  .shadow-pf-btn {
+    box-shadow: var(--shadow-subtle-3);
+  }
+  .shadow-pf-soft {
+    box-shadow: var(--shadow-subtle-4);
   }
 }
 
@@ -256,7 +300,7 @@
   }
 }
 
-/* Custom Scrollbar mapped to active Seed palette */
+/* Warm scrollbar */
 ::-webkit-scrollbar {
   width: 7px;
   height: 7px;
@@ -266,36 +310,35 @@
 }
 ::-webkit-scrollbar-thumb {
   background: var(--border-line);
-  border-radius: 1000px;
+  border-radius: 9999px;
 }
 ::-webkit-scrollbar-thumb:hover {
   background: var(--text-muted);
 }
 
-/* Reusable PP BUMI MAS Semantic Surface & Control Utilities */
+/* Reusable Semantic Utilities */
 .erp-surface {
   background-color: var(--bg-surface);
   border: 1px solid var(--border-line);
-  border-radius: 16px;
+  border-radius: 12px;
   color: var(--text-strong);
-  box-shadow: none;
+  box-shadow: var(--shadow-subtle-2);
 }
 
 .erp-subtle-panel {
   background-color: var(--bg-subtle);
   border: 1px solid var(--border-line);
-  border-radius: 16px;
+  border-radius: 12px;
   color: var(--text-strong);
-  box-shadow: none;
 }
 
 .erp-btn-primary {
   background-color: var(--brand-primary);
   color: var(--on-brand);
-  border: 1.5px solid transparent;
-  border-radius: 1000px;
-  font-weight: 400;
-  box-shadow: none;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  font-weight: 500;
+  box-shadow: var(--shadow-subtle-3);
   transition: background-color 0.16s ease, transform 0.14s var(--ease-out);
 }
 .erp-btn-primary:hover {
@@ -305,10 +348,10 @@
 .erp-btn-secondary {
   background-color: var(--bg-surface);
   color: var(--text-strong);
-  border: 1.5px solid var(--border-strong);
-  border-radius: 1000px;
-  font-weight: 400;
-  box-shadow: none;
+  border: 1px solid var(--border-strong);
+  border-radius: 12px;
+  font-weight: 500;
+  box-shadow: var(--shadow-subtle-2);
   transition: background-color 0.16s ease, border-color 0.16s ease;
 }
 .erp-btn-secondary:hover {
@@ -318,22 +361,20 @@
 .erp-input {
   background-color: var(--bg-surface);
   color: var(--text-strong);
-  border: 1.5px solid var(--border-strong);
-  border-radius: 8px;
+  border: 1px solid var(--border-line);
+  border-radius: 12px;
   transition: border-color 0.15s ease, background-color 0.15s ease;
 }
 .erp-input::placeholder {
-  color: var(--text-muted);
+  color: #99978f;
 }
 .erp-input:focus {
-  background-color: var(--bg-surface);
-  border-color: var(--brand-primary);
+  border-color: #b26bf5;
 }
 
 /* ============================================================================
-   UNIFIED OPERATIONAL WORKSPACE HARMONY (SEED BOTANICAL-CLINICAL LIGHT & DARK)
-   Flat, shadowless surfaces on Snow White (#fcfcf7), Warm Stone (#eeeee9),
-   and Forest Depths (#1c3a13).
+   UNIFIED OPERATIONAL WORKSPACE HARMONY (PASSIONFROOT PARCHMENT & TWILIGHT)
+   Compact 12px radii, Sand Gray borders, warm oklch-tinted layered shadows.
    ============================================================================ */
 .erp-workspace {
   color: var(--text-strong);
@@ -375,8 +416,11 @@
   border-color: var(--border-line) !important;
 }
 
-/* Seed Radii & Shadowless Rule across internal ERP modules */
-.erp-workspace .rounded-2xl,
+/* Passionfroot 12px / 16px Shape Discipline + Warm oklch Shadows */
+.erp-workspace .rounded-2xl {
+  border-radius: 12px !important;
+}
+
 .erp-workspace .rounded-3xl {
   border-radius: 16px !important;
 }
@@ -385,42 +429,45 @@
   border-radius: 12px !important;
 }
 
-.erp-workspace .shadow,
 .erp-workspace .shadow-sm,
-.erp-workspace .shadow-md,
+.erp-workspace .shadow,
+.erp-workspace .shadow-md {
+  box-shadow: var(--shadow-subtle-2) !important;
+}
+
 .erp-workspace .shadow-lg,
 .erp-workspace .shadow-xl,
 .erp-workspace .shadow-2xl {
-  box-shadow: none !important;
+  box-shadow: var(--shadow-subtle) !important;
 }
 
-/* Map legacy #0f3e2e primary actions/headers to Seed Forest Depths (#1c3a13) */
+/* Map legacy #0f3e2e actions/headers to Ink Black / Twilight Indigo */
 .erp-workspace .text-\[\#0f3e2e\] {
   color: var(--brand-text) !important;
 }
 
 html[data-theme="light"] .erp-workspace .bg-\[\#0f3e2e\] {
-  background-color: #1c3a13 !important;
-  color: #fcfcf7 !important;
+  background-color: #1d1d1c !important;
+  color: #ffffff !important;
 }
 
 html[data-theme="dark"] .erp-workspace .bg-\[\#0f3e2e\] {
-  background-color: #1c3a13 !important;
-  color: #fcfcf7 !important;
-  border-color: rgba(252, 252, 247, 0.16) !important;
+  background-color: #2f1a3f !important;
+  color: #f8f7f2 !important;
+  border-color: rgba(248, 247, 242, 0.16) !important;
 }
 
 html[data-theme="dark"] .erp-workspace .bg-\[\#08251b\] {
-  background-color: #10230b !important;
+  background-color: #190922 !important;
 }
 
 .erp-workspace input:not([type="checkbox"]):not([type="radio"]):not(.keep-native-bg),
 .erp-workspace select,
 .erp-workspace textarea {
-  background-color: var(--bg-subtle);
+  background-color: var(--bg-surface);
   color: var(--text-strong);
   border-color: var(--border-line);
-  border-radius: 8px;
+  border-radius: 12px;
 }
 
 .erp-workspace input::placeholder,
@@ -434,24 +481,24 @@ html[data-theme="dark"] .erp-workspace .bg-\[\#08251b\] {
 }
 
 html[data-theme="light"] .erp-workspace tbody tr:hover {
-  background-color: rgba(28, 58, 19, 0.03);
+  background-color: rgba(29, 29, 28, 0.03);
 }
 
 html[data-theme="dark"] .erp-workspace tbody tr:hover {
-  background-color: rgba(252, 252, 247, 0.04);
+  background-color: rgba(248, 247, 242, 0.04);
 }
 
 /* Status tint surfaces cleanly adapted in Dark theme */
 html[data-theme="dark"] .erp-workspace .bg-emerald-50,
 html[data-theme="dark"] .erp-workspace .bg-emerald-50\/60,
 html[data-theme="dark"] .erp-workspace .bg-emerald-100 {
-  background-color: rgba(211, 250, 153, 0.14) !important;
-  border-color: rgba(211, 250, 153, 0.30) !important;
+  background-color: rgba(88, 223, 140, 0.16) !important;
+  border-color: rgba(88, 223, 140, 0.32) !important;
 }
 html[data-theme="dark"] .erp-workspace .text-emerald-900,
 html[data-theme="dark"] .erp-workspace .text-emerald-800,
 html[data-theme="dark"] .erp-workspace .text-emerald-700 {
-  color: #d3fa99 !important;
+  color: #58df8c !important;
 }
 
 html[data-theme="dark"] .erp-workspace .bg-amber-50,
@@ -460,52 +507,51 @@ html[data-theme="dark"] .erp-workspace .bg-amber-100,
 html[data-theme="dark"] .erp-workspace .bg-yellow-50,
 html[data-theme="dark"] .erp-workspace .bg-yellow-100,
 html[data-theme="dark"] .erp-workspace .bg-orange-100 {
-  background-color: rgba(159, 153, 91, 0.18) !important;
-  border-color: rgba(159, 153, 91, 0.36) !important;
+  background-color: rgba(255, 231, 71, 0.14) !important;
+  border-color: rgba(255, 231, 71, 0.3) !important;
 }
 html[data-theme="dark"] .erp-workspace .text-amber-950,
 html[data-theme="dark"] .erp-workspace .text-amber-900,
 html[data-theme="dark"] .erp-workspace .text-amber-800,
 html[data-theme="dark"] .erp-workspace .text-yellow-900,
 html[data-theme="dark"] .erp-workspace .text-orange-900 {
-  color: #fcfcf7 !important;
+  color: #ffe747 !important;
 }
 
 html[data-theme="dark"] .erp-workspace .bg-red-50,
 html[data-theme="dark"] .erp-workspace .bg-red-100,
 html[data-theme="dark"] .erp-workspace .bg-rose-50,
 html[data-theme="dark"] .erp-workspace .bg-rose-100 {
-  background-color: rgba(239, 68, 68, 0.16) !important;
-  border-color: rgba(239, 68, 68, 0.34) !important;
+  background-color: rgba(238, 89, 104, 0.18) !important;
+  border-color: rgba(238, 89, 104, 0.35) !important;
 }
 html[data-theme="dark"] .erp-workspace .text-red-900,
 html[data-theme="dark"] .erp-workspace .text-red-800,
 html[data-theme="dark"] .erp-workspace .text-red-700,
 html[data-theme="dark"] .erp-workspace .text-rose-900,
 html[data-theme="dark"] .erp-workspace .text-rose-700 {
-  color: #fecaca !important;
+  color: #fda4af !important;
 }
 
 html[data-theme="dark"] .erp-workspace .bg-blue-50,
 html[data-theme="dark"] .erp-workspace .bg-blue-50\/60,
 html[data-theme="dark"] .erp-workspace .bg-blue-100,
 html[data-theme="dark"] .erp-workspace .bg-indigo-50 {
-  background-color: rgba(105, 142, 121, 0.18) !important;
-  border-color: rgba(105, 142, 121, 0.36) !important;
+  background-color: rgba(178, 107, 245, 0.18) !important;
+  border-color: rgba(178, 107, 245, 0.36) !important;
 }
 html[data-theme="dark"] .erp-workspace .text-blue-950,
 html[data-theme="dark"] .erp-workspace .text-blue-900,
 html[data-theme="dark"] .erp-workspace .text-blue-800,
 html[data-theme="dark"] .erp-workspace .text-indigo-900 {
-  color: #fcfcf7 !important;
+  color: #dab2ff !important;
 }
 
-/* Keep Stageshow stages cleanly isolated */
 .ss-fit {
   max-width: 100%;
 }
 
-/* Adapt legacy dark-only card classes (CalendarScreen) to Seed Light and Dark themes */
+/* Adapt legacy CalendarScreen dark cards cleanly */
 .erp-workspace .bg-\[\#1e1e2a\],
 .erp-workspace .bg-\[\#1e1e2a\]\/90 {
   background-color: var(--bg-surface) !important;
@@ -544,7 +590,7 @@ html[data-theme="light"] .erp-workspace .bg-\[\#272735\] .text-white:not([class*
 
 html[data-theme="light"] .erp-workspace .bg-\[\#1e1e2a\] .text-emerald-400,
 html[data-theme="light"] .erp-workspace .bg-\[\#272735\] .text-emerald-400 {
-  color: var(--brand-text) !important;
+  color: var(--status-ok) !important;
 }
 
 html[data-theme="light"] .erp-workspace .bg-\[\#1e1e2a\] .text-amber-300,
@@ -553,7 +599,7 @@ html[data-theme="light"] .erp-workspace .bg-\[\#1e1e2a\] .text-amber-400 {
   color: var(--text-strong) !important;
 }
 
-/* Thermal & Dot-Matrix Slip Print Styles (Preserved verbatim for scale tickets) */
+/* Thermal & Dot-Matrix Slip Print Styles */
 @media print {
   body * {
     visibility: hidden;

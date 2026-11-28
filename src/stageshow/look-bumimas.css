@@ -1,113 +1,113 @@
-/* PP BUMI MAS Stageshow Look Tokens (Seed Botanical-Clinical Light & Forest Depths Dark) */
+/* PP BUMI MAS Stageshow Look Tokens (Passionfroot Parchment Cream & Twilight Dusk) */
 
 .look-bumimas .ss-stage {
-  --ss-canvas: #fcfcf7;
-  --ss-surface: #fcfcf7;
-  --ss-chrome: #fcfcf7;
-  --ss-well: #eeeee9;
-  --ss-raised: #fcfcf7;
+  --ss-canvas: #f8f7f2;
+  --ss-surface: #ffffff;
+  --ss-chrome: #f8f7f2;
+  --ss-well: #edeae4;
+  --ss-raised: #ffffff;
 
-  --ss-ink-1: rgba(28, 58, 19, 0.04);
-  --ss-ink-2: rgba(28, 58, 19, 0.08);
-  --ss-ink-3: rgba(28, 58, 19, 0.12);
-  --ss-fill: #e3e5dd;
-  --ss-ink-4: rgba(28, 58, 19, 0.18);
-  --ss-ink-5: rgba(28, 58, 19, 0.28);
+  --ss-ink-1: rgba(29, 29, 28, 0.04);
+  --ss-ink-2: rgba(29, 29, 28, 0.07);
+  --ss-ink-3: rgba(29, 29, 28, 0.11);
+  --ss-fill: #edeae4;
+  --ss-ink-4: rgba(29, 29, 28, 0.18);
+  --ss-ink-5: rgba(29, 29, 28, 0.26);
 
-  --ss-line: rgba(28, 58, 19, 0.14);
-  --ss-line-faint: rgba(28, 58, 19, 0.08);
+  --ss-line: #d8d6ce;
+  --ss-line-faint: rgba(29, 29, 28, 0.08);
 
-  --ss-text-strong: #1c3a13;
-  --ss-text: #1c3a13;
-  --ss-text-faint: #666666;
+  --ss-text-strong: #1d1d1c;
+  --ss-text: #43423e;
+  --ss-text-faint: #7a7974;
 
-  --ss-icon: #1c3a13;
-  --ss-icon-faint: #666666;
+  --ss-icon: #43423e;
+  --ss-icon-faint: #99978f;
 
-  --ss-accent: #1c3a13;
-  --ss-accent-2: #698e79;
-  --ss-accent-soft: #eeeee9;
-  --ss-accent-text: #1c3a13;
+  --ss-accent: #1d1d1c;
+  --ss-accent-2: #b26bf5;
+  --ss-accent-soft: #f3e8ff;
+  --ss-accent-text: #8200db;
 
-  --ss-success: #1c3a13;
-  --ss-success-soft: #d3fa99;
-  --ss-success-text: #1c3a13;
+  --ss-success: #00a63e;
+  --ss-success-soft: #dcfce7;
+  --ss-success-text: #007a2e;
 
-  --ss-warning: #757c5d;
-  --ss-warning-soft: #eeeee9;
-  --ss-warning-text: #1c3a13;
+  --ss-warning: #eb6928;
+  --ss-warning-soft: #fef3c7;
+  --ss-warning-text: #8a4b00;
 
-  --ss-danger: #991b1b;
+  --ss-danger: #ee5968;
   --ss-danger-soft: #fee2e2;
-  --ss-danger-text: #991b1b;
+  --ss-danger-text: #b91c1c;
 
-  --ss-font: 'Inter', ui-sans-serif, system-ui, sans-serif;
+  --ss-font: 'Nunito Sans', ui-sans-serif, system-ui, sans-serif;
   --ss-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Consolas, monospace;
 
-  --ss-radius-sm: 8px;
+  --ss-radius-sm: 12px;
   --ss-radius-md: 12px;
-  --ss-radius-lg: 16px;
+  --ss-radius-lg: 12px;
   --ss-radius-window: 16px;
-  --ss-radius-pill: 1000px;
+  --ss-radius-pill: 9999px;
 
   --ss-control: 34px;
   --ss-row: 28px;
 
-  --ss-shadow-window: 0 0 0 1px rgba(28, 58, 19, 0.12);
-  --ss-shadow-float: 0 0 0 1px rgba(28, 58, 19, 0.14);
-  --ss-shadow-card: 0 0 0 1px rgba(28, 58, 19, 0.1);
-  --ss-shadow-hero: 0 0 0 1px rgba(28, 58, 19, 0.14);
-  --ss-shadow-lift: 0 0 0 1px rgba(28, 58, 19, 0.14);
-  --ss-shadow-satellite: 0 0 0 1px rgba(28, 58, 19, 0.14);
-  --ss-shadow-ground: none;
+  --ss-shadow-window: var(--shadow-subtle);
+  --ss-shadow-float: var(--shadow-subtle);
+  --ss-shadow-card: var(--shadow-subtle-2);
+  --ss-shadow-hero: var(--shadow-subtle);
+  --ss-shadow-lift: var(--shadow-subtle-3);
+  --ss-shadow-satellite: var(--shadow-subtle);
+  --ss-shadow-ground: var(--shadow-subtle-2);
 }
 
 .look-bumimas .ss-stage[data-theme="dark"] {
-  --ss-canvas: #10230b;
-  --ss-surface: #152c0f;
-  --ss-chrome: #10230b;
-  --ss-well: #1c3a13;
-  --ss-raised: #234519;
+  --ss-canvas: #190922;
+  --ss-surface: #241230;
+  --ss-chrome: #190922;
+  --ss-well: #2f1a3f;
+  --ss-raised: #3a234c;
 
-  --ss-ink-1: rgba(252, 252, 247, 0.05);
-  --ss-ink-2: rgba(252, 252, 247, 0.09);
-  --ss-ink-3: rgba(252, 252, 247, 0.14);
-  --ss-fill: #234519;
-  --ss-ink-4: rgba(252, 252, 247, 0.2);
-  --ss-ink-5: rgba(252, 252, 247, 0.28);
+  --ss-ink-1: rgba(248, 247, 242, 0.05);
+  --ss-ink-2: rgba(248, 247, 242, 0.09);
+  --ss-ink-3: rgba(248, 247, 242, 0.14);
+  --ss-fill: #3a234c;
+  --ss-ink-4: rgba(248, 247, 242, 0.22);
+  --ss-ink-5: rgba(248, 247, 242, 0.3);
 
-  --ss-line: rgba(252, 252, 247, 0.14);
-  --ss-line-faint: rgba(252, 252, 247, 0.08);
+  --ss-line: rgba(248, 247, 242, 0.15);
+  --ss-line-faint: rgba(248, 247, 242, 0.08);
 
-  --ss-text-strong: #fcfcf7;
-  --ss-text: #e4e8df;
-  --ss-text-faint: #a8b4a2;
+  --ss-text-strong: #f8f7f2;
+  --ss-text: #e5e0ea;
+  --ss-text-faint: #b6aec0;
 
-  --ss-icon: #e4e8df;
-  --ss-icon-faint: #a8b4a2;
+  --ss-icon: #e5e0ea;
+  --ss-icon-faint: #b6aec0;
 
-  --ss-accent: #d3fa99;
-  --ss-accent-2: #698e79;
-  --ss-accent-soft: rgba(211, 250, 153, 0.16);
-  --ss-accent-text: #d3fa99;
+  --ss-accent: #b26bf5;
+  --ss-accent-2: #f788d2;
+  --ss-accent-soft: rgba(178, 107, 245, 0.22);
+  --ss-accent-text: #dab2ff;
 
-  --ss-success: #d3fa99;
-  --ss-success-soft: rgba(211, 250, 153, 0.18);
-  --ss-success-text: #d3fa99;
+  --ss-success: #58df8c;
+  --ss-success-soft: rgba(88, 223, 140, 0.18);
+  --ss-success-text: #58df8c;
 
-  --ss-warning: #9f995b;
-  --ss-warning-soft: rgba(159, 153, 91, 0.2);
-  --ss-warning-text: #fcfcf7;
+  --ss-warning: #ffe747;
+  --ss-warning-soft: rgba(255, 231, 71, 0.16);
+  --ss-warning-text: #ffe747;
 
-  --ss-danger: #fecaca;
-  --ss-danger-soft: rgba(153, 27, 27, 0.35);
-  --ss-danger-text: #fecaca;
+  --ss-danger: #ee5968;
+  --ss-danger-soft: rgba(238, 89, 104, 0.22);
+  --ss-danger-text: #fda4af;
 
-  --ss-shadow-window: 0 0 0 1px rgba(252, 252, 247, 0.14);
-  --ss-shadow-float: 0 0 0 1px rgba(252, 252, 247, 0.16);
-  --ss-shadow-card: 0 0 0 1px rgba(252, 252, 247, 0.12);
-  --ss-shadow-hero: 0 0 0 1px rgba(252, 252, 247, 0.14);
-  --ss-shadow-lift: 0 0 0 1px rgba(252, 252, 247, 0.14);
-  --ss-shadow-satellite: 0 0 0 1px rgba(252, 252, 247, 0.14);
+  --ss-shadow-window: rgba(255, 255, 255, 0.1) 0px 0px 0px 1px, rgba(0, 0, 0, 0.35) 0px 12px 24px -8px;
+  --ss-shadow-float: rgba(255, 255, 255, 0.1) 0px 0px 0px 1px, rgba(0, 0, 0, 0.35) 0px 12px 24px -8px;
+  --ss-shadow-card: rgba(255, 255, 255, 0.08) 0px 0px 0px 1px;
+  --ss-shadow-hero: rgba(255, 255, 255, 0.1) 0px 0px 0px 1px, rgba(0, 0, 0, 0.4) 0px 16px 32px -10px;
+  --ss-shadow-lift: rgba(255, 255, 255, 0.12) 0px 0px 0px 1px;
+  --ss-shadow-satellite: rgba(255, 255, 255, 0.12) 0px 0px 0px 1px;
   --ss-shadow-ground: none;
 }

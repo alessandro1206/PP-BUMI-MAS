@@ -35,32 +35,32 @@ export const OwnerH1HutangScreen: React.FC = () => {
   return (
     <div className="max-w-7xl mx-auto px-4 py-8 space-y-6">
       {/* Top Banner */}
-      <div className="bg-[#1c3a13] text-[#fcfcf7] p-6 rounded-card flex flex-col md:flex-row md:items-center justify-between gap-4 relative overflow-hidden">
+      <div className="pf-twilight-band text-[#f8f7f2] p-6 rounded-[16px] flex flex-col md:flex-row md:items-center justify-between gap-4 relative overflow-hidden shadow-pf-card">
         <div className="flex items-center space-x-4">
           <button 
             onClick={() => { setRole('OWNER'); setActiveScreen('SCREEN_13'); }}
-            className="p-2.5 bg-transparent rounded-full border-[1.5px] border-[#fcfcf7] hover:bg-[#fcfcf7]/10 transition text-[#fcfcf7]"
+            className="p-2.5 bg-[#ffffff]/15 rounded-[12px] hover:bg-[#ffffff]/25 transition text-[#f8f7f2]"
           >
             <ArrowLeft className="w-5 h-5" />
           </button>
           <div>
             <div className="flex items-center space-x-2">
-              <span className="px-2.5 py-0.5 rounded-full text-[11px] font-mono font-medium bg-[#d3fa99] text-[#1c3a13] uppercase tracking-wider">
+              <span className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-[#ffe747] text-[#1d1d1c] uppercase tracking-wider">
                 KONSOL OWNER
               </span>
-              <span className="text-xs text-[#fcfcf7]/75 font-mono">&middot; POSISI REKAP HUTANG &amp; PIUTANG</span>
+              <span className="text-xs text-[#f8f7f2]/80 font-mono">&middot; POSISI REKAP HUTANG &amp; PIUTANG</span>
             </div>
-            <h1 className="text-2xl md:text-[32px] font-light tracking-[-0.02em] text-[#fcfcf7] mt-1">
+            <h1 className="font-serif text-[28px] md:text-[32px] font-normal tracking-[-0.013em] text-[#ffffff] mt-1 leading-[1.2]">
               Pengawasan Posisi Rekap Hutang &amp; Piutang Pabrik
             </h1>
           </div>
         </div>
 
         {/* Summary Stat Cards */}
-        <div className="flex items-center space-x-6 bg-[#142c0d] px-6 py-3 rounded-card">
+        <div className="flex items-center space-x-6 bg-[#190922]/70 px-6 py-3 rounded-[12px] border border-[#ffffff]/15">
           <div>
-            <div className="text-xs text-[#fcfcf7]/75 font-mono">Total Piutang Customer:</div>
-            <div className="text-lg font-medium font-mono text-[#d3fa99] tabular-nums">{formatRp(totalPiutangCustomer)}</div>
+            <div className="text-xs text-[#f8f7f2]/75 font-mono">Total Piutang Customer:</div>
+            <div className="text-lg font-semibold font-mono text-[#ffe747] tabular-nums">{formatRp(totalPiutangCustomer)}</div>
           </div>
           <div className="h-8 w-[1px] bg-slate-800"></div>
           <div>

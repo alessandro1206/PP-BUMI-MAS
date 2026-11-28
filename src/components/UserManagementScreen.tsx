@@ -174,22 +174,22 @@ export const UserManagementScreen: React.FC = () => {
   return (
     <div className="max-w-7xl mx-auto px-4 py-8 space-y-6">
       {/* Header Banner */}
-      <div className="bg-[#1c3a13] text-[#fcfcf7] p-6 rounded-card flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+      <div className="pf-twilight-band text-[#f8f7f2] p-6 rounded-[16px] flex flex-col md:flex-row justify-between items-start md:items-center gap-4 shadow-pf-card">
         <div className="flex items-center space-x-4">
-          <div className="w-12 h-12 rounded-full bg-[#142c0d] flex items-center justify-center text-[#d3fa99]">
+          <div className="w-12 h-12 rounded-[12px] bg-[#ffffff]/15 border border-[#ffffff]/20 flex items-center justify-center text-[#ffe747]">
             <Key className="w-6 h-6" />
           </div>
           <div>
             <div className="flex items-center space-x-2">
-              <span className="px-2.5 py-0.5 rounded-full text-[11px] font-mono font-medium bg-[#d3fa99] text-[#1c3a13]">
+              <span className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-[#f3e8ff] text-[#8200db]">
                 PENGATURAN HAK AKSES
               </span>
-              <span className="text-xs text-[#fcfcf7]/75 font-mono">&middot; Fixed 3 Roles</span>
+              <span className="text-xs text-[#f8f7f2]/80 font-mono">&middot; Fixed 3 Roles</span>
             </div>
-            <h1 className="text-2xl md:text-[32px] font-light tracking-[-0.02em] mt-0.5 text-[#fcfcf7]">
+            <h1 className="font-serif text-[28px] md:text-[34px] font-normal tracking-[-0.013em] mt-0.5 text-[#ffffff] leading-[1.2]">
               Kelola User &amp; Password Staff
             </h1>
-            <p className="text-xs text-[#fcfcf7]/80">
+            <p className="text-xs text-[#f8f7f2]/85">
               Tambah, perbarui nama/password, atau kelola akun login untuk Owner, Admin Kantor (Admin 1), &amp; Checker Lapangan (Admin 2).
             </p>
           </div>
@@ -197,7 +197,7 @@ export const UserManagementScreen: React.FC = () => {
 
         <button
           onClick={handleOpenAddModal}
-          className="px-5 py-3 bg-[#d3fa99] hover:opacity-90 text-[#1c3a13] font-medium rounded-full transition flex items-center space-x-2 shrink-0 active:scale-[0.97]"
+          className="px-5 py-3 bg-[#ffffff] hover:bg-[#f8f7f2] text-[#1d1d1c] font-semibold rounded-[12px] shadow-pf-btn transition flex items-center space-x-2 shrink-0 active:scale-[0.97]"
         >
           <UserPlus className="w-5 h-5" />
           <span>+ Tambah Akun User</span>
