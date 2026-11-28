@@ -1,0 +1,97 @@
+/* PP BUMI MAS Stageshow Look Tokens (Light: Pagi Sawah Srono, Dark: Malam Kilang Ijen) */
+
+.look-bumimas .ss-stage {
+  --ss-canvas: #faf8f3;
+  --ss-surface: #ffffff;
+  --ss-chrome: #faf8f3;
+  --ss-well: #ece7db;
+  --ss-raised: #ffffff;
+
+  --ss-ink-1: rgba(21, 25, 22, 0.04);
+  --ss-ink-2: rgba(21, 25, 22, 0.07);
+  --ss-ink-3: rgba(21, 25, 22, 0.11);
+  --ss-fill: #e7e1d4;
+  --ss-ink-4: rgba(21, 25, 22, 0.15);
+  --ss-ink-5: rgba(21, 25, 22, 0.22);
+
+  --ss-line: rgba(21, 25, 22, 0.11);
+  --ss-line-faint: rgba(21, 25, 22, 0.06);
+
+  --ss-text-strong: #151916;
+  --ss-text: #434b44;
+  --ss-text-faint: #5a635b;
+
+  --ss-icon: #434b44;
+  --ss-icon-faint: #848e85;
+
+  --ss-accent: #173f2e;
+  --ss-accent-2: #245c43;
+  --ss-accent-soft: #e4efe8;
+  --ss-accent-text: #173f2e;
+
+  --ss-success: #15803d;
+  --ss-success-soft: #dcfce7;
+  --ss-success-text: #166534;
+
+  --ss-warning: #8a5a0a;
+  --ss-warning-soft: #fdf6e7;
+  --ss-warning-text: #8a5a0a;
+
+  --ss-danger: #9a3412;
+  --ss-danger-soft: #fcece4;
+  --ss-danger-text: #9a3412;
+
+  --ss-font: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
+  --ss-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Consolas, monospace;
+
+  --ss-radius-sm: 6px;
+  --ss-radius-md: 8px;
+  --ss-radius-lg: 10px;
+  --ss-radius-window: 12px;
+  --ss-radius-pill: 999px;
+
+  --ss-control: 34px;
+  --ss-row: 28px;
+}
+
+.look-bumimas .ss-stage[data-theme="dark"] {
+  --ss-canvas: #111613;
+  --ss-surface: #151b18;
+  --ss-chrome: #131916;
+  --ss-well: #0d110f;
+  --ss-raised: #1d2520;
+
+  --ss-ink-1: rgba(242, 239, 231, 0.06);
+  --ss-ink-2: rgba(242, 239, 231, 0.09);
+  --ss-ink-3: rgba(242, 239, 231, 0.13);
+  --ss-fill: #27312b;
+  --ss-ink-4: rgba(242, 239, 231, 0.17);
+  --ss-ink-5: rgba(242, 239, 231, 0.24);
+
+  --ss-line: rgba(242, 239, 231, 0.11);
+  --ss-line-faint: rgba(242, 239, 231, 0.07);
+
+  --ss-text-strong: #f2efe7;
+  --ss-text: #c6cec8;
+  --ss-text-faint: #96a198;
+
+  --ss-icon: #c6cec8;
+  --ss-icon-faint: #6c776e;
+
+  --ss-accent: #52b788;
+  --ss-accent-2: #74c69d;
+  --ss-accent-soft: rgba(82, 183, 136, 0.16);
+  --ss-accent-text: #74c69d;
+
+  --ss-success: #4ade80;
+  --ss-success-soft: rgba(74, 222, 128, 0.15);
+  --ss-success-text: #86efac;
+
+  --ss-warning: #eab308;
+  --ss-warning-soft: rgba(234, 179, 8, 0.16);
+  --ss-warning-text: #fde047;
+
+  --ss-danger: #fb923c;
+  --ss-danger-soft: rgba(251, 146, 60, 0.16);
+  --ss-danger-text: #fed7aa;
+}

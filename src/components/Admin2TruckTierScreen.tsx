@@ -163,7 +163,7 @@ export const Admin2TruckTierScreen: React.FC = () => {
             <option value="">[ Input Truk Manual / Tanpa DO ]</option>
             {activeDOs.map(d => (
               <option key={d.id} value={d.id}>
-                {d.do_number} — {d.customer_name} ({d.nopol || 'Tanpa Nopol'})
+                {d.do_number} · {d.customer_name} ({d.nopol || 'Tanpa Nopol'})
               </option>
             ))}
           </select>

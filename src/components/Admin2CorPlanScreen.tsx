@@ -128,7 +128,7 @@ export const Admin2CorPlanScreen: React.FC = () => {
       ) : (
         <div className="bg-amber-50 border border-amber-200 rounded-xl p-3 flex items-center justify-between text-xs">
           <span className="text-amber-900 font-medium">
-            💡 <strong>Rekomendasi Cor:</strong> Hitung kebutuhan bersih DO vs stok barang jadi di gudang.
+            <strong>Rekomendasi Cor:</strong> Hitung kebutuhan bersih DO vs stok barang jadi di gudang.
           </span>
           <button
             onClick={() => setActiveScreen('SCREEN_FINISHED_GOODS_BUFFER')}
@@ -192,7 +192,7 @@ export const Admin2CorPlanScreen: React.FC = () => {
               {todayDOs.map(doItem => (
                 <div key={doItem.id} className="bg-blue-50 rounded-xl p-3 border border-blue-100">
                   <div className="flex justify-between items-center mb-2">
-                    <div className="text-xs font-extrabold text-slate-900">{doItem.do_number} — {doItem.customer_name}</div>
+                    <div className="text-xs font-extrabold text-slate-900">{doItem.do_number} · {doItem.customer_name}</div>
                     <div className="text-sm font-extrabold text-[#0f3e2e]">{doItem.total_kg?.toLocaleString('id-ID')} KG</div>
                   </div>
                   <div className="space-y-1">

@@ -690,7 +690,7 @@ export const Admin1DeliveryOrderScreen: React.FC = () => {
                       <span className="text-[11px] font-bold text-[#10b981]">{doItem.do_number}</span>
                     </div>
 
-                    {/* Status Badge — Clickable for RENCANA_JADWAL */}
+                    {/* Status Badge - Clickable for RENCANA_JADWAL */}
                     {(doItem.status === 'RENCANA_JADWAL' || !doItem.status) ? (
                       <button
                         type="button"
@@ -734,7 +734,7 @@ export const Admin1DeliveryOrderScreen: React.FC = () => {
                     {doItem.items && doItem.items.length > 0 ? (
                       <ul className="list-disc pl-4 text-slate-600 space-y-0.5">
                         {doItem.items.map((it, i) => (
-                          <li key={i}>{it.product_name} — <strong>{it.qty} {it.unit}</strong> ({it.total_kg?.toLocaleString('id-ID')} KG)</li>
+                          <li key={i}>{it.product_name} · <strong>{it.qty} {it.unit}</strong> ({it.total_kg?.toLocaleString('id-ID')} KG)</li>
                         ))}
                       </ul>
                     ) : (
@@ -747,12 +747,12 @@ export const Admin1DeliveryOrderScreen: React.FC = () => {
                     <span className="text-slate-900 font-extrabold text-sm font-mono tabular-nums">{doItem.total_kg?.toLocaleString('id-ID')} KG</span>
                   </div>
 
-                  {/* Invoice Status & Price setting — hidden if TERKIRIM */}
+                  {/* Invoice Status & Price setting - hidden if TERKIRIM */}
                   {(doItem.status as string) === 'TERKIRIM' ? (
                     <div className="bg-emerald-50 p-2.5 rounded-lg border border-emerald-200 flex justify-between items-center text-xs">
                       <span className="text-emerald-800 font-bold text-[11px] flex items-center space-x-1">
                         <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
-                        <span>Sudah Terkirim — Invoice di Owner</span>
+                        <span>Sudah Terkirim - Invoice di Owner</span>
                       </span>
                       <span className="text-[10px] bg-emerald-700 text-white px-2 py-0.5 rounded font-bold font-mono">{(doItem as any).actual_ship_date || '-'}</span>
                     </div>
@@ -998,7 +998,7 @@ export const Admin1DeliveryOrderScreen: React.FC = () => {
                         9am bcamp 25 BM (Rencana Kirim BCAMP)
                       </span>
                       <span className="text-[10px] font-bold bg-amber-400 text-slate-950 px-1.5 py-0.2 rounded font-mono">
-                        Merek: BCAMP / DM — Total: 25 Ton (25.000 KG)
+                        Merek: BCAMP / DM · Total: 25 Ton (25.000 KG)
                       </span>
                     </div>
                     <span className="text-[10px] bg-emerald-700 text-white font-bold px-2 py-0.5 rounded font-mono">
@@ -1044,7 +1044,7 @@ export const Admin1DeliveryOrderScreen: React.FC = () => {
                         9am RBN 25 BM
                       </span>
                       <span className="text-[10px] font-bold bg-amber-400 text-[#0f3e2e] px-1.5 py-0.2 rounded font-mono">
-                        Merek: RBN — Total: 25 Ton (25.000 KG)
+                        Merek: RBN · Total: 25 Ton (25.000 KG)
                       </span>
                     </div>
                     <span className="text-[10px] bg-slate-200 text-slate-700 font-bold px-2 py-0.5 rounded">
@@ -1086,7 +1086,7 @@ export const Admin1DeliveryOrderScreen: React.FC = () => {
                         9am FNB 25 BM
                       </span>
                       <span className="text-[10px] font-bold bg-amber-400 text-[#0f3e2e] px-1.5 py-0.2 rounded font-mono">
-                        Merek: FNB — Total: 25 Ton (25.000 KG)
+                        Merek: FNB · Total: 25 Ton (25.000 KG)
                       </span>
                     </div>
                     <span className="text-[10px] bg-slate-200 text-slate-700 font-bold px-2 py-0.5 rounded">
@@ -1128,7 +1128,7 @@ export const Admin1DeliveryOrderScreen: React.FC = () => {
                         9am win 15 BM
                       </span>
                       <span className="text-[10px] font-bold bg-amber-400 text-[#0f3e2e] px-1.5 py-0.2 rounded font-mono">
-                        Merek: WIN 15 — Total: 15 Ton (15.000 KG)
+                        Merek: WIN 15 · Total: 15 Ton (15.000 KG)
                       </span>
                     </div>
                     <span className="text-[10px] bg-slate-200 text-slate-700 font-bold px-2 py-0.5 rounded">

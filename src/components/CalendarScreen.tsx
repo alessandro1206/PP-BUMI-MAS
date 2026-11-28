@@ -1069,7 +1069,7 @@ export const CalendarScreen: React.FC = () => {
                 <div className="space-y-1.5">
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-[#1e1e2a] text-emerald-400 border border-emerald-500/30">
-                      📅 {evt.date} • {evt.time || '09:00'} WIB
+                      {evt.date} · {evt.time || '09:00'} WIB
                     </span>
                     {getStatusBadge(evt.status)}
                     {evt.brand_aka && (

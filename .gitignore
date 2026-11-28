@@ -33,3 +33,4 @@ debug_plates/*.jpeg
 *.db
 *.sqlite
 .wrangler
+scratch/

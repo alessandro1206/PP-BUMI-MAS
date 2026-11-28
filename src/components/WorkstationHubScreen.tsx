@@ -1,20 +1,31 @@
 import React, { useState } from 'react';
 import { useApp } from '../context/AppContext';
-import { 
-  Scale, 
-  Package, 
-  Shield, 
-  FileSpreadsheet, 
-  ChevronRight, 
-  UserCheck, 
-  LogOut, 
-  ExternalLink, 
-  BookOpen, 
+import {
+  Scale,
+  Package,
+  Shield,
+  FileSpreadsheet,
+  ChevronRight,
+  UserCheck,
+  LogOut,
+  ExternalLink,
+  BookOpen,
   Clock,
-  Sparkles
+  Database,
+  Calendar,
+  Download,
+  Upload,
 } from 'lucide-react';
 import { RoleType } from '../types';
 import { AuditLogModal } from './AuditLogModal';
+import { MillingFlowStage } from './stages/MillingFlowStage';
+import { Card } from './ui/card';
+import { Badge } from './ui/badge';
+import { Button } from './ui/button';
+import { Input } from './ui/input';
+import { NumberTicker } from './magicui/number-ticker';
+import { BlurFade } from './magicui/blur-fade';
+import { GajahOlingDivider, GajahOlingSeal } from './banyuwangi/GajahOlingMotif';
 
 export const WorkstationHubScreen: React.FC = () => {
   const {
@@ -23,6 +34,9 @@ export const WorkstationHubScreen: React.FC = () => {
     currentUser,
     logout,
     weighbridgeInList,
+    stapelPiles,
+    products,
+    deliveryOrders,
     syncServerUrl,
     setSyncServerUrl,
     syncStatus,
@@ -31,14 +45,20 @@ export const WorkstationHubScreen: React.FC = () => {
     pushSyncNow,
     pullSyncNow,
     exportFullBackupJSON,
-    importFullBackupJSON
+    importFullBackupJSON,
   } = useApp();
+
   const [showAuditModal, setShowAuditModal] = useState<boolean>(false);
   const [syncUrlDraft, setSyncUrlDraft] = useState<string>(syncServerUrl || '');
+  const [syncFeedback, setSyncFeedback] = useState<string | null>(null);
 
   const pendingTransferCount = weighbridgeInList.filter(
-    w => w.status !== 'MASUK' && w.ticket_type !== 'OUTBOUND_DO' && w.transfer_status === 'PENDING_PRICE'
+    (w) => w.status !== 'MASUK' && w.ticket_type !== 'OUTBOUND_DO' && w.transfer_status === 'PENDING_PRICE'
   ).length;
+  const scheduledH1Count = weighbridgeInList.filter((w) => w.transfer_status === 'SCHEDULED_H1').length;
+  const totalStapelTon = stapelPiles.reduce((acc, p) => acc + (p.stock_kg || 0), 0) / 1000;
+  const totalFinishedTon = products.reduce((acc, p) => acc + (p.finished_goods_stock_kg || 0), 0) / 1000;
+  const activeDOCount = deliveryOrders.filter((d) => d.status !== 'SHIPPED' && d.status !== 'TERKIRIM').length;
 
   const handleEnterWorkstation = (targetRole: RoleType, targetScreen: string) => {
     setRole(targetRole);
@@ -50,13 +70,12 @@ export const WorkstationHubScreen: React.FC = () => {
   const showAdmin2 = isSuperAdmin || currentUser?.role === 'ADMIN2';
   const showOwner = isSuperAdmin || currentUser?.role === 'OWNER';
   const showSuperAdmin = isSuperAdmin;
-  const visibleCardsCount = [showAdmin1, showAdmin2, showOwner, showSuperAdmin].filter(Boolean).length;
 
   const getRoleLabel = (r?: RoleType) => {
     if (r === 'ADMIN1') return 'Pos Timbangan & Kasir Kecil';
     if (r === 'ADMIN2') return 'Gudang & Produksi Milling';
     if (r === 'OWNER') return 'Kas Utama & Keuangan';
-    if (r === 'SUPER_ADMIN') return 'Super Admin';
+    if (r === 'SUPER_ADMIN') return 'Super Admin & Akuntansi';
     return 'Staf Operasional Pabrik';
   };
 
@@ -64,650 +83,485 @@ export const WorkstationHubScreen: React.FC = () => {
     weekday: 'long',
     day: 'numeric',
     month: 'long',
-    year: 'numeric'
+    year: 'numeric',
   }).format(new Date());
 
   return (
-    <div className="relative min-h-[calc(100vh-140px)] py-6 space-y-8">
-      
+    <div className="space-y-6">
       {/* =========================================================================
-          VIBRANT LUMINOUS AMBIENT GLOW BACKDROP (Brightened for vivid refraction)
+          1. SESSION COMMAND HEADER
           ========================================================================= */}
-      <div 
-        className="pointer-events-none absolute inset-0 -z-10 overflow-hidden" 
-        aria-hidden="true"
-      >
-        {/* Top Header Ambient Aurora Light */}
-        <div className="absolute -top-16 left-1/6 w-[560px] h-[360px] bg-emerald-400/35 rounded-full blur-[100px]" />
-        <div className="absolute -top-16 right-1/6 w-[560px] h-[360px] bg-indigo-400/35 rounded-full blur-[100px]" />
-
-        {/* Workstation Card 1: Vibrant Emerald Glow */}
-        <div className="absolute top-[260px] left-[-30px] w-[380px] h-[440px] bg-emerald-400/40 rounded-full blur-[90px]" />
-        
-        {/* Workstation Card 2: Vibrant Amber / Gold Glow */}
-        <div className="absolute top-[290px] left-[25%] w-[380px] h-[440px] bg-amber-400/40 rounded-full blur-[90px]" />
-        
-        {/* Workstation Card 3: Vibrant Royal Indigo / Violet Glow */}
-        <div className="absolute top-[290px] right-[25%] w-[380px] h-[440px] bg-indigo-400/45 rounded-full blur-[90px]" />
-        
-        {/* Workstation Card 4: Vibrant Electric Cyan / Blue Glow */}
-        <div className="absolute top-[260px] right-[-30px] w-[380px] h-[440px] bg-cyan-400/45 rounded-full blur-[90px]" />
-
-        {/* Bottom Utility Aurora Glow */}
-        <div className="absolute bottom-[-20px] left-1/4 w-[600px] h-[260px] bg-gradient-to-r from-emerald-400/30 via-teal-400/30 to-indigo-400/30 rounded-full blur-[95px]" />
-      </div>
-
-      {/* =========================================================================
-          TOP BANNER: LUMINOUS FROSTED GLASS SESSION HUB
-          ========================================================================= */}
-      <section className="relative z-10 backdrop-blur-2xl bg-gradient-to-r from-white/[0.12] via-white/[0.08] to-white/[0.12] border border-white/25 rounded-3xl p-6 sm:p-8 shadow-[0_12px_40px_0_rgba(0,0,0,0.35),inset_0_1.5px_1.5px_0_rgba(255,255,255,0.4)]">
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-          
-          <div className="space-y-3 max-w-2xl">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full backdrop-blur-md bg-emerald-400/25 border border-emerald-300/50 text-emerald-100 text-[11px] font-mono uppercase tracking-wider shadow-[0_0_14px_rgba(52,211,153,0.35)] font-bold">
-                <span className="w-2 h-2 rounded-full bg-emerald-300 animate-pulse"></span>
-                <span>Sistem Operasional Online</span>
-              </span>
-              <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full backdrop-blur-md bg-white/[0.12] border border-white/20 text-slate-100 text-[11px] font-mono font-medium shadow-xs">
-                <Clock className="w-3.5 h-3.5 text-emerald-300" />
+      <Card className="p-5 sm:p-6">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+          <div className="space-y-2">
+            <div className="flex flex-wrap items-center gap-2 text-xs">
+              <Badge variant="brand" className="font-mono">
+                <span className="w-1.5 h-1.5 rounded-full bg-erp-brand" />
+                <span>Kilang Srono · Aktif</span>
+              </Badge>
+              <Badge className="font-mono">
+                <Clock className="w-3.5 h-3.5 text-erp-muted" />
                 <span>{currentDateFormatted}</span>
-              </span>
+              </Badge>
             </div>
 
-            <h1 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight drop-shadow-md">
-              Pusat Stasiun Kerja Staf Pabrik PP Bumi Mas
-            </h1>
-            
-            <p className="text-xs sm:text-sm text-slate-100 leading-relaxed max-w-xl font-normal">
-              Antarmuka operasional kilang dan reprocessing beras Banyuwangi. Pilih stasiun kerja tugas Anda di bawah untuk membuka modul operasional.
-            </p>
+            <div className="flex items-center gap-3 pt-1">
+              <GajahOlingSeal className="hidden sm:block w-10 h-10" />
+              <div>
+                <h1 className="text-xl sm:text-2xl font-bold text-erp-strong tracking-tight">
+                  Pusat Stasiun Kerja PP Bumi Mas
+                </h1>
+                <p className="text-xs sm:text-sm text-erp-body max-w-2xl">
+                  Konsol operasional terpadu kilang Banyuwangi. Pilih unit kerja di bawah sesuai tanggung jawab shift Anda.
+                </p>
+              </div>
+            </div>
           </div>
 
-          {/* User Session Glass Capsule with Bright Accents */}
-          <div className="flex flex-wrap items-center justify-between sm:justify-start gap-3 backdrop-blur-xl bg-white/[0.1] p-3.5 rounded-2xl border border-white/25 shrink-0 shadow-[0_6px_24px_rgba(0,0,0,0.3),inset_0_1px_1px_rgba(255,255,255,0.3)]">
-            <div className="space-y-1 px-2">
-              <div className="text-[10px] font-mono text-slate-300 uppercase tracking-wider font-semibold">
-                Sesi Terverifikasi
+          <div className="flex flex-wrap items-center justify-between sm:justify-end gap-3 bg-erp-subtle p-3 rounded-[10px] border border-erp-line shrink-0">
+            <div className="flex items-center gap-2.5 px-1">
+              <div className="w-8 h-8 rounded-control bg-erp-brand-soft text-erp-brand-text flex items-center justify-center">
+                <UserCheck className="w-4 h-4" />
               </div>
-              <div className="text-sm font-bold text-white flex items-center space-x-2">
-                <div className="w-7 h-7 rounded-full bg-emerald-400/30 border border-emerald-300/60 flex items-center justify-center shadow-[0_0_12px_rgba(52,211,153,0.4)]">
-                  <UserCheck className="w-4 h-4 text-emerald-200" />
+              <div>
+                <div className="text-xs font-bold text-erp-strong">
+                  {currentUser ? currentUser.name : 'Staf Internal'}
                 </div>
-                <span className="text-sm font-bold text-white">
-                  {currentUser ? currentUser.name : 'Staf Internal Pabrik'}
-                </span>
+                <div className="text-[11px] font-mono text-erp-muted">
+                  {getRoleLabel(currentUser?.role)}
+                </div>
               </div>
             </div>
 
-            <div className="h-8 w-px bg-white/25 hidden sm:block"></div>
-
-            <div className="flex items-center space-x-2">
-              <button
+            <div className="flex items-center gap-2">
+              <Button
                 type="button"
-                onClick={() => { setRole('PORTAL'); setActiveScreen('SCREEN_5'); }}
-                className="px-4 py-2 backdrop-blur-md bg-white/[0.15] hover:bg-white/[0.25] text-white text-xs font-bold rounded-xl border border-white/30 transition flex items-center space-x-1.5 shadow-sm focus-visible:ring-2 focus-visible:ring-emerald-400 focus-visible:outline-none"
-                title="Buka Website Landing Page Publik"
-              >
-                <ExternalLink className="w-3.5 h-3.5 text-emerald-300" />
-                <span>Web Publik</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={logout}
-                className="px-4 py-2 backdrop-blur-md bg-rose-500/30 hover:bg-rose-500/45 text-rose-100 text-xs font-bold rounded-xl border border-rose-300/40 transition flex items-center space-x-1.5 shadow-[0_0_12px_rgba(244,63,94,0.3)] focus-visible:ring-2 focus-visible:ring-rose-400 focus-visible:outline-none"
-                title="Keluar dari sesi staf"
-              >
-                <LogOut className="w-3.5 h-3.5 text-rose-200" />
-                <span>Keluar</span>
-              </button>
-            </div>
-
-          </div>
-
-        </div>
-      </section>
-
-      {/* =========================================================================
-          GRID: VIBRANT FROSTED GLASS WORKSTATION CONSOLES (Role Filtered)
-          ========================================================================= */}
-      <section className={`relative z-10 grid gap-6 ${
-        visibleCardsCount === 1 
-          ? 'grid-cols-1 max-w-xl mx-auto w-full' 
-          : visibleCardsCount === 2 
-          ? 'grid-cols-1 md:grid-cols-2 max-w-4xl mx-auto w-full'
-          : 'grid-cols-1 md:grid-cols-2 xl:grid-cols-4'
-      }`}>
-        
-        {/* =========================================================================
-            Workstation 1: Pos Timbangan & Kasir (Admin 1) - Vivid Emerald Glass
-            ========================================================================= */}
-        {showAdmin1 && (
-        <div className="p-6 rounded-3xl backdrop-blur-2xl transition-all duration-300 flex flex-col justify-between space-y-6 bg-gradient-to-b from-emerald-500/[0.22] via-white/[0.1] to-emerald-950/[0.35] border border-emerald-400/60 hover:border-emerald-300 shadow-[0_16px_40px_0_rgba(16,185,129,0.3),inset_0_1.5px_2px_0_rgba(255,255,255,0.45)] hover:scale-[1.01]">
-          <div className="space-y-4">
-            
-            <div className="flex items-center justify-between">
-              <div className="w-13 h-13 rounded-2xl backdrop-blur-xl bg-emerald-400/30 border border-emerald-300/60 flex items-center justify-center text-emerald-100 shadow-[0_0_24px_rgba(52,211,153,0.55)]">
-                <Scale className="w-7 h-7" />
-              </div>
-            </div>
-
-            <div>
-              <h3 className="font-extrabold text-white text-xl tracking-tight drop-shadow-sm">
-                Pos Timbangan &amp; Kasir Kecil
-              </h3>
-              <p className="text-xs font-mono text-emerald-200 mt-0.5 font-bold">
-                Operasional Penimbangan &amp; DO Pabrik
-              </p>
-            </div>
-
-            <p className="text-xs text-slate-100 leading-relaxed font-normal">
-              Pencatatan penimbangan truk gabah dan beras jadi (Bruto, Tara, Netto), penerbitan tiket timbang resmi (STT), surat jalan (DO), serta kasir kecil operasional harian pabrik.
-            </p>
-
-            {/* Frosted Glass Module Shortcuts */}
-            <div className="pt-3 border-t border-white/20 space-y-2">
-              <span className="text-[10px] font-mono text-emerald-200 uppercase tracking-wider block font-bold">
-                Pintasan Cepat Modul:
-              </span>
-              <div className="grid grid-cols-2 gap-1.5 text-xs">
-                <button
-                  type="button"
-                  onClick={() => handleEnterWorkstation('ADMIN1', 'SCREEN_16')}
-                  className="px-2.5 py-2 backdrop-blur-md bg-white/[0.12] hover:bg-white/[0.22] text-white rounded-xl text-left transition truncate border border-white/20 font-medium hover:border-emerald-300/60 shadow-xs focus-visible:ring-2 focus-visible:ring-emerald-400 focus-visible:outline-none"
-                  title="Tiket Timbang (STT)"
-                >
-                  • Tiket Timbang (STT)
-                </button>
-                <button
-                  type="button"
-                  onClick={() => handleEnterWorkstation('ADMIN1', 'SCREEN_31')}
-                  className="px-2.5 py-2 backdrop-blur-md bg-white/[0.12] hover:bg-white/[0.22] text-white rounded-xl text-left transition truncate border border-white/20 font-medium hover:border-emerald-300/60 shadow-xs focus-visible:ring-2 focus-visible:ring-emerald-400 focus-visible:outline-none"
-                  title="Kasir Kecil Operasional Pabrik"
-                >
-                  • Kasir Kecil Pabrik
-                </button>
-                <button
-                  type="button"
-                  onClick={() => handleEnterWorkstation('ADMIN1', 'SCREEN_15')}
-                  className="px-2.5 py-2 backdrop-blur-md bg-white/[0.12] hover:bg-white/[0.22] text-white rounded-xl text-left transition truncate border border-white/20 font-medium hover:border-emerald-300/60 shadow-xs focus-visible:ring-2 focus-visible:ring-emerald-400 focus-visible:outline-none"
-                  title="Surat Jalan (DO)"
-                >
-                  • Surat Jalan (DO)
-                </button>
-                <button
-                  type="button"
-                  onClick={() => handleEnterWorkstation('ADMIN1', 'SCREEN_RECEIVABLES')}
-                  className="px-2.5 py-2 backdrop-blur-md bg-white/[0.12] hover:bg-white/[0.22] text-white rounded-xl text-left transition truncate border border-white/20 font-medium hover:border-emerald-300/60 shadow-xs focus-visible:ring-2 focus-visible:ring-emerald-400 focus-visible:outline-none"
-                  title="Piutang Customer Pabrik"
-                >
-                  • Piutang Customer
-                </button>
-                <button
-                  type="button"
-                  onClick={() => handleEnterWorkstation('ADMIN1', 'SCREEN_CALENDAR')}
-                  className="px-2.5 py-2 backdrop-blur-md bg-emerald-400/30 hover:bg-emerald-400/45 text-emerald-50 rounded-xl text-left transition truncate border border-emerald-300/60 font-bold shadow-[0_0_14px_rgba(52,211,153,0.3)] focus-visible:ring-2 focus-visible:ring-emerald-400 focus-visible:outline-none"
-                  title="Kalender Juwita (Jadwal Pengiriman DO)"
-                >
-                  📅 Kalender DO
-                </button>
-                <button
-                  type="button"
-                  onClick={() => handleEnterWorkstation('ADMIN1', 'SCREEN_FINISHED_GOODS_BUFFER')}
-                  className="px-2.5 py-2 backdrop-blur-md bg-amber-400/30 hover:bg-amber-400/45 text-amber-100 rounded-xl text-left transition truncate border border-amber-300/60 font-bold shadow-[0_0_14px_rgba(251,191,36,0.3)] focus-visible:ring-2 focus-visible:ring-amber-400 focus-visible:outline-none"
-                  title="Gudang Barang Jadi & Rencana Cor Minimal"
-                >
-                  ⭐ Buffer &amp; Cor Min
-                </button>
-              </div>
-            </div>
-
-          </div>
-
-          <button
-            type="button"
-            onClick={() => handleEnterWorkstation('ADMIN1', 'SCREEN_16')}
-            className="w-full py-3.5 px-4 backdrop-blur-xl bg-emerald-500 hover:bg-emerald-400 text-white text-xs font-extrabold rounded-2xl transition flex items-center justify-between border border-emerald-300/60 shadow-[0_6px_24px_rgba(16,185,129,0.55),inset_0_1px_0_rgba(255,255,255,0.45)] focus-visible:ring-2 focus-visible:ring-emerald-400 focus-visible:outline-none group"
-          >
-            <span>Buka Pos Timbangan &amp; Kantor</span>
-            <ChevronRight className="w-4 h-4 text-white group-hover:translate-x-1 transition-transform" />
-          </button>
-        </div>
-        )}
-
-        {/* =========================================================================
-            Workstation 2: Gudang, Beras & Karung (Admin 2) - Vivid Amber / Gold Glass
-            ========================================================================= */}
-        {showAdmin2 && (
-        <div className="p-6 rounded-3xl backdrop-blur-2xl transition-all duration-300 flex flex-col justify-between space-y-6 bg-gradient-to-b from-amber-500/[0.22] via-white/[0.1] to-amber-950/[0.35] border border-amber-400/60 hover:border-amber-300 shadow-[0_16px_40px_0_rgba(245,158,11,0.3),inset_0_1.5px_2px_0_rgba(255,255,255,0.45)] hover:scale-[1.01]">
-          <div className="space-y-4">
-            
-            <div className="flex items-center justify-between">
-              <div className="w-13 h-13 rounded-2xl backdrop-blur-xl bg-amber-400/30 border border-amber-300/60 flex items-center justify-center text-amber-100 shadow-[0_0_24px_rgba(251,191,36,0.55)]">
-                <Package className="w-7 h-7" />
-              </div>
-            </div>
-
-            <div>
-              <h3 className="font-extrabold text-white text-xl tracking-tight drop-shadow-sm">
-                Gudang &amp; Produksi Milling
-              </h3>
-              <p className="text-xs font-mono text-amber-200 mt-0.5 font-bold">
-                Produksi Milling &amp; Logistik Pabrik
-              </p>
-            </div>
-
-            <p className="text-xs text-slate-100 leading-relaxed font-normal">
-              Tally tier susunan muatan truk, stok opname beras jadi di gudang stapel, perencanaan racikan cor milling, dan pengelolaan sak karung Cap Putri Thailand.
-            </p>
-
-            {/* Frosted Glass Module Shortcuts */}
-            <div className="pt-3 border-t border-white/20 space-y-2">
-              <span className="text-[10px] font-mono text-amber-200 uppercase tracking-wider block font-bold">
-                Pintasan Cepat Modul:
-              </span>
-              <div className="grid grid-cols-2 gap-1.5 text-xs">
-                <button
-                  type="button"
-                  onClick={() => handleEnterWorkstation('ADMIN2', 'SCREEN_42')}
-                  className="px-2.5 py-2 backdrop-blur-md bg-white/[0.12] hover:bg-white/[0.22] text-white rounded-xl text-left transition truncate border border-white/20 font-medium hover:border-amber-300/60 shadow-xs focus-visible:ring-2 focus-visible:ring-amber-400 focus-visible:outline-none"
-                  title="Rencana Cor Kiby"
-                >
-                  • Rencana Cor Kiby
-                </button>
-                <button
-                  type="button"
-                  onClick={() => handleEnterWorkstation('ADMIN2', 'SCREEN_8')}
-                  className="px-2.5 py-2 backdrop-blur-md bg-white/[0.12] hover:bg-white/[0.22] text-white rounded-xl text-left transition truncate border border-white/20 font-medium hover:border-amber-300/60 shadow-xs focus-visible:ring-2 focus-visible:ring-amber-400 focus-visible:outline-none"
-                  title="Permintaan Sak Karung"
-                >
-                  • Permintaan Sak
-                </button>
-                <button
-                  type="button"
-                  onClick={() => handleEnterWorkstation('ADMIN2', 'SCREEN_SAK_STOCK')}
-                  className="px-2.5 py-2 backdrop-blur-md bg-white/[0.12] hover:bg-white/[0.22] text-white rounded-xl text-left transition truncate border border-white/20 font-medium hover:border-amber-300/60 shadow-xs focus-visible:ring-2 focus-visible:ring-amber-400 focus-visible:outline-none"
-                  title="Stok Sak Karung"
-                >
-                  • Stok Sak Karung
-                </button>
-                <button
-                  type="button"
-                  onClick={() => handleEnterWorkstation('ADMIN2', 'SCREEN_BERAS_STOCK')}
-                  className="px-2.5 py-2 backdrop-blur-md bg-white/[0.12] hover:bg-white/[0.22] text-white rounded-xl text-left transition truncate border border-white/20 font-medium hover:border-amber-300/60 shadow-xs focus-visible:ring-2 focus-visible:ring-amber-400 focus-visible:outline-none"
-                  title="Stok Beras Stapel"
-                >
-                  • Stok Beras Jadi
-                </button>
-                <button
-                  type="button"
-                  onClick={() => handleEnterWorkstation('ADMIN2', 'SCREEN_24')}
-                  className="px-2.5 py-2 backdrop-blur-md bg-white/[0.12] hover:bg-white/[0.22] text-white rounded-xl text-left transition truncate border border-white/20 font-medium hover:border-amber-300/60 shadow-xs focus-visible:ring-2 focus-visible:ring-amber-400 focus-visible:outline-none"
-                  title="Tally Tier Muatan Truk"
-                >
-                  • Tally Truk
-                </button>
-                <button
-                  type="button"
-                  onClick={() => handleEnterWorkstation('ADMIN2', 'SCREEN_FINISHED_GOODS_BUFFER')}
-                  className="px-2.5 py-2 backdrop-blur-md bg-amber-400/30 hover:bg-amber-400/45 text-amber-100 rounded-xl text-left transition truncate border border-amber-300/60 font-bold shadow-[0_0_14px_rgba(251,191,36,0.3)] focus-visible:ring-2 focus-visible:ring-amber-400 focus-visible:outline-none"
-                  title="Gudang Barang Jadi & Rencana Cor Minimal"
-                >
-                  ⭐ Buffer &amp; Cor Min
-                </button>
-              </div>
-            </div>
-
-          </div>
-
-          <button
-            type="button"
-            onClick={() => handleEnterWorkstation('ADMIN2', 'SCREEN_42')}
-            className="w-full py-3.5 px-4 backdrop-blur-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold rounded-2xl transition flex items-center justify-between border border-amber-300/60 shadow-[0_6px_24px_rgba(245,158,11,0.55),inset_0_1px_0_rgba(255,255,255,0.45)] focus-visible:ring-2 focus-visible:ring-amber-400 focus-visible:outline-none group"
-          >
-            <span>Buka Konsol Gudang &amp; Cor</span>
-            <ChevronRight className="w-4 h-4 text-slate-950 group-hover:translate-x-1 transition-transform" />
-          </button>
-        </div>
-        )}
-
-        {/* =========================================================================
-            Workstation 3: Konsol Pemilik & Keuangan (Owner) - Vivid Royal Indigo Glass
-            ========================================================================= */}
-        {showOwner && (
-        <div className="p-6 rounded-3xl backdrop-blur-2xl transition-all duration-300 flex flex-col justify-between space-y-6 bg-gradient-to-b from-indigo-500/[0.25] via-white/[0.1] to-purple-950/[0.35] border border-indigo-400/60 hover:border-indigo-300 shadow-[0_16px_40px_0_rgba(99,102,241,0.3),inset_0_1.5px_2px_0_rgba(255,255,255,0.45)] hover:scale-[1.01]">
-          <div className="space-y-4">
-            
-            <div className="flex items-center justify-between">
-              <div className="w-13 h-13 rounded-2xl backdrop-blur-xl bg-indigo-400/30 border border-indigo-300/60 flex items-center justify-center text-indigo-100 shadow-[0_0_24px_rgba(129,140,248,0.55)]">
-                <Shield className="w-7 h-7" />
-              </div>
-              {pendingTransferCount > 0 && (
-                <span className="px-2.5 py-1 rounded-full backdrop-blur-md bg-rose-500/35 text-rose-100 border border-rose-300/60 text-[10px] font-mono font-extrabold shadow-[0_0_14px_rgba(244,63,94,0.4)]">
-                  {pendingTransferCount} antri transfer
-                </span>
-              )}
-            </div>
-
-            <div>
-              <h3 className="font-extrabold text-white text-xl tracking-tight drop-shadow-sm">
-                Kas Utama &amp; Keuangan Pabrik
-              </h3>
-              <p className="text-xs font-mono text-indigo-200 mt-0.5 font-bold">
-                Kasir Kas Utama, Penetapan Harga &amp; Bank
-              </p>
-            </div>
-
-            <p className="text-xs text-slate-100 leading-relaxed font-normal">
-              Kasir kas utama pabrik, penetapan harga harian gabah kering giling (GKG), approval transfer m-banking suplier, verifikasi piutang customer, serta kontrol saldo kas brankas dan rekening bank.
-            </p>
-
-            {/* Frosted Glass Module Shortcuts */}
-            <div className="pt-3 border-t border-white/20 space-y-2">
-              <span className="text-[10px] font-mono text-indigo-200 uppercase tracking-wider block font-bold">
-                Pintasan Cepat Modul:
-              </span>
-              <div className="grid grid-cols-2 gap-1.5 text-xs">
-                <button
-                  type="button"
-                  onClick={() => handleEnterWorkstation('OWNER', 'SCREEN_13')}
-                  className="px-2.5 py-2 backdrop-blur-md bg-white/[0.12] hover:bg-white/[0.22] text-white rounded-xl text-left transition truncate border border-white/20 font-medium hover:border-indigo-300/60 shadow-xs focus-visible:ring-2 focus-visible:ring-indigo-400 focus-visible:outline-none"
-                  title="Harga Gabah & Jadwal"
-                >
-                  • Harga &amp; Jadwal
-                </button>
-                <button
-                  type="button"
-                  onClick={() => handleEnterWorkstation('OWNER', 'SCREEN_38')}
-                  className="px-2.5 py-2 backdrop-blur-md bg-white/[0.12] hover:bg-white/[0.22] text-white rounded-xl text-left transition truncate border border-white/20 font-medium hover:border-indigo-300/60 shadow-xs focus-visible:ring-2 focus-visible:ring-indigo-400 focus-visible:outline-none"
-                  title="Hutang Suplier (H-1)"
-                >
-                  • Hutang Suplier H-1
-                </button>
-                <button
-                  type="button"
-                  onClick={() => handleEnterWorkstation('OWNER', 'SCREEN_4')}
-                  className="px-2.5 py-2 backdrop-blur-md bg-white/[0.12] hover:bg-white/[0.22] text-white rounded-xl text-left transition truncate border border-white/20 font-medium hover:border-indigo-300/60 shadow-xs focus-visible:ring-2 focus-visible:ring-indigo-400 focus-visible:outline-none"
-                  title="Eksekusi Transfer Bank"
-                >
-                  • Transfer Hari H
-                </button>
-                <button
-                  type="button"
-                  onClick={() => handleEnterWorkstation('OWNER', 'SCREEN_FAKTUR_JUAL')}
-                  className="px-2.5 py-2 backdrop-blur-md bg-white/[0.12] hover:bg-white/[0.22] text-white rounded-xl text-left transition truncate border border-white/20 font-medium hover:border-indigo-300/60 shadow-xs focus-visible:ring-2 focus-visible:ring-indigo-400 focus-visible:outline-none"
-                  title="Faktur Penjualan & Piutang"
-                >
-                  • Faktur Penjualan
-                </button>
-                <button
-                  type="button"
-                  onClick={() => handleEnterWorkstation('OWNER', 'SCREEN_REPORTS')}
-                  className="col-span-2 px-2.5 py-2 backdrop-blur-md bg-indigo-400/30 hover:bg-indigo-400/45 text-indigo-50 rounded-xl text-left transition truncate border border-indigo-300/60 font-bold shadow-[0_0_14px_rgba(129,140,248,0.3)] focus-visible:ring-2 focus-visible:ring-indigo-400 focus-visible:outline-none"
-                  title="Laporan Keuangan Eksekutif"
-                >
-                  • Laporan Kas &amp; Keuangan
-                </button>
-              </div>
-            </div>
-
-          </div>
-
-          <button
-            type="button"
-            onClick={() => handleEnterWorkstation('OWNER', 'SCREEN_13')}
-            className="w-full py-3.5 px-4 backdrop-blur-xl bg-indigo-500 hover:bg-indigo-400 text-white text-xs font-extrabold rounded-2xl transition flex items-center justify-between border border-indigo-300/60 shadow-[0_6px_24px_rgba(99,102,241,0.55),inset_0_1px_0_rgba(255,255,255,0.45)] focus-visible:ring-2 focus-visible:ring-indigo-400 focus-visible:outline-none group"
-          >
-            <span>Buka Kas Utama &amp; Keuangan</span>
-            <ChevronRight className="w-4 h-4 text-white group-hover:translate-x-1 transition-transform" />
-          </button>
-        </div>
-        )}
-
-        {/* =========================================================================
-            Workstation 4: Akuntansi & Pajak SAK EMKM (Super Admin) - Vivid Cyan Glass
-            ========================================================================= */}
-        {showSuperAdmin && (
-        <div className="p-6 rounded-3xl backdrop-blur-2xl transition-all duration-300 flex flex-col justify-between space-y-6 bg-gradient-to-b from-cyan-500/[0.25] via-white/[0.1] to-blue-950/[0.35] border border-cyan-400/60 hover:border-cyan-300 shadow-[0_16px_40px_0_rgba(6,182,212,0.3),inset_0_1.5px_2px_0_rgba(255,255,255,0.45)] hover:scale-[1.01]">
-          <div className="space-y-4">
-            
-            <div className="flex items-center justify-between">
-              <div className="w-13 h-13 rounded-2xl backdrop-blur-xl bg-cyan-400/30 border border-cyan-300/60 flex items-center justify-center text-cyan-100 shadow-[0_0_24px_rgba(34,211,238,0.55)]">
-                <FileSpreadsheet className="w-7 h-7" />
-              </div>
-            </div>
-
-            <div>
-              <h3 className="font-extrabold text-white text-xl tracking-tight drop-shadow-sm">
-                Akuntansi &amp; Pajak SAK EMKM
-              </h3>
-              <p className="text-xs font-mono text-cyan-200 mt-0.5 font-bold">
-                Laporan Keuangan &amp; Audit Transaksi
-              </p>
-            </div>
-
-            <p className="text-xs text-slate-100 leading-relaxed font-normal">
-              Jurnal umum otomatis, neraca saldo terpasang, neraca keuangan seimbang Aktiva = Pasiva Rp 0, laporan laba rugi, dan catatan audit transaksi pabrik.
-            </p>
-
-            {/* Frosted Glass Module Shortcuts */}
-            <div className="pt-3 border-t border-white/20 space-y-2">
-              <span className="text-[10px] font-mono text-cyan-200 uppercase tracking-wider block font-bold">
-                Pintasan Cepat Modul:
-              </span>
-              <div className="grid grid-cols-2 gap-1.5 text-xs">
-                <button
-                  type="button"
-                  onClick={() => handleEnterWorkstation('SUPER_ADMIN', 'SCREEN_SUPER_ADMIN_ACCOUNTING')}
-                  className="px-2.5 py-2 backdrop-blur-md bg-white/[0.12] hover:bg-white/[0.22] text-white rounded-xl text-left transition truncate border border-white/20 font-medium hover:border-cyan-300/60 shadow-xs focus-visible:ring-2 focus-visible:ring-cyan-400 focus-visible:outline-none"
-                  title="Jurnal SAK EMKM"
-                >
-                  • Jurnal SAK EMKM
-                </button>
-                <button
-                  type="button"
-                  onClick={() => handleEnterWorkstation('SUPER_ADMIN', 'SCREEN_EXPENSE_BOOK')}
-                  className="px-2.5 py-2 backdrop-blur-md bg-white/[0.12] hover:bg-white/[0.22] text-white rounded-xl text-left transition truncate border border-white/20 font-medium hover:border-cyan-300/60 shadow-xs focus-visible:ring-2 focus-visible:ring-cyan-400 focus-visible:outline-none"
-                  title="Buku Kas & Biaya"
-                >
-                  • Buku Kas &amp; Biaya
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setShowAuditModal(true)}
-                  className="px-2.5 py-2 backdrop-blur-md bg-white/[0.12] hover:bg-white/[0.22] text-white rounded-xl text-left transition truncate border border-white/20 font-medium hover:border-cyan-300/60 shadow-xs focus-visible:ring-2 focus-visible:ring-cyan-400 focus-visible:outline-none"
-                  title="Log Audit Sistem"
-                >
-                  • Log Audit Sistem
-                </button>
-                <button
-                  type="button"
-                  onClick={() => handleEnterWorkstation('SUPER_ADMIN', 'SCREEN_USER_MGMT')}
-                  className="px-2.5 py-2 backdrop-blur-md bg-white/[0.12] hover:bg-white/[0.22] text-white rounded-xl text-left transition truncate border border-white/20 font-medium hover:border-cyan-300/60 shadow-xs focus-visible:ring-2 focus-visible:ring-cyan-400 focus-visible:outline-none"
-                  title="Hak Akses Pengguna"
-                >
-                  • Hak Akses User
-                </button>
-                <button
-                  type="button"
-                  onClick={() => handleEnterWorkstation('SUPER_ADMIN', 'SCREEN_REPORTS')}
-                  className="col-span-2 px-2.5 py-2 backdrop-blur-md bg-cyan-400/30 hover:bg-cyan-400/45 text-cyan-50 rounded-xl text-left transition truncate border border-cyan-300/60 font-bold shadow-[0_0_14px_rgba(34,211,238,0.3)] focus-visible:ring-2 focus-visible:ring-cyan-400 focus-visible:outline-none"
-                  title="Laporan Neraca & Laba Rugi"
-                >
-                  • Laporan Keuangan SAK
-                </button>
-              </div>
-            </div>
-
-          </div>
-
-          <button
-            type="button"
-            onClick={() => handleEnterWorkstation('SUPER_ADMIN', 'SCREEN_SUPER_ADMIN_ACCOUNTING')}
-            className="w-full py-3.5 px-4 backdrop-blur-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 text-xs font-extrabold rounded-2xl transition flex items-center justify-between border border-cyan-300/60 shadow-[0_6px_24px_rgba(6,182,212,0.55),inset_0_1px_0_rgba(255,255,255,0.45)] focus-visible:ring-2 focus-visible:ring-cyan-400 focus-visible:outline-none group"
-          >
-            <span>Buka Konsol Akuntansi</span>
-            <ChevronRight className="w-4 h-4 text-slate-950 group-hover:translate-x-1 transition-transform" />
-          </button>
-        </div>
-        )}
-
-      </section>
-
-      {/* =========================================================================
-          OPERATIONAL MASTER DATA QUICK ACCESS TRAY (Vivid Frosted Glass Tray)
-          ========================================================================= */}
-      <section className="relative z-10 backdrop-blur-2xl bg-gradient-to-r from-white/[0.12] via-white/[0.08] to-white/[0.12] border border-white/25 rounded-3xl p-5 shadow-[0_12px_40px_0_rgba(0,0,0,0.35),inset_0_1.5px_1.5px_0_rgba(255,255,255,0.4)] flex flex-col md:flex-row md:items-center justify-between gap-4">
-        
-        <div className="flex items-center space-x-3.5">
-          <div className="w-11 h-11 rounded-2xl backdrop-blur-xl bg-emerald-400/30 border border-emerald-300/60 flex items-center justify-center text-emerald-100 shadow-[0_0_16px_rgba(52,211,153,0.4)] shrink-0">
-            <BookOpen className="w-5 h-5 text-emerald-100" />
-          </div>
-          <div>
-            <h4 className="font-extrabold text-white text-sm tracking-tight drop-shadow-xs">
-              Data Master Pabrik &amp; Layanan Operasional
-            </h4>
-            <p className="text-xs text-slate-200 leading-normal font-normal">
-              Akses cepat data suplier gabah, mitra customer toko, spesifikasi stapel beras, dan kalender pengiriman.
-            </p>
-          </div>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2">
-          <button
-            type="button"
-            onClick={() => setActiveScreen('SCREEN_MASTER_SUPPLIER')}
-            className="px-3.5 py-2 backdrop-blur-md bg-white/[0.14] hover:bg-white/[0.24] text-white text-xs font-bold rounded-xl border border-white/25 transition shadow-xs focus-visible:ring-2 focus-visible:ring-emerald-400 focus-visible:outline-none"
-          >
-            Master Suplier
-          </button>
-          
-          <button
-            type="button"
-            onClick={() => setActiveScreen('SCREEN_MASTER_CUSTOMER')}
-            className="px-3.5 py-2 backdrop-blur-md bg-white/[0.14] hover:bg-white/[0.24] text-white text-xs font-bold rounded-xl border border-white/25 transition shadow-xs focus-visible:ring-2 focus-visible:ring-emerald-400 focus-visible:outline-none"
-          >
-            Master Customer
-          </button>
-          
-          <button
-            type="button"
-            onClick={() => setActiveScreen('SCREEN_MASTER_ITEM')}
-            className="px-3.5 py-2 backdrop-blur-md bg-white/[0.14] hover:bg-white/[0.24] text-white text-xs font-bold rounded-xl border border-white/25 transition shadow-xs focus-visible:ring-2 focus-visible:ring-emerald-400 focus-visible:outline-none"
-          >
-            Master Item &amp; Stapel
-          </button>
-          
-          <button
-            type="button"
-            onClick={() => setActiveScreen('SCREEN_REPORTS')}
-            className="px-3.5 py-2 backdrop-blur-md bg-white/[0.14] hover:bg-white/[0.24] text-white text-xs font-bold rounded-xl border border-white/25 transition shadow-xs focus-visible:ring-2 focus-visible:ring-emerald-400 focus-visible:outline-none"
-          >
-            Laporan Keuangan
-          </button>
-          
-          <button
-            type="button"
-            onClick={() => setActiveScreen('SCREEN_CALENDAR')}
-            className="px-3.5 py-2 backdrop-blur-md bg-emerald-400/35 hover:bg-emerald-400/50 text-emerald-100 text-xs font-extrabold rounded-xl border border-emerald-300/60 transition flex items-center space-x-1.5 shadow-[0_0_16px_rgba(52,211,153,0.35)] focus-visible:ring-2 focus-visible:ring-emerald-400 focus-visible:outline-none"
-          >
-            <span>📅 Kalender Juwita</span>
-          </button>
-        </div>
-
-      </section>
-
-      {/* =========================================================================
-          MULTI-DEVICE SYNC (LAN / CLOUD) & FULL DATABASE BACKUP BAR
-          ========================================================================= */}
-      <section className="relative z-10 bg-[#1e1e2a] border border-white/15 rounded-3xl p-5 shadow-md space-y-4">
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-          <div>
-            <div className="flex items-center space-x-2">
-              <span className={`w-2 h-2 rounded-full ${
-                syncStatus === 'ONLINE' ? 'bg-emerald-400' : syncStatus === 'ERROR' ? 'bg-rose-400' : 'bg-slate-400'
-              }`} />
-              <h4 className="font-extrabold text-white text-sm">
-                Cloudflare D1 Primary Database (Auto-Sync Real-Time) &amp; Backup Penuh
-              </h4>
-            </div>
-            <p className="text-xs text-slate-300 mt-0.5">
-              Status D1: <strong className={syncStatus === 'ONLINE' ? 'text-emerald-300' : 'text-amber-300'}>{syncStatus === 'ONLINE' ? `TERHUBUNG (Revisi #${dbRevision})` : syncStatus === 'SYNCING' ? 'MENYINKRONKAN...' : 'CACHE LOKAL (Offline Queue)'}</strong>.
-              {' '}Kosongkan kolom endpoint untuk memakai Cloudflare Worker/D1 bawaan (<code className="text-emerald-300">/api</code>), atau isi URL Worker khusus untuk aplikasi Desktop Electron.
-              {lastSyncedAt ? ` Terakhir sinkron: ${lastSyncedAt}.` : ''}
-            </p>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2">
-            <button
-              type="button"
-              onClick={exportFullBackupJSON}
-              className="px-3.5 py-2 bg-slate-800 hover:bg-slate-700 text-emerald-300 text-xs font-bold rounded-xl border border-emerald-500/40 transition"
-            >
-              Unduh Backup (.JSON)
-            </button>
-
-            <label className="px-3.5 py-2 bg-slate-800 hover:bg-slate-700 text-amber-300 text-xs font-bold rounded-xl border border-amber-500/40 transition cursor-pointer">
-              <span>Pulihkan Backup (.JSON)</span>
-              <input
-                type="file"
-                accept=".json,application/json"
-                className="hidden"
-                onChange={(e) => {
-                  const file = e.target.files?.[0];
-                  if (!file) return;
-                  const reader = new FileReader();
-                  reader.onload = () => {
-                    const text = String(reader.result || '');
-                    const ok = importFullBackupJSON(text);
-                    alert(ok ? 'Database berhasil dipulihkan dari file backup!' : 'Format file backup tidak valid.');
-                  };
-                  reader.readAsText(file);
-                  e.target.value = '';
+                variant="outline"
+                size="sm"
+                onClick={() => {
+                  setRole('PORTAL');
+                  setActiveScreen('SCREEN_5');
                 }}
-              />
-            </label>
+                className="min-h-[40px] text-xs"
+              >
+                <ExternalLink className="w-3.5 h-3.5 text-erp-muted" />
+                <span>Web Publik</span>
+              </Button>
+
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={logout}
+                className="min-h-[40px] text-xs text-[var(--status-danger)] hover:bg-[var(--status-danger-bg)]"
+              >
+                <LogOut className="w-3.5 h-3.5" />
+                <span>Keluar</span>
+              </Button>
+            </div>
           </div>
         </div>
+      </Card>
 
-        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 pt-2 border-t border-white/10 text-xs">
-          <input
-            type="text"
-            value={syncUrlDraft}
-            onChange={(e) => setSyncUrlDraft(e.target.value)}
-            placeholder="Default otomatis: Cloudflare D1 (/api) - atau tempel https://pp-bumi-mas-erp.<akun>.workers.dev"
-            className="flex-1 px-3.5 py-2 bg-[#12121a] border border-slate-700 rounded-xl font-mono text-white outline-none focus:border-emerald-400"
-          />
-          <button
-            type="button"
-            onClick={async () => {
-              setSyncServerUrl(syncUrlDraft.trim());
-              const ok = await pushSyncNow(syncUrlDraft.trim());
-              alert(ok ? 'Berhasil menyimpan data ke Cloudflare D1 Primary Database!' : 'Gagal menghubungi Cloudflare D1 API. Perubahan tetap aman di antrean lokal.');
-            }}
-            className="px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold rounded-xl transition"
-          >
-            Simpan Paksa (Push D1)
-          </button>
-          <button
-            type="button"
-            onClick={async () => {
-              setSyncServerUrl(syncUrlDraft.trim());
-              const ok = await pullSyncNow(syncUrlDraft.trim());
-              alert(ok ? 'Berhasil menarik data terbaru dari Cloudflare D1!' : 'Gagal menarik data dari Cloudflare D1.');
-            }}
-            className="px-4 py-2 bg-indigo-600 hover:bg-indigo-500 text-white font-extrabold rounded-xl transition"
-          >
-            Muat Ulang (Pull D1)
-          </button>
+      {/* =========================================================================
+          2. REAL LIVE MILL TELEMETRY (NumberTicker + Strict AppContext Values)
+          ========================================================================= */}
+      <section className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <Card className="p-4 space-y-1">
+          <div className="text-[11px] font-mono uppercase text-erp-muted">Truk Antre Harga</div>
+          <div className="text-2xl font-bold text-erp-strong">
+            <NumberTicker value={pendingTransferCount} />
+          </div>
+          <div className="text-xs text-erp-body">
+            {scheduledH1Count} dijadwalkan transfer H-1
+          </div>
+        </Card>
+
+        <Card className="p-4 space-y-1">
+          <div className="text-[11px] font-mono uppercase text-erp-muted">Stok Bahan Stapel</div>
+          <div className="text-2xl font-bold text-erp-strong">
+            <NumberTicker value={totalStapelTon} decimalPlaces={1} suffix=" Ton" />
+          </div>
+          <div className="text-xs text-erp-body">{stapelPiles.length} tumpukan aktif</div>
+        </Card>
+
+        <Card className="p-4 space-y-1">
+          <div className="text-[11px] font-mono uppercase text-erp-muted">Stok Beras Jadi</div>
+          <div className="text-2xl font-bold text-erp-strong">
+            <NumberTicker value={totalFinishedTon} decimalPlaces={1} suffix=" Ton" />
+          </div>
+          <div className="text-xs text-erp-body">{products.length} SKU kemasan</div>
+        </Card>
+
+        <Card className="p-4 space-y-1">
+          <div className="text-[11px] font-mono uppercase text-erp-muted">Surat Jalan / DO Aktif</div>
+          <div className="text-2xl font-bold text-erp-strong">
+            <NumberTicker value={activeDOCount} />
+          </div>
+          <div className="text-xs text-erp-body">Total {deliveryOrders.length} dokumen DO</div>
+        </Card>
+      </section>
+
+      <GajahOlingDivider label="Unit Operasional Pabrik" />
+
+      {/* =========================================================================
+          3. WORKSTATION MODULES GRID
+          ========================================================================= */}
+      <section className="grid grid-cols-1 md:grid-cols-2 gap-5">
+        {showAdmin1 && (
+          <BlurFade delay={0.02}>
+            <Card className="h-full p-5 sm:p-6 flex flex-col justify-between gap-5">
+              <div className="space-y-4">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="flex items-center gap-3">
+                    <div className="w-10 h-10 rounded-control bg-erp-brand-soft text-erp-brand-text flex items-center justify-center shrink-0">
+                      <Scale className="w-5 h-5" />
+                    </div>
+                    <div>
+                      <h2 className="text-base font-bold text-erp-strong">Pos Timbangan &amp; Kasir Kecil</h2>
+                      <p className="text-xs font-mono text-erp-brand-text">Admin 1 · Jembatan Timbang &amp; DO</p>
+                    </div>
+                  </div>
+                </div>
+
+                <p className="text-xs text-erp-body leading-relaxed">
+                  Penimbangan truk RS-232 dan kamera plat nomor, validasi rafaksi QC, pembuatan surat jalan DO, kas kecil harian, serta piutang customer.
+                </p>
+
+                <div className="grid grid-cols-2 gap-2 pt-2 border-t border-erp-line text-xs">
+                  <button type="button" onClick={() => handleEnterWorkstation('ADMIN1', 'SCREEN_16')} className="min-h-[40px] px-3 py-1.5 rounded-control bg-erp-subtle hover:border-erp-brand border border-erp-line text-left font-semibold text-erp-strong truncate transition-colors">
+                    Timbangan &amp; STT
+                  </button>
+                  <button type="button" onClick={() => handleEnterWorkstation('ADMIN1', 'SCREEN_15')} className="min-h-[40px] px-3 py-1.5 rounded-control bg-erp-subtle hover:border-erp-brand border border-erp-line text-left font-semibold text-erp-strong truncate transition-colors">
+                    DO &amp; Surat Jalan
+                  </button>
+                  <button type="button" onClick={() => handleEnterWorkstation('ADMIN1', 'SCREEN_31')} className="min-h-[40px] px-3 py-1.5 rounded-control bg-erp-subtle hover:border-erp-brand border border-erp-line text-left font-semibold text-erp-strong truncate transition-colors">
+                    Kas Kecil Harian
+                  </button>
+                  <button type="button" onClick={() => handleEnterWorkstation('ADMIN1', 'SCREEN_RECEIVABLES')} className="min-h-[40px] px-3 py-1.5 rounded-control bg-erp-subtle hover:border-erp-brand border border-erp-line text-left font-semibold text-erp-strong truncate transition-colors">
+                    Piutang Customer
+                  </button>
+                  <button type="button" onClick={() => handleEnterWorkstation('ADMIN1', 'SCREEN_FINISHED_GOODS_BUFFER')} className="col-span-2 min-h-[40px] px-3 py-1.5 rounded-control bg-erp-brand-soft text-erp-brand-text border border-erp-brand/25 text-left font-bold truncate">
+                    Gudang Barang Jadi &amp; Rencana Cor Minimal
+                  </button>
+                </div>
+              </div>
+
+              <Button
+                type="button"
+                onClick={() => handleEnterWorkstation('ADMIN1', 'SCREEN_16')}
+                className="w-full justify-between text-xs"
+              >
+                <span>Masuk Konsol Admin 1 (Timbangan)</span>
+                <ChevronRight className="w-4 h-4" />
+              </Button>
+            </Card>
+          </BlurFade>
+        )}
+
+        {showAdmin2 && (
+          <BlurFade delay={0.06}>
+            <Card className="h-full p-5 sm:p-6 flex flex-col justify-between gap-5">
+              <div className="space-y-4">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="flex items-center gap-3">
+                    <div className="w-10 h-10 rounded-control bg-erp-brand-soft text-erp-brand-text flex items-center justify-center shrink-0">
+                      <Package className="w-5 h-5" />
+                    </div>
+                    <div>
+                      <h2 className="text-base font-bold text-erp-strong">Gudang &amp; Produksi Milling</h2>
+                      <p className="text-xs font-mono text-erp-brand-text">Admin 2 · Cor Harian &amp; Logistik Sak</p>
+                    </div>
+                  </div>
+                </div>
+
+                <p className="text-xs text-erp-body leading-relaxed">
+                  Eksekusi rencana cor stapel, stok sak harian, opname hasil samping (menir, katul, broken), serta tally muat karung ke bak truk.
+                </p>
+
+                <div className="grid grid-cols-2 gap-2 pt-2 border-t border-erp-line text-xs">
+                  <button type="button" onClick={() => handleEnterWorkstation('ADMIN2', 'SCREEN_42')} className="min-h-[40px] px-3 py-1.5 rounded-control bg-erp-subtle hover:border-erp-brand border border-erp-line text-left font-semibold text-erp-strong truncate transition-colors">
+                    Rencana Cor
+                  </button>
+                  <button type="button" onClick={() => handleEnterWorkstation('ADMIN2', 'SCREEN_8')} className="min-h-[40px] px-3 py-1.5 rounded-control bg-erp-subtle hover:border-erp-brand border border-erp-line text-left font-semibold text-erp-strong truncate transition-colors">
+                    Permintaan Sak
+                  </button>
+                  <button type="button" onClick={() => handleEnterWorkstation('ADMIN2', 'SCREEN_36')} className="min-h-[40px] px-3 py-1.5 rounded-control bg-erp-subtle hover:border-erp-brand border border-erp-line text-left font-semibold text-erp-strong truncate transition-colors">
+                    Opname Limbah
+                  </button>
+                  <button type="button" onClick={() => handleEnterWorkstation('ADMIN2', 'SCREEN_24')} className="min-h-[40px] px-3 py-1.5 rounded-control bg-erp-subtle hover:border-erp-brand border border-erp-line text-left font-semibold text-erp-strong truncate transition-colors">
+                    Tally Muat Truk
+                  </button>
+                  <button type="button" onClick={() => handleEnterWorkstation('ADMIN2', 'SCREEN_BERAS_STOCK')} className="col-span-2 min-h-[40px] px-3 py-1.5 rounded-control bg-erp-brand-soft text-erp-brand-text border border-erp-brand/25 text-left font-bold truncate">
+                    Buku Stok Beras, Kartu Stok &amp; Penjualan Limbah
+                  </button>
+                </div>
+              </div>
+
+              <Button
+                type="button"
+                onClick={() => handleEnterWorkstation('ADMIN2', 'SCREEN_42')}
+                className="w-full justify-between text-xs"
+              >
+                <span>Masuk Konsol Admin 2 (Produksi)</span>
+                <ChevronRight className="w-4 h-4" />
+              </Button>
+            </Card>
+          </BlurFade>
+        )}
+
+        {showOwner && (
+          <BlurFade delay={0.1}>
+            <Card className="h-full p-5 sm:p-6 flex flex-col justify-between gap-5">
+              <div className="space-y-4">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="flex items-center gap-3">
+                    <div className="w-10 h-10 rounded-control bg-erp-brand-soft text-erp-brand-text flex items-center justify-center shrink-0">
+                      <Shield className="w-5 h-5" />
+                    </div>
+                    <div>
+                      <h2 className="text-base font-bold text-erp-strong">Kas Utama &amp; Keuangan Owner</h2>
+                      <p className="text-xs font-mono text-erp-brand-text">Penetapan Harga H-1 &amp; Transfer H-Day</p>
+                    </div>
+                  </div>
+                  {pendingTransferCount > 0 && (
+                    <Badge variant="gold" className="font-mono shrink-0">
+                      {pendingTransferCount} Antre
+                    </Badge>
+                  )}
+                </div>
+
+                <p className="text-xs text-erp-body leading-relaxed">
+                  Menetapkan harga beli suplier gabah/beras, mengeksekusi jadwal transfer BCA H-Day, dan memantau arus kas serta faktur penjualan.
+                </p>
+
+                <div className="grid grid-cols-2 gap-2 pt-2 border-t border-erp-line text-xs">
+                  <button type="button" onClick={() => handleEnterWorkstation('OWNER', 'SCREEN_13')} className="min-h-[40px] px-3 py-1.5 rounded-control bg-erp-subtle hover:border-erp-brand border border-erp-line text-left font-semibold text-erp-strong truncate transition-colors">
+                    Harga &amp; Jadwal H-1
+                  </button>
+                  <button type="button" onClick={() => handleEnterWorkstation('OWNER', 'SCREEN_38')} className="min-h-[40px] px-3 py-1.5 rounded-control bg-erp-subtle hover:border-erp-brand border border-erp-line text-left font-semibold text-erp-strong truncate transition-colors">
+                    Rekap Hutang H-1
+                  </button>
+                  <button type="button" onClick={() => handleEnterWorkstation('OWNER', 'SCREEN_4')} className="min-h-[40px] px-3 py-1.5 rounded-control bg-erp-subtle hover:border-erp-brand border border-erp-line text-left font-semibold text-erp-strong truncate transition-colors">
+                    Transfer H-Day BCA
+                  </button>
+                  <button type="button" onClick={() => handleEnterWorkstation('OWNER', 'SCREEN_FAKTUR_JUAL')} className="min-h-[40px] px-3 py-1.5 rounded-control bg-erp-subtle hover:border-erp-brand border border-erp-line text-left font-semibold text-erp-strong truncate transition-colors">
+                    Faktur Penjualan
+                  </button>
+                </div>
+              </div>
+
+              <Button
+                type="button"
+                onClick={() => handleEnterWorkstation('OWNER', 'SCREEN_13')}
+                className="w-full justify-between text-xs"
+              >
+                <span>Buka Kas Utama &amp; Harga Beli</span>
+                <ChevronRight className="w-4 h-4" />
+              </Button>
+            </Card>
+          </BlurFade>
+        )}
+
+        {showSuperAdmin && (
+          <BlurFade delay={0.14}>
+            <Card className="h-full p-5 sm:p-6 flex flex-col justify-between gap-5">
+              <div className="space-y-4">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="flex items-center gap-3">
+                    <div className="w-10 h-10 rounded-control bg-erp-brand-soft text-erp-brand-text flex items-center justify-center shrink-0">
+                      <FileSpreadsheet className="w-5 h-5" />
+                    </div>
+                    <div>
+                      <h2 className="text-base font-bold text-erp-strong">Akuntansi &amp; Pajak SAK EMKM</h2>
+                      <p className="text-xs font-mono text-erp-brand-text">Jurnal Umum, Neraca &amp; Audit Sistem</p>
+                    </div>
+                  </div>
+                </div>
+
+                <p className="text-xs text-erp-body leading-relaxed">
+                  Jurnal transaksi otomatis, neraca saldo dan posisi keuangan Aktiva vs Pasiva, buku biaya operasional, serta manajemen hak akses user.
+                </p>
+
+                <div className="grid grid-cols-2 gap-2 pt-2 border-t border-erp-line text-xs">
+                  <button type="button" onClick={() => handleEnterWorkstation('SUPER_ADMIN', 'SCREEN_SUPER_ADMIN_ACCOUNTING')} className="min-h-[40px] px-3 py-1.5 rounded-control bg-erp-subtle hover:border-erp-brand border border-erp-line text-left font-semibold text-erp-strong truncate transition-colors">
+                    Jurnal &amp; Neraca SAK
+                  </button>
+                  <button type="button" onClick={() => handleEnterWorkstation('SUPER_ADMIN', 'SCREEN_EXPENSE_BOOK')} className="min-h-[40px] px-3 py-1.5 rounded-control bg-erp-subtle hover:border-erp-brand border border-erp-line text-left font-semibold text-erp-strong truncate transition-colors">
+                    Buku Kas &amp; Biaya
+                  </button>
+                  <button type="button" onClick={() => setShowAuditModal(true)} className="min-h-[40px] px-3 py-1.5 rounded-control bg-erp-subtle hover:border-erp-brand border border-erp-line text-left font-semibold text-erp-strong truncate transition-colors">
+                    Log Audit Aktivitas
+                  </button>
+                  <button type="button" onClick={() => handleEnterWorkstation('SUPER_ADMIN', 'SCREEN_USER_MGMT')} className="min-h-[40px] px-3 py-1.5 rounded-control bg-erp-subtle hover:border-erp-brand border border-erp-line text-left font-semibold text-erp-strong truncate transition-colors">
+                    Hak Akses User
+                  </button>
+                </div>
+              </div>
+
+              <Button
+                type="button"
+                onClick={() => handleEnterWorkstation('SUPER_ADMIN', 'SCREEN_SUPER_ADMIN_ACCOUNTING')}
+                className="w-full justify-between text-xs"
+              >
+                <span>Buka Konsol Akuntansi</span>
+                <ChevronRight className="w-4 h-4" />
+              </Button>
+            </Card>
+          </BlurFade>
+        )}
+      </section>
+
+      {/* =========================================================================
+          4. STAGESHOW MILL OVERVIEW + MASTER DATA & CLOUDFLARE D1 CONSOLE
+          ========================================================================= */}
+      <section className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+        <Card className="xl:col-span-7 p-5 space-y-4">
+          <div className="flex items-center justify-between">
+            <div>
+              <h3 className="text-sm font-bold text-erp-strong">Alur Sinkronisasi Produksi ke Cloudflare D1</h3>
+              <p className="text-xs text-erp-muted">Gambaran hubungan rencana cor gudang dan sinkronisasi database cloud.</p>
+            </div>
+          </div>
+          <MillingFlowStage />
+        </Card>
+
+        <div className="xl:col-span-5 space-y-5">
+          {/* Quick Master Data Tray */}
+          <Card className="p-5 space-y-4">
+            <div className="flex items-center gap-3">
+              <div className="w-9 h-9 rounded-control bg-erp-brand-soft text-erp-brand-text flex items-center justify-center shrink-0">
+                <BookOpen className="w-4 h-4" />
+              </div>
+              <div>
+                <h3 className="text-sm font-bold text-erp-strong">Data Master &amp; Kalender Kirim</h3>
+                <p className="text-xs text-erp-muted">Suplier gabah, customer toko, stapel, laporan, dan jadwal armada.</p>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-2 gap-2">
+              <Button type="button" variant="outline" size="sm" onClick={() => setActiveScreen('SCREEN_MASTER_SUPPLIER')} className="justify-start text-xs">
+                Master Suplier
+              </Button>
+              <Button type="button" variant="outline" size="sm" onClick={() => setActiveScreen('SCREEN_MASTER_CUSTOMER')} className="justify-start text-xs">
+                Master Customer
+              </Button>
+              <Button type="button" variant="outline" size="sm" onClick={() => setActiveScreen('SCREEN_MASTER_ITEM')} className="justify-start text-xs">
+                Master Item &amp; Stapel
+              </Button>
+              <Button type="button" variant="outline" size="sm" onClick={() => setActiveScreen('SCREEN_REPORTS')} className="justify-start text-xs">
+                Laporan Keuangan
+              </Button>
+              <Button type="button" onClick={() => setActiveScreen('SCREEN_CALENDAR')} className="col-span-2 justify-between text-xs">
+                <span className="inline-flex items-center gap-2">
+                  <Calendar className="w-4 h-4" />
+                  <span>Kalender Jadwal Kirim &amp; DO Juwita</span>
+                </span>
+                <ChevronRight className="w-4 h-4" />
+              </Button>
+            </div>
+          </Card>
+
+          {/* Cloudflare D1 Primary Database & Backup Console */}
+          <Card className="p-5 space-y-4">
+            <div className="flex items-start justify-between gap-3">
+              <div className="flex items-center gap-2.5">
+                <Database className="w-4 h-4 text-erp-brand-text shrink-0" />
+                <div>
+                  <h3 className="text-sm font-bold text-erp-strong">Cloudflare D1 Database &amp; Backup</h3>
+                  <p className="text-[11px] font-mono text-erp-muted mt-0.5">
+                    Status:{' '}
+                    <span className={syncStatus === 'ONLINE' ? 'text-[var(--status-ok)] font-bold' : 'text-[var(--status-warn)] font-bold'}>
+                      {syncStatus === 'ONLINE' ? `ONLINE (Revisi #${dbRevision})` : syncStatus === 'SYNCING' ? 'MENYINKRONKAN...' : 'CACHE LOKAL'}
+                    </span>
+                    {lastSyncedAt ? ` · ${lastSyncedAt}` : ''}
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            {syncFeedback && (
+              <div className="p-2.5 rounded-control bg-erp-brand-soft text-erp-brand-text text-xs font-medium">
+                {syncFeedback}
+              </div>
+            )}
+
+            <div className="space-y-2">
+              <Input
+                type="text"
+                value={syncUrlDraft}
+                onChange={(e) => setSyncUrlDraft(e.target.value)}
+                placeholder="Default: https://pp-bumi-mas-erp.pp-bumi-mas.workers.dev"
+                className="font-mono text-xs"
+                aria-label="URL Endpoint Cloudflare Worker"
+              />
+              <div className="grid grid-cols-2 gap-2">
+                <Button
+                  type="button"
+                  size="sm"
+                  onClick={async () => {
+                    setSyncServerUrl(syncUrlDraft.trim());
+                    const ok = await pushSyncNow(syncUrlDraft.trim());
+                    setSyncFeedback(ok ? 'Data berhasil didorong ke Cloudflare D1.' : 'Gagal menghubungi D1 API, data tetap aman di cache lokal.');
+                  }}
+                  className="text-xs"
+                >
+                  Push ke D1
+                </Button>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={async () => {
+                    setSyncServerUrl(syncUrlDraft.trim());
+                    const ok = await pullSyncNow(syncUrlDraft.trim());
+                    setSyncFeedback(ok ? 'Data terbaru berhasil ditarik dari Cloudflare D1.' : 'Gagal menarik data dari Cloudflare D1.');
+                  }}
+                  className="text-xs"
+                >
+                  Pull dari D1
+                </Button>
+              </div>
+            </div>
+
+            <div className="pt-3 border-t border-erp-line flex flex-wrap gap-2">
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={exportFullBackupJSON}
+                className="flex-1 text-xs"
+              >
+                <Download className="w-3.5 h-3.5" />
+                <span>Unduh .JSON</span>
+              </Button>
+
+              <label className="min-h-[38px] flex-1 px-3 py-1.5 rounded-control border border-erp-line bg-erp-surface hover:bg-erp-subtle text-erp-strong text-xs font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer transition">
+                <Upload className="w-3.5 h-3.5" />
+                <span>Pulihkan .JSON</span>
+                <input
+                  type="file"
+                  accept=".json,application/json"
+                  className="hidden"
+                  onChange={(e) => {
+                    const file = e.target.files?.[0];
+                    if (!file) return;
+                    const reader = new FileReader();
+                    reader.onload = () => {
+                      const ok = importFullBackupJSON(String(reader.result || ''));
+                      setSyncFeedback(ok ? 'Database berhasil dipulihkan dari file backup.' : 'Format file backup JSON tidak valid.');
+                    };
+                    reader.readAsText(file);
+                    e.target.value = '';
+                  }}
+                />
+              </label>
+            </div>
+          </Card>
         </div>
       </section>
 
-      {/* Audit Log Modal */}
-      {showAuditModal && (
-        <AuditLogModal onClose={() => setShowAuditModal(false)} />
-      )}
+      {showAuditModal && <AuditLogModal onClose={() => setShowAuditModal(false)} />}
     </div>
   );
 };

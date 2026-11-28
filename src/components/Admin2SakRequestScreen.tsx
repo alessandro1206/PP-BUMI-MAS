@@ -190,7 +190,7 @@ export const Admin2SakRequestScreen: React.FC = () => {
               <div className='font-extrabold text-slate-900'>{d.do_number} - {d.customer_name}</div>
               {d.items && d.items.map((it, i) => (
                 <div key={i} className='text-slate-600 pl-2'>
-                  {it.product_name} — {it.qty} ZAK ({it.total_kg?.toLocaleString('id-ID')} KG)
+                  {it.product_name} · {it.qty} ZAK ({it.total_kg?.toLocaleString('id-ID')} KG)
                 </div>
               ))}
             </div>

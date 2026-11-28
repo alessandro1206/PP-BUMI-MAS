@@ -219,9 +219,9 @@ export const MasterItemStapelScreen: React.FC = () => {
               <div>
                 <label className="block text-xs font-bold text-slate-700 mb-1">Kualitas (Grade):</label>
                 <select value={qualityGrade} onChange={(e) => setQualityGrade(e.target.value as 'A'|'B'|'C')} className="w-full px-3 py-2 border rounded-xl font-bold text-sm">
-                  <option value="A">Grade A — Kualitas Premium</option>
-                  <option value="B">Grade B — Kualitas Medium</option>
-                  <option value="C">Grade C — Curah / Lokal</option>
+                  <option value="A">Grade A - Kualitas Premium</option>
+                  <option value="B">Grade B - Kualitas Medium</option>
+                  <option value="C">Grade C - Curah / Lokal</option>
                 </select>
               </div>
             </div>
@@ -242,12 +242,12 @@ export const MasterItemStapelScreen: React.FC = () => {
                   else if (val === '@(1x25)') { setInnerQty(1); setInnerWeightKg(25); setWeightPerUnit(25); }
                   else if (val === '@(1x20)') { setInnerQty(1); setInnerWeightKg(20); setWeightPerUnit(20); }
                 }} className="w-full px-3 py-2 border rounded-xl font-bold text-sm">
-                  <option value="@(25x1)">@(25x1) — 25 pcs x 1kg = 25kg/sak</option>
-                  <option value="@(5x10)">@(5x10) — 5 pcs x 10kg = 50kg/sak</option>
-                  <option value="@(5x5)">@(5x5) — 5 pcs x 5kg = 25kg/sak</option>
-                  <option value="@(1x50)">@(1x50) — Karung 50kg biasa</option>
-                  <option value="@(1x25)">@(1x25) — Karung 25kg biasa</option>
-                  <option value="@(1x20)">@(1x20) — Karung 20kg biasa</option>
+                  <option value="@(25x1)">@(25x1) - 25 pcs x 1kg = 25kg/sak</option>
+                  <option value="@(5x10)">@(5x10) - 5 pcs x 10kg = 50kg/sak</option>
+                  <option value="@(5x5)">@(5x5) - 5 pcs x 5kg = 25kg/sak</option>
+                  <option value="@(1x50)">@(1x50) - Karung 50kg biasa</option>
+                  <option value="@(1x25)">@(1x25) - Karung 25kg biasa</option>
+                  <option value="@(1x20)">@(1x20) - Karung 20kg biasa</option>
                 </select>
               </div>
               <div>

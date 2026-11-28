@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { X, Check, RotateCcw, Image, Tag, DollarSign, Package, ShoppingBag, ExternalLink } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import { X, Check, RotateCcw, Image, Tag, DollarSign, Package, ShoppingBag } from 'lucide-react';
 
 export interface RiceVariant {
   id: string;
@@ -98,18 +98,26 @@ export const RiceVariantSettingsModal: React.FC<RiceVariantSettingsModalProps> =
   const [draftVariants, setDraftVariants] = useState<RiceVariant[]>(variants);
   const [activeTab, setActiveTab] = useState<number>(0);
 
-  // Sync draft when opened
-  React.useEffect(() => {
+  useEffect(() => {
     if (isOpen) {
       setDraftVariants(variants);
     }
   }, [isOpen, variants]);
 
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [isOpen, onClose]);
+
   if (!isOpen) return null;
 
   const current = draftVariants[activeTab] || draftVariants[0];
 
-  const updateCurrent = (field: keyof RiceVariant, value: any) => {
+  const updateCurrent = (field: keyof RiceVariant, value: string | boolean) => {
     setDraftVariants((prev) => {
       const copy = [...prev];
       copy[activeTab] = {
@@ -132,39 +140,43 @@ export const RiceVariantSettingsModal: React.FC<RiceVariantSettingsModalProps> =
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-[#0d1f14]/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
-      <div className="bg-[#ffffff] rounded-[16px] border border-[#1b4332]/20 shadow-2xl max-w-2xl w-full my-auto overflow-hidden animate-in fade-in zoom-in-95 duration-200">
-        
-        {/* Header Modal */}
-        <div className="bg-[#1b4332] text-white px-5 sm:px-6 py-4 flex items-center justify-between">
+    <div
+      className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 overflow-y-auto"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Pengaturan Varian Beras"
+    >
+      <div className="bg-[var(--bg-surface)] text-[var(--text-strong)] rounded-[12px] border border-[var(--border-strong)] shadow-2xl max-w-2xl w-full my-auto overflow-hidden">
+        <div className="bg-[var(--brand-primary)] text-[var(--on-brand)] px-5 sm:px-6 py-4 flex items-center justify-between">
           <div>
-            <h3 className="text-base sm:text-lg font-bold tracking-tight-bella flex items-center space-x-2">
-              <Package className="w-5 h-5 text-[#95d5b2]" />
+            <h3 className="text-base sm:text-lg font-bold flex items-center gap-2">
+              <Package className="w-5 h-5" />
               <span>Pengaturan Varian Beras</span>
             </h3>
-            <p className="text-xs text-[#e8f1eb]/80 font-normal">
-              Atur teks, foto produk, ukuran kemasan (size), dan harga jual per kg
+            <p className="text-xs opacity-90">
+              Atur nama, foto produk, ukuran kemasan, dan harga panduan katalog publik
             </p>
           </div>
           <button
+            type="button"
             onClick={onClose}
-            className="p-1.5 rounded-full hover:bg-white/10 text-white transition"
-            aria-label="Tutup"
+            className="min-w-[40px] min-h-[40px] rounded-[8px] hover:bg-white/15 flex items-center justify-center transition"
+            aria-label="Tutup pengaturan varian"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
-        {/* Tab Selection */}
-        <div className="bg-[#f4f0e6] px-4 sm:px-6 pt-3 border-b border-[#1b4332]/10 flex space-x-2 overflow-x-auto">
+        <div className="bg-[var(--bg-subtle)] px-4 sm:px-6 pt-3 border-b border-[var(--border-line)] flex gap-2 overflow-x-auto">
           {draftVariants.map((item, idx) => (
             <button
+              type="button"
               key={item.id}
               onClick={() => setActiveTab(idx)}
-              className={`px-3 py-2 text-xs font-bold rounded-t-lg transition whitespace-nowrap border-b-2 ${
+              className={`px-3 py-2 text-xs font-bold rounded-t-[8px] transition whitespace-nowrap border-b-2 ${
                 activeTab === idx
-                  ? 'bg-white text-[#1b4332] border-[#1b4332] shadow-sm'
-                  : 'text-[#142217]/70 border-transparent hover:text-[#142217]'
+                  ? 'bg-[var(--bg-surface)] text-[var(--brand-text)] border-[var(--brand-primary)]'
+                  : 'text-[var(--text-muted)] border-transparent hover:text-[var(--text-strong)]'
               }`}
             >
               {item.name}
@@ -172,210 +184,176 @@ export const RiceVariantSettingsModal: React.FC<RiceVariantSettingsModalProps> =
           ))}
         </div>
 
-        {/* Form Body */}
         <div className="p-4 sm:p-6 space-y-4 max-h-[65vh] overflow-y-auto">
-          
-          {/* Preview Header Card */}
-          <div className="bg-[#e8f1eb]/60 rounded-[12px] p-3 sm:p-4 border border-[#1b4332]/15 flex items-center space-x-4">
-            <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-[8px] overflow-hidden bg-white border border-[#1b4332]/20 shrink-0 flex items-center justify-center p-1">
+          <div className="bg-[var(--bg-subtle)] rounded-[10px] p-3.5 border border-[var(--border-line)] flex items-center gap-4">
+            <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-[8px] overflow-hidden bg-[var(--bg-surface)] border border-[var(--border-line)] shrink-0 flex items-center justify-center p-1">
               <img
                 src={current.image}
                 alt={current.name}
                 className="w-full h-full object-contain"
                 onError={(e) => {
-                  (e.target as HTMLImageElement).src = 'https://images.unsplash.com/photo-1586201375761-83865001e31c?auto=format&fit=crop&w=300&q=80';
+                  (e.target as HTMLImageElement).src =
+                    'https://images.unsplash.com/photo-1586201375761-83865001e31c?auto=format&fit=crop&w=300&q=80';
                 }}
               />
             </div>
             <div className="min-w-0 flex-1 space-y-1">
-              <div className="flex items-center space-x-2">
-                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#1b4332] text-white">
+              <div className="flex items-center gap-2">
+                <span className="text-[10px] font-bold px-2 py-0.5 rounded-[6px] bg-[var(--brand-soft)] text-[var(--brand-text)]">
                   {current.categoryBadge || 'Katalog'}
                 </span>
-                <span className="text-xs font-bold text-[#1b4332]">
-                  {current.subBadge}
-                </span>
+                <span className="text-xs font-semibold text-[var(--text-muted)]">{current.subBadge}</span>
               </div>
-              <h4 className="text-sm sm:text-base font-bold text-[#142217] truncate">
-                {current.name}
-              </h4>
-              <div className="text-xs font-bold text-[#1b4332]">
-                {current.price} <span className="text-[11px] font-normal text-[#142217]/60">{current.unit}</span>
-                <span className="text-[#142217]/40 mx-1.5">•</span>
-                <span className="text-[#142217]/80 text-[11px] font-normal">Ukuran: {current.sizes}</span>
+              <h4 className="text-sm sm:text-base font-bold text-[var(--text-strong)] truncate">{current.name}</h4>
+              <div className="text-xs font-mono font-bold text-[var(--brand-text)]">
+                {current.price} <span className="font-normal text-[var(--text-muted)]">{current.unit}</span>
+                <span className="mx-1.5 text-[var(--text-muted)]">|</span>
+                <span className="text-[var(--text-body)] font-sans font-normal">Ukuran: {current.sizes}</span>
               </div>
             </div>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            {/* Nama Varian */}
             <div className="space-y-1">
-              <label className="text-xs font-bold text-[#142217] flex items-center space-x-1">
-                <Tag className="w-3.5 h-3.5 text-[#2d6a4f]" />
-                <span>Nama Varian Beras:</span>
+              <label className="text-xs font-bold text-[var(--text-strong)] flex items-center gap-1">
+                <Tag className="w-3.5 h-3.5 text-[var(--brand-text)]" />
+                <span>Nama Varian Beras</span>
               </label>
               <input
                 type="text"
                 value={current.name}
                 onChange={(e) => updateCurrent('name', e.target.value)}
-                className="w-full px-3 py-2 rounded-lg border border-[#1b4332]/20 bg-white text-xs font-bold text-[#142217] focus:border-[#1b4332] outline-none"
-                placeholder="Contoh: Cap Putri Thailand"
+                className="w-full min-h-[40px] px-3 py-2 erp-input text-xs font-bold outline-none"
               />
             </div>
 
-            {/* Harga */}
             <div className="space-y-1">
-              <label className="text-xs font-bold text-[#142217] flex items-center space-x-1">
-                <DollarSign className="w-3.5 h-3.5 text-[#2d6a4f]" />
-                <span>Harga per KG (Price):</span>
+              <label className="text-xs font-bold text-[var(--text-strong)] flex items-center gap-1">
+                <DollarSign className="w-3.5 h-3.5 text-[var(--brand-text)]" />
+                <span>Harga per KG</span>
               </label>
               <input
                 type="text"
                 value={current.price}
                 onChange={(e) => updateCurrent('price', e.target.value)}
-                className="w-full px-3 py-2 rounded-lg border border-[#1b4332]/20 bg-white text-xs font-bold text-[#1b4332] focus:border-[#1b4332] outline-none"
-                placeholder="Contoh: Rp 14.800"
+                className="w-full min-h-[40px] px-3 py-2 erp-input font-mono text-xs font-bold outline-none"
               />
             </div>
 
-            {/* Ukuran Kemasan (Size) */}
             <div className="space-y-1">
-              <label className="text-xs font-bold text-[#142217] flex items-center space-x-1">
-                <Package className="w-3.5 h-3.5 text-[#2d6a4f]" />
-                <span>Ukuran Kemasan (Size):</span>
+              <label className="text-xs font-bold text-[var(--text-strong)] flex items-center gap-1">
+                <Package className="w-3.5 h-3.5 text-[var(--brand-text)]" />
+                <span>Ukuran Kemasan</span>
               </label>
               <input
                 type="text"
                 value={current.sizes}
                 onChange={(e) => updateCurrent('sizes', e.target.value)}
-                className="w-full px-3 py-2 rounded-lg border border-[#1b4332]/20 bg-white text-xs font-bold text-[#142217] focus:border-[#1b4332] outline-none"
-                placeholder="Contoh: 5kg, 10kg, 25kg"
+                className="w-full min-h-[40px] px-3 py-2 erp-input text-xs font-semibold outline-none"
               />
             </div>
 
-            {/* Derajat Sosoh / Spesifikasi */}
             <div className="space-y-1">
-              <label className="text-xs font-bold text-[#142217]">Spesifikasi / Derajat Sosoh:</label>
+              <label className="text-xs font-bold text-[var(--text-strong)]">Spesifikasi / Derajat Sosoh</label>
               <input
                 type="text"
                 value={current.millingGrade}
                 onChange={(e) => updateCurrent('millingGrade', e.target.value)}
-                className="w-full px-3 py-2 rounded-lg border border-[#1b4332]/20 bg-white text-xs font-normal text-[#142217] focus:border-[#1b4332] outline-none"
-                placeholder="Contoh: 95% Bening Kristal"
+                className="w-full min-h-[40px] px-3 py-2 erp-input text-xs outline-none"
               />
             </div>
 
-            {/* Badge Kategori */}
             <div className="space-y-1">
-              <label className="text-xs font-bold text-[#142217]">Label Badge:</label>
+              <label className="text-xs font-bold text-[var(--text-strong)]">Label Kategori</label>
               <input
                 type="text"
                 value={current.categoryBadge}
                 onChange={(e) => updateCurrent('categoryBadge', e.target.value)}
-                className="w-full px-3 py-2 rounded-lg border border-[#1b4332]/20 bg-white text-xs font-normal text-[#142217] focus:border-[#1b4332] outline-none"
-                placeholder="Contoh: Beras Pilihan"
+                className="w-full min-h-[40px] px-3 py-2 erp-input text-xs outline-none"
               />
             </div>
 
-            {/* Sub-Badge */}
             <div className="space-y-1">
-              <label className="text-xs font-bold text-[#142217]">Sub-Kategori:</label>
+              <label className="text-xs font-bold text-[var(--text-strong)]">Sub-Kategori</label>
               <input
                 type="text"
                 value={current.subBadge}
                 onChange={(e) => updateCurrent('subBadge', e.target.value)}
-                className="w-full px-3 py-2 rounded-lg border border-[#1b4332]/20 bg-white text-xs font-normal text-[#142217] focus:border-[#1b4332] outline-none"
-                placeholder="Contoh: Super Premium / Beras Punel"
+                className="w-full min-h-[40px] px-3 py-2 erp-input text-xs outline-none"
               />
             </div>
           </div>
 
-          {/* URL Gambar Produk (Picture) */}
           <div className="space-y-1">
-            <label className="text-xs font-bold text-[#142217] flex items-center space-x-1">
-              <Image className="w-3.5 h-3.5 text-[#2d6a4f]" />
-              <span>Foto / Gambar Produk (Picture):</span>
+            <label className="text-xs font-bold text-[var(--text-strong)] flex items-center gap-1">
+              <Image className="w-3.5 h-3.5 text-[var(--brand-text)]" />
+              <span>URL / Path Foto Produk</span>
             </label>
             <input
               type="text"
               value={current.image}
               onChange={(e) => updateCurrent('image', e.target.value)}
-              className="w-full px-3 py-2 rounded-lg border border-[#1b4332]/20 bg-white text-xs font-normal text-[#142217] focus:border-[#1b4332] outline-none"
-              placeholder="Contoh: /images/pulau-pandan.jpg atau https://..."
+              className="w-full min-h-[40px] px-3 py-2 erp-input font-mono text-xs outline-none"
             />
-            <p className="text-[11px] text-[#142217]/60">
-              Gunakan path gambar lokal di folder public/images (misal: <code>/images/pulau-pandan.jpg</code>) atau direct URL gambar web.
-            </p>
           </div>
 
-          {/* Deskripsi Teks */}
           <div className="space-y-1">
-            <label className="text-xs font-bold text-[#142217]">Deskripsi Teks Varian:</label>
+            <label className="text-xs font-bold text-[var(--text-strong)]">Deskripsi Varian</label>
             <textarea
               rows={2}
               value={current.description}
               onChange={(e) => updateCurrent('description', e.target.value)}
-              className="w-full px-3 py-2 rounded-lg border border-[#1b4332]/20 bg-white text-xs font-normal text-[#142217] focus:border-[#1b4332] outline-none"
-              placeholder="Jelaskan keunggulan rasa, pulen, dan aroma beras..."
+              className="w-full px-3 py-2 erp-input text-xs outline-none"
             />
           </div>
 
-          {/* Keterangan Tersedia di Shopee dan Tokopedia */}
-          <div className="bg-[#f4f0e6] p-3 sm:p-4 rounded-[12px] border border-[#1b4332]/10 flex items-center justify-between">
-            <div className="flex items-center space-x-2">
-              <ShoppingBag className="w-4 h-4 text-[#2d6a4f]" />
+          <div className="bg-[var(--bg-subtle)] p-3.5 rounded-[10px] border border-[var(--border-line)] flex items-center justify-between gap-3">
+            <div className="flex items-center gap-2.5">
+              <ShoppingBag className="w-4 h-4 text-[var(--brand-text)] shrink-0" />
               <div>
-                <div className="text-xs font-bold text-[#142217]">
-                  Tersedia di Shopee dan Tokopedia
-                </div>
-                <div className="text-[11px] text-[#142217]/70 font-normal">
-                  Tampilkan tulisan "Tersedia di Shopee dan Tokopedia" pada kartu varian beras
-                </div>
+                <div className="text-xs font-bold text-[var(--text-strong)]">Tersedia di Shopee dan Tokopedia</div>
+                <div className="text-[11px] text-[var(--text-muted)]">Tampilkan keterangan marketplace pada kartu produk</div>
               </div>
             </div>
-            <label className="flex items-center space-x-2 text-xs font-bold text-[#1b4332] cursor-pointer shrink-0 ml-3">
+            <label className="flex items-center gap-2 text-xs font-bold text-[var(--brand-text)] cursor-pointer shrink-0">
               <input
                 type="checkbox"
                 checked={current.availableOnMarketplace}
                 onChange={(e) => updateCurrent('availableOnMarketplace', e.target.checked)}
-                className="rounded border-[#1b4332]/30 text-[#1b4332] focus:ring-[#1b4332]"
               />
               <span>{current.availableOnMarketplace ? 'Aktif' : 'Nonaktif'}</span>
             </label>
           </div>
-
         </div>
 
-        {/* Modal Actions */}
-        <div className="bg-[#f4f0e6] px-5 sm:px-6 py-3.5 border-t border-[#1b4332]/10 flex flex-wrap items-center justify-between gap-3">
+        <div className="bg-[var(--bg-subtle)] px-5 sm:px-6 py-3.5 border-t border-[var(--border-line)] flex flex-wrap items-center justify-between gap-3">
           <button
             type="button"
             onClick={handleResetToDefault}
-            className="text-xs font-bold text-[#142217]/70 hover:text-rose-700 flex items-center space-x-1.5 transition"
+            className="text-xs font-semibold text-[var(--text-muted)] hover:text-[var(--status-danger)] inline-flex items-center gap-1.5"
           >
             <RotateCcw className="w-3.5 h-3.5" />
-            <span>Reset Pengaturan Awal</span>
+            <span>Reset Awal</span>
           </button>
 
-          <div className="flex items-center space-x-2">
+          <div className="flex items-center gap-2">
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 rounded-full border border-[#1b4332]/30 text-xs font-bold text-[#142217] hover:bg-white transition"
+              className="min-h-[40px] px-4 py-2 erp-btn-secondary text-xs"
             >
               Batal
             </button>
             <button
               type="button"
               onClick={handleSave}
-              className="bella-btn-green px-5 py-2 text-xs font-bold flex items-center space-x-1.5"
+              className="min-h-[40px] px-5 py-2 erp-btn-primary text-xs inline-flex items-center gap-1.5"
             >
-              <Check className="w-4 h-4 text-white" />
+              <Check className="w-4 h-4" />
               <span>Simpan Perubahan</span>
             </button>
           </div>
         </div>
-
       </div>
     </div>
   );

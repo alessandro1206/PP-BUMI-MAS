@@ -1,15 +1,24 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useApp } from '../context/AppContext';
-import { Shield, FileText, Filter, X, UserCheck, Clock, Search } from 'lucide-react';
+import { FileText, Filter, X, Clock, Search } from 'lucide-react';
 
 export const AuditLogModal: React.FC<{ onClose: () => void }> = ({ onClose }) => {
   const { auditLogs } = useApp();
   const [filterRole, setFilterRole] = useState<string>('ALL');
   const [searchTerm, setSearchTerm] = useState<string>('');
 
-  const filteredLogs = auditLogs.filter(log => {
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [onClose]);
+
+  const filteredLogs = auditLogs.filter((log) => {
     const matchRole = filterRole === 'ALL' || log.role === filterRole;
-    const matchSearch = searchTerm === '' || 
+    const matchSearch =
+      searchTerm === '' ||
       log.username.toLowerCase().includes(searchTerm.toLowerCase()) ||
       log.action_description.toLowerCase().includes(searchTerm.toLowerCase()) ||
       (log.details && log.details.toLowerCase().includes(searchTerm.toLowerCase()));
@@ -17,45 +26,58 @@ export const AuditLogModal: React.FC<{ onClose: () => void }> = ({ onClose }) =>
   });
 
   return (
-    <div className="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 flex items-center justify-center p-4 animate-in fade-in">
-      <div className="bg-white rounded-2xl max-w-4xl w-full p-6 space-y-6 shadow-2xl border border-slate-200 relative overflow-hidden max-h-[85vh] flex flex-col">
-        {/* Header */}
-        <div className="flex justify-between items-center border-b border-slate-100 pb-4 shrink-0">
-          <div className="flex items-center space-x-3">
-            <div className="w-12 h-12 rounded-2xl bg-[#0f3e2e] text-white flex items-center justify-center font-bold">
-              <FileText className="w-6 h-6 text-[#f59e0b]" />
+    <div
+      className="fixed inset-0 bg-black/60 backdrop-blur-xs z-50 flex items-center justify-center p-4"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Log Aktivitas Pengguna"
+    >
+      <div className="bg-[var(--bg-surface)] text-[var(--text-strong)] rounded-[12px] max-w-4xl w-full p-5 sm:p-6 space-y-5 shadow-2xl border border-[var(--border-strong)] relative max-h-[85vh] flex flex-col">
+        <div className="flex justify-between items-center border-b border-[var(--border-line)] pb-4 shrink-0">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-[8px] bg-[var(--brand-soft)] text-[var(--brand-text)] flex items-center justify-center shrink-0">
+              <FileText className="w-5 h-5" />
             </div>
             <div>
-              <span className="text-[10px] font-bold uppercase tracking-wider text-[#10b981]">SYSTEM AUDIT & ACTIVITY LOGS</span>
-              <h3 className="text-xl font-extrabold text-slate-900">Buku Log Aktivitas Pengguna (Username & Aksi)</h3>
+              <span className="text-[10px] font-mono uppercase tracking-wider text-[var(--brand-text)] font-bold">
+                SYSTEM AUDIT LOGS
+              </span>
+              <h3 className="text-lg font-bold text-[var(--text-strong)]">
+                Buku Log Aktivitas Pengguna (Username &amp; Aksi)
+              </h3>
             </div>
           </div>
-          <button onClick={onClose} className="p-1.5 rounded-xl bg-slate-100 text-slate-500 hover:text-slate-800">
-            <X className="w-5 h-5" />
+          <button
+            type="button"
+            onClick={onClose}
+            className="min-w-[40px] min-h-[40px] rounded-[8px] border border-[var(--border-line)] text-[var(--text-muted)] hover:text-[var(--text-strong)] hover:bg-[var(--bg-subtle)] flex items-center justify-center"
+            aria-label="Tutup log audit"
+          >
+            <X className="w-4 h-4" />
           </button>
         </div>
 
-        {/* Filter Bar */}
         <div className="flex flex-col sm:flex-row gap-3 shrink-0">
           <div className="flex-1 relative">
-            <Search className="w-4 h-4 absolute left-3 top-3 text-slate-400" />
+            <Search className="w-4 h-4 absolute left-3 top-3 text-[var(--text-muted)]" />
             <input
               type="text"
               placeholder="Cari username atau deskripsi aksi..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full pl-9 pr-3 py-2 bg-slate-50 border rounded-xl text-xs font-bold text-slate-900 outline-none"
+              className="w-full min-h-[40px] pl-9 pr-3 py-2 erp-input text-xs font-medium outline-none"
             />
           </div>
 
-          <div className="flex items-center space-x-2">
-            <Filter className="w-4 h-4 text-slate-400" />
+          <div className="flex items-center gap-2">
+            <Filter className="w-4 h-4 text-[var(--text-muted)]" />
             <select
               value={filterRole}
               onChange={(e) => setFilterRole(e.target.value)}
-              className="px-3 py-2 bg-slate-50 border rounded-xl text-xs font-bold text-slate-700 outline-none"
+              className="min-h-[40px] px-3 py-2 erp-input text-xs font-semibold outline-none"
             >
               <option value="ALL">Semua Peran / Role</option>
+              <option value="SUPER_ADMIN">Role: SUPER ADMIN</option>
               <option value="OWNER">Role: OWNER</option>
               <option value="ADMIN1">Role: ADMIN 1</option>
               <option value="ADMIN2">Role: ADMIN 2</option>
@@ -63,33 +85,32 @@ export const AuditLogModal: React.FC<{ onClose: () => void }> = ({ onClose }) =>
           </div>
         </div>
 
-        {/* Logs Table */}
-        <div className="flex-1 overflow-y-auto space-y-3 pr-1">
+        <div className="flex-1 overflow-y-auto space-y-2.5 pr-1">
           {filteredLogs.length === 0 ? (
-            <div className="text-center py-12 text-slate-400 text-xs">Tidak ada log aktivitas ditemukan</div>
+            <div className="text-center py-12 text-[var(--text-muted)] text-xs bg-[var(--bg-subtle)] rounded-[8px] border border-[var(--border-line)]">
+              Tidak ada log aktivitas yang cocok dengan pencarian Anda.
+            </div>
           ) : (
-            filteredLogs.map(log => (
-              <div key={log.id} className="p-4 rounded-xl bg-slate-50 border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+            filteredLogs.map((log) => (
+              <div
+                key={log.id}
+                className="p-3.5 rounded-[10px] bg-[var(--bg-subtle)] border border-[var(--border-line)] flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs"
+              >
                 <div className="space-y-1">
-                  <div className="flex items-center space-x-2">
-                    <span className="font-extrabold text-[#0f3e2e] bg-emerald-100 px-2 py-0.5 rounded">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="font-bold bg-[var(--brand-soft)] text-[var(--brand-text)] px-2 py-0.5 rounded-[6px]">
                       User: {log.username}
                     </span>
-                    <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
-                      log.role === 'OWNER' ? 'bg-amber-100 text-amber-900' :
-                      log.role === 'ADMIN1' ? 'bg-emerald-100 text-emerald-900' : 'bg-amber-50 text-amber-800'
-                    }`}>
+                    <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-[6px] bg-[var(--bg-surface)] border border-[var(--border-line)] text-[var(--text-body)]">
                       {log.role}
                     </span>
-                    <span className="text-[10px] text-slate-400 font-mono flex items-center space-x-1">
+                    <span className="text-[10px] text-[var(--text-muted)] font-mono flex items-center gap-1">
                       <Clock className="w-3 h-3" />
                       <span>{log.timestamp}</span>
                     </span>
                   </div>
-                  <div className="font-extrabold text-slate-900 text-sm">{log.action_description}</div>
-                  {log.details && (
-                    <p className="text-slate-500 text-xs font-mono">{log.details}</p>
-                  )}
+                  <div className="font-bold text-[var(--text-strong)] text-sm">{log.action_description}</div>
+                  {log.details && <p className="text-[var(--text-muted)] text-xs font-mono">{log.details}</p>}
                 </div>
               </div>
             ))

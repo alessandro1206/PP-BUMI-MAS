@@ -70,7 +70,7 @@ export const Admin2BerasStockScreen: React.FC = () => {
         ))}
       </div>
 
-      {/* BAHAN TAB — Tumpukan Beras */}
+      {/* BAHAN TAB - Tumpukan Beras */}
       {activeTab === 'BAHAN' && (
         <div className="space-y-4">
           <div className="flex justify-between items-center">
@@ -107,7 +107,7 @@ export const Admin2BerasStockScreen: React.FC = () => {
         </div>
       )}
 
-      {/* JADI TAB — Beras Jadi per Produk */}
+      {/* JADI TAB - Beras Jadi per Produk */}
       {activeTab === 'JADI' && (
         <div className="space-y-4">
           <div className="flex justify-between items-center">
@@ -146,7 +146,7 @@ export const Admin2BerasStockScreen: React.FC = () => {
         </div>
       )}
 
-      {/* LIMBAH TAB — Katul, Menir, Rijek */}
+      {/* LIMBAH TAB - Katul, Menir, Rijek */}
       {activeTab === 'LIMBAH' && (
         <div className="space-y-4">
           <div className="flex justify-between items-center">
