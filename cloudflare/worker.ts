@@ -404,7 +404,32 @@ export default {
     }
 
     if (env.ASSETS) {
-      return env.ASSETS.fetch(request);
+      const assetRes = await env.ASSETS.fetch(request);
+      if (!assetRes.headers.get('content-type')) {
+        const headers = new Headers(assetRes.headers);
+        const lower = url.pathname.toLowerCase();
+        const mime =
+          lower.endsWith('.js') || lower.endsWith('.mjs')
+            ? 'application/javascript; charset=utf-8'
+            : lower.endsWith('.css')
+            ? 'text/css; charset=utf-8'
+            : lower.endsWith('.svg')
+            ? 'image/svg+xml'
+            : lower.endsWith('.png')
+            ? 'image/png'
+            : lower.endsWith('.jpg') || lower.endsWith('.jpeg')
+            ? 'image/jpeg'
+            : lower.endsWith('.json')
+            ? 'application/json; charset=utf-8'
+            : 'text/html; charset=utf-8';
+        headers.set('Content-Type', mime);
+        return new Response(assetRes.body, {
+          status: assetRes.status,
+          statusText: assetRes.statusText,
+          headers,
+        });
+      }
+      return assetRes;
     }
 
     return jsonResponse({ service: 'PP BUMI MAS Cloudflare D1 API', status: 'ONLINE' });
